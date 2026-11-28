@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Если используете эти данные или таблицы, цитируйте так:"
+title: "Измерение моделей: 79 задач, 9 моделей, машинные проверки"
+type: dataset
+authors:
+  - family-names: Berestov
+    given-names: Aleksey
+version: 1.0.0
+license: CC-BY-4.0
+repository-code: "https://github.com/alekseyber/izmerenie-modelej"
+keywords:
+  - llm
+  - benchmark
+  - evals
+  - russian

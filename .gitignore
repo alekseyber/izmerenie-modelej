@@ -1,0 +1,24 @@
+# локальные настройки и секреты — в публичном датасете их быть не должно
+.env
+.env.*
+*.key
+*.pem
+.secrets/
+secrets/
+
+# питон
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# результаты локальных прогонов и мусор ОС
+*.log
+tmp/
+.tmp/
+.DS_Store
+Thumbs.db
+
+# результаты локальных прогонов — не публикуются
+results-code.json
+runs/results-code.json
