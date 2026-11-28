@@ -1,0 +1,82 @@
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Структура репозитория
+        run: |
+          for d in runs rechecked sets scripts tests docs compare charts; do
+            test -d "$d" || { echo "нет каталога $d"; exit 1; }
+          done
+          for f in README.md AGENTS.md LICENSE LICENSE-DATA MANIFEST.md ИЗМЕРЕНИЕ.md; do
+            test -f "$f" || { echo "нет файла $f"; exit 1; }
+          done
+          if ls runs/*.rechecked.json >/dev/null 2>&1; then
+            echo "пересчёты не должны лежать в runs/ — они живут в rechecked/"; exit 1
+          fi
+          # Утверждение нужно гейту: без него читатель не отличит изменённый набор.
+          for set in sets/*-set.json sets/core-set.json; do
+            case "$set" in
+              *eval-set.json) continue ;;   # первый набор, оставлен как история
+            esac
+            test -f "${set%.json}.approved.json" || { echo "нет утверждения для $set"; exit 1; }
+          done
+          echo "структура в порядке"
+
+      - name: Гейт версий наборов (4 ветки)
+        run: python3 tests/test_gate.py
+
+      - name: Тест прогона своей модели
+        run: python3 tests/test_run_own_model.py
+
+      - name: Скан на секреты и ключи
+        run: |
+          if grep -rIl -E 'sk-[A-Za-z0-9]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|BEGIN (RSA|OPENSSH|EC) PRIVATE KEY' . --exclude-dir=.git; then
+            echo "найдены строки, похожие на ключи"; exit 1
+          fi
+          echo "секретов не найдено"
+
+      - name: Скан на внутренние пути и документы контура
+        run: |
+          fail=0
+          if grep -rIn -E '/opt/|/mnt/|/srv/|/home/berestov|\.secrets|giga-bench|pct (mount|unmount)|192\.168\.' . --exclude-dir=.git --exclude=checks.yml --exclude=.gitignore; then
+            echo "найдены абсолютные пути внутренней инфраструктуры"; fail=1
+          fi
+          if grep -rIl -E 'рабочий контур|работодател|внутренний контур|корпоративн' . --exclude-dir=.git --exclude=checks.yml; then
+            echo "найдены упоминания рабочего контура"; fail=1
+          fi
+          # Конкретные названия организаций здесь не перечисляются осознанно:
+          # сам список названий в публичном файле — уже раскрытие связи.
+          # Их проверяет локальный гейт перед push, у него список в переменной окружения.
+          if [ -n "$INTERNAL_TERMS" ] && grep -rIl -E "$INTERNAL_TERMS" . --exclude-dir=.git --exclude=checks.yml; then
+            echo "найдены внутренние названия (локальный список)"; fail=1
+          fi
+          if ls docs/*onfluence* >/dev/null 2>&1; then
+            echo "документы Confluence в публичный репозиторий не входят"; fail=1
+          fi
+          if [ -d audit ] || [ -f CHANGELOG.md ]; then
+            echo "внутренние заметки по подготовке (audit/, CHANGELOG.md) в публичный репозиторий не входят"; fail=1
+          fi
+          if git ls-files | grep -qE '(ЧЕРНОВИК|ЗАМЕТКИ|РИСКИ|черновик|заметки|риски)'; then
+            echo "найдены файлы подготовки статьи"; fail=1
+          fi
+          if grep -rIl -E 'черновик статьи|заметки по подготовке|внутренние заметки' . --exclude-dir=.git --exclude=checks.yml; then
+            echo "найдены следы подготовки статьи"; fail=1
+          fi
+          if [ "$fail" -eq 0 ]; then echo "внутренних следов не найдено"; fi
+          exit $fail
+
+      - name: Компиляция скриптов
+        run: python3 -m py_compile scripts/*.py tests/*.py
