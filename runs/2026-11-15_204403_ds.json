@@ -1,0 +1,274 @@
+{
+ "started": "2026-11-15T20:43:36+0300",
+ "set": "eval-set.json",
+ "provider": "deepseek",
+ "results": {
+  "deepseek-flash": [
+   {
+    "answer": "def median(nums: list[float]) -> float:\n    if not nums:\n        raise ValueError(\"empty list\")\n    s = sorted(nums)\n    n = len(s)\n    mid = n // 2\n    if n % 2:\n        return s[mid]\n    return (s[mid - 1] + s[mid]) / 2.0",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 86,
+     "completion_tokens": 393,
+     "total_tokens": 479,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 319
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 86
+    },
+    "latency": 2.52,
+    "error": null,
+    "id": "code-01",
+    "категория": "код",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Ошибка: range(len(items) - 1) пропускает последний элемент; исправлено: for i in range(len(items)): total += items[i]; print(items[0])",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 84,
+     "completion_tokens": 799,
+     "total_tokens": 883,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 757
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 84
+    },
+    "latency": 4.54,
+    "error": null,
+    "id": "code-02",
+    "категория": "код",
+    "verdict": "нужен судья"
+   },
+   {
+    "answer": "def f(a):\n    return [x * 2 for x in a if x is not None]",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 95,
+     "completion_tokens": 165,
+     "total_tokens": 260,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 143
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 95
+    },
+    "latency": 1.45,
+    "error": null,
+    "id": "refactor-01",
+    "категория": "рефакторинг",
+    "verdict": "нужен судья"
+   },
+   {
+    "answer": "{\"city\":\"Москва\",\"temp\":-3,\"windy\":true}",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 83,
+     "completion_tokens": 87,
+     "total_tokens": 170,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 68
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 83
+    },
+    "latency": 1.23,
+    "error": null,
+    "id": "json-01",
+    "категория": "формат",
+    "verdict": "ok"
+   },
+   {
+    "answer": "- Находит ошибки до попадания в продакшен.\n- Улучшает качество и читаемость кода.\n- Распространяет знания и снижает риски.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 75,
+     "completion_tokens": 221,
+     "total_tokens": 296,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 182
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 75
+    },
+    "latency": 1.56,
+    "error": null,
+    "id": "instr-01",
+    "категория": "следование инструкции",
+    "verdict": "ok"
+   },
+   {
+    "answer": "SELECT u.email, SUM(o.amount) AS total_amount\nFROM orders o\nJOIN users u ON u.id = o.user_id\nWHERE o.created_at >= CURRENT_DATE - INTERVAL '30 days'\nGROUP BY u.email\nHAVING SUM(o.amount) > 1000;",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 99,
+     "completion_tokens": 228,
+     "total_tokens": 327,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 166
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 99
+    },
+    "latency": 2.0,
+    "error": null,
+    "id": "sql-01",
+    "категория": "SQL",
+    "verdict": "нужен судья"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 78,
+     "completion_tokens": 1024,
+     "total_tokens": 1102,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 1024
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 78
+    },
+    "latency": 5.68,
+    "error": null,
+    "id": "regex-01",
+    "категория": "регулярки",
+    "verdict": "нет ответа"
+   },
+   {
+    "answer": "Мы хотели бы сообщить, что в настоящее время сроки обработки заявок увеличиваются, что обусловлено ростом их количества.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 93,
+     "completion_tokens": 241,
+     "total_tokens": 334,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 210
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 93
+    },
+    "latency": 2.0,
+    "error": null,
+    "id": "text-01",
+    "категория": "текст",
+    "verdict": "есть запрещённый оборот"
+   },
+   {
+    "answer": "[\"2026-03-03\",\"2026-04-15\",\"2026-05-20\",\"2026-06-07\",\"2026-06-14\"]",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 124,
+     "completion_tokens": 145,
+     "total_tokens": 269,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 108
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 124
+    },
+    "latency": 1.51,
+    "error": null,
+    "id": "extract-01",
+    "категория": "извлечение",
+    "verdict": "ok"
+   },
+   {
+    "answer": "1. Включи первый выключатель и подожди несколько минут.\n2. Выключи первый и включи второй.\n3. Зайди в комнату с лампочкой.\n4. Если лампочка горит — это второй выключатель.\n5. Если не горит, но тёплая — первый; если холодная — третий.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 85,
+     "completion_tokens": 227,
+     "total_tokens": 312,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 147
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 85
+    },
+    "latency": 1.83,
+    "error": null,
+    "id": "reason-01",
+    "категория": "логика",
+    "verdict": "нужен судья"
+   },
+   {
+    "answer": "47",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 110,
+     "completion_tokens": 36,
+     "total_tokens": 146,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 34
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 110
+    },
+    "latency": 1.45,
+    "error": null,
+    "id": "needle-01",
+    "категория": "длинный контекст",
+    "verdict": "ok"
+   },
+   {
+    "answer": "from parse_duration import parse_duration\nimport unittest\n\nclass ParseDurationTest(unittest.TestCase):\n    def test_seconds(self):\n        self.assertEqual(parse_duration('90s'), 90)\n\n    def test_minutes(self):\n        self.assertEqual(parse_duration('5m'), 300)\n\n    def test_hours(self):\n        self.assertEqual(parse_duration('2h'), 7200)\n\nif __name__ == '__main__':\n    unittest.main()",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 93,
+     "completion_tokens": 337,
+     "total_tokens": 430,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 240
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 93
+    },
+    "latency": 1.83,
+    "error": null,
+    "id": "test-01",
+    "категория": "тесты",
+    "verdict": "ok"
+   }
+  ]
+ },
+ "kind": "main"
+}

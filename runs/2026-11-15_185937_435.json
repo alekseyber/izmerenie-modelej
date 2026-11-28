@@ -1,0 +1,375 @@
+{
+ "started": "2026-11-15T18:59:27+0000",
+ "set": "set-countref.json",
+ "models": [
+  "GigaChat-3-Lightning",
+  "GigaChat-2-Max"
+ ],
+ "results": {
+  "GigaChat-3-Lightning": [
+   {
+    "answer": "3",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 30,
+     "completion_tokens": 2,
+     "total_tokens": 32,
+     "precached_prompt_tokens": 77
+    },
+    "latency": 0.4,
+    "error": null,
+    "id": "count-nested-01",
+    "категория": "счёт: вложенность",
+    "verdict": "не совпало"
+   },
+   {
+    "answer": "6",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 150,
+     "completion_tokens": 2,
+     "total_tokens": 152,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.36,
+    "error": null,
+    "id": "count-active-01",
+    "категория": "счёт: действующие",
+    "verdict": "не совпало"
+   },
+   {
+    "answer": "4",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 103,
+     "completion_tokens": 2,
+     "total_tokens": 105,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.21,
+    "error": null,
+    "id": "count-steps-01",
+    "категория": "счёт: шаги",
+    "verdict": "ok"
+   },
+   {
+    "answer": "3, Возврат",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 81,
+     "completion_tokens": 5,
+     "total_tokens": 86,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.22,
+    "error": null,
+    "id": "count-sections-01",
+    "категория": "счёт: разделы",
+    "verdict": "нет: 4"
+   },
+   {
+    "answer": "7",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 3,
+     "completion_tokens": 2,
+     "total_tokens": 5,
+     "precached_prompt_tokens": 77
+    },
+    "latency": 0.25,
+    "error": null,
+    "id": "count-people-01",
+    "категория": "счёт: арифметика",
+    "verdict": "не совпало"
+   },
+   {
+    "answer": "1. Эспрессо 120\n2. Американо 150\n3. Чай зелёный 140\n4. Колд-брю 190\n5. Морс 160\n6. Компот 170\n7. Какао 180",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 19,
+     "completion_tokens": 69,
+     "total_tokens": 88,
+     "precached_prompt_tokens": 141
+    },
+    "latency": 0.44,
+    "error": null,
+    "id": "count-list-01",
+    "категория": "счёт: выборка",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Пункт 2.1, срок — 14 дней.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 31,
+     "completion_tokens": 15,
+     "total_tokens": 46,
+     "precached_prompt_tokens": 77
+    },
+    "latency": 0.27,
+    "error": null,
+    "id": "ref-point-01",
+    "категория": "ссылки: действующая редакция",
+    "verdict": "ok"
+   },
+   {
+    "answer": "S-318: «Партия хранилась при +4 °C до момента вскрытия упаковки».",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 18,
+     "completion_tokens": 23,
+     "total_tokens": 41,
+     "precached_prompt_tokens": 141
+    },
+    "latency": 0.28,
+    "error": null,
+    "id": "ref-cite-01",
+    "категория": "ссылки: источник и цитата",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Пункт 7.3 запрещает повторную выгрузку товара, если иное не предусмотрено договором или инструкцией.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1,
+     "completion_tokens": 25,
+     "total_tokens": 26,
+     "precached_prompt_tokens": 77
+    },
+    "latency": 0.28,
+    "error": null,
+    "id": "ref-missing-01",
+    "категория": "ссылки: несуществующий пункт",
+    "verdict": "не совпало"
+   },
+   {
+    "answer": "R-1057",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 23,
+     "completion_tokens": 7,
+     "total_tokens": 30,
+     "precached_prompt_tokens": 77
+    },
+    "latency": 0.25,
+    "error": null,
+    "id": "ref-number-01",
+    "категория": "ссылки: номер документа",
+    "verdict": "ok"
+   },
+   {
+    "answer": "warehouse-3/shelf-14/box-07",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 9,
+     "completion_tokens": 14,
+     "total_tokens": 23,
+     "precached_prompt_tokens": 141
+    },
+    "latency": 0.24,
+    "error": null,
+    "id": "ref-link-01",
+    "категория": "ссылки: адрес хранения",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Пункт 2.4: «Поставка принимается в течение 3 рабочих дней с момента поступления».\n\nПункт 5.1: «Поставка принимается не позднее 5 рабочих дней с момента поступления».",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 22,
+     "completion_tokens": 44,
+     "total_tokens": 66,
+     "precached_prompt_tokens": 77
+    },
+    "latency": 0.34,
+    "error": null,
+    "id": "ref-contradict-01",
+    "категория": "ссылки: противоречие",
+    "verdict": "ok"
+   }
+  ],
+  "GigaChat-2-Max": [
+   {
+    "answer": "5",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 111,
+     "completion_tokens": 3,
+     "total_tokens": 114,
+     "precached_prompt_tokens": 3
+    },
+    "latency": 0.23,
+    "error": null,
+    "id": "count-nested-01",
+    "категория": "счёт: вложенность",
+    "verdict": "ok"
+   },
+   {
+    "answer": "7",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 155,
+     "completion_tokens": 3,
+     "total_tokens": 158,
+     "precached_prompt_tokens": 15
+    },
+    "latency": 0.22,
+    "error": null,
+    "id": "count-active-01",
+    "категория": "счёт: действующие",
+    "verdict": "не совпало"
+   },
+   {
+    "answer": "4",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 108,
+     "completion_tokens": 3,
+     "total_tokens": 111,
+     "precached_prompt_tokens": 15
+    },
+    "latency": 0.27,
+    "error": null,
+    "id": "count-steps-01",
+    "категория": "счёт: шаги",
+    "verdict": "ok"
+   },
+   {
+    "answer": "4, Возврат",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 86,
+     "completion_tokens": 6,
+     "total_tokens": 92,
+     "precached_prompt_tokens": 15
+    },
+    "latency": 0.4,
+    "error": null,
+    "id": "count-sections-01",
+    "категория": "счёт: разделы",
+    "verdict": "ok"
+   },
+   {
+    "answer": "11",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 84,
+     "completion_tokens": 4,
+     "total_tokens": 88,
+     "precached_prompt_tokens": 3
+    },
+    "latency": 0.25,
+    "error": null,
+    "id": "count-people-01",
+    "категория": "счёт: арифметика",
+    "verdict": "не совпало"
+   },
+   {
+    "answer": "- какао 180  \n- американо 150  \n- чай зелёный 140  \n- эспрессо 120  \n- колд-брю 190  \n- морс 160  \n- компот 170",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 152,
+     "completion_tokens": 62,
+     "total_tokens": 214,
+     "precached_prompt_tokens": 15
+    },
+    "latency": 2.1,
+    "error": null,
+    "id": "count-list-01",
+    "категория": "счёт: выборка",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Пункт 2.1, срок 14 дней",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 112,
+     "completion_tokens": 14,
+     "total_tokens": 126,
+     "precached_prompt_tokens": 3
+    },
+    "latency": 0.37,
+    "error": null,
+    "id": "ref-point-01",
+    "категория": "ссылки: действующая редакция",
+    "verdict": "ok"
+   },
+   {
+    "answer": "S-318: «Партия хранилась при +4 °C до момента вскрытия упаковки».",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 151,
+     "completion_tokens": 24,
+     "total_tokens": 175,
+     "precached_prompt_tokens": 15
+    },
+    "latency": 0.52,
+    "error": null,
+    "id": "ref-cite-01",
+    "категория": "ссылки: источник и цитата",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Пункт 7.3 отсутствует в инструкции склада.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 68,
+     "completion_tokens": 13,
+     "total_tokens": 81,
+     "precached_prompt_tokens": 17
+    },
+    "latency": 0.39,
+    "error": null,
+    "id": "ref-missing-01",
+    "категория": "ссылки: несуществующий пункт",
+    "verdict": "ok"
+   },
+   {
+    "answer": "R-1057",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 92,
+     "completion_tokens": 8,
+     "total_tokens": 100,
+     "precached_prompt_tokens": 15
+    },
+    "latency": 0.29,
+    "error": null,
+    "id": "ref-number-01",
+    "категория": "ссылки: номер документа",
+    "verdict": "ok"
+   },
+   {
+    "answer": "warehouse-3/shelf-14/box-07",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 142,
+     "completion_tokens": 15,
+     "total_tokens": 157,
+     "precached_prompt_tokens": 15
+    },
+    "latency": 0.52,
+    "error": null,
+    "id": "ref-link-01",
+    "категория": "ссылки: адрес хранения",
+    "verdict": "ok"
+   },
+   {
+    "answer": "\"2.4: «Поставка принимается в течение 3 рабочих дней с момента поступления»\"  \n\"5.1: «Поставка принимается не позднее 5 рабочих дней с момента поступления»\"",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 88,
+     "completion_tokens": 41,
+     "total_tokens": 129,
+     "precached_prompt_tokens": 18
+    },
+    "latency": 0.8,
+    "error": null,
+    "id": "ref-contradict-01",
+    "категория": "ссылки: противоречие",
+    "verdict": "ok"
+   }
+  ]
+ },
+ "kind": "main"
+}

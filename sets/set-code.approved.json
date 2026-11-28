@@ -1,0 +1,8 @@
+{
+ "sha256": "bc324c41e40cd0c90a8137a983df713bab009b65839f7c73aad9328cd9006064",
+ "approved_at": "2026-11-27 22:20:37+0300",
+ "approved_by": "user",
+ "note": "code-set-v1.3 (правки условий: контракт pager, формат ответа multi)",
+ "tasks": 22,
+ "tasks_sha256": "7c4e48e0e16d4dc0d6efc3fd51ddf4cedc49ba4efcd108c989185f7d4319f12a"
+}

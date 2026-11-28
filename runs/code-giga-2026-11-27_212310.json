@@ -1,0 +1,1162 @@
+{
+ "set": "set-code.json",
+ "kind": "main",
+ "started": "2026-11-27_212310",
+ "temperature": 0,
+ "max_tokens": 4096,
+ "results": {
+  "GigaChat-2-Max": [
+   {
+    "answer": "```python\nclass Warehouse:\n    def __init__(self):\n        self._stock = {}\n\n    def _validate_positive_qty(self, qty):\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n\n    def _get_current_stock(self, name):\n        return self._stock.get(name, 0)\n\n    def receive(self, name, qty):\n        self._validate_positive_qty(qty)\n        current_stock = self._get_current_stock(name)\n        self._stock[name] = current_stock + qty\n\n    def ship(self, name, qty):\n        self._validate_positive_qty(qty)\n        if name not in self._stock:\n            raise KeyError(name)\n        current_stock = self._get_current_stock(name)\n        if current_stock - qty < 0:\n            raise ValueError(\"not enough stock\")\n        new_stock = current_stock - qty\n        if new_stock == 0:\n            del self._stock[name]\n        else:\n            self._stock[name] = new_stock\n\n    def stock_of(self, name):\n        return self._get_current_stock(name)\n\n    def low_stock(self, threshold):\n        return [\n            item_name\n            for item_name in sorted(self._stock.keys())\n            if self._stock[item_name] <= threshold\n        ]\n\n    def total_units(self):\n        return sum(self._stock.values())\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1,
+     "completion_tokens": 286,
+     "total_tokens": 287,
+     "precached_prompt_tokens": 823
+    },
+    "latency": 5.29,
+    "error": null,
+    "id": "code-refactor-warehouse-stock"
+   },
+   {
+    "answer": "```python\nimport re\nfrom collections import defaultdict\n\nLEVELS = (\"DEBUG\", \"INFO\", \"WARN\", \"ERROR\")\n\nLINE_RE = re.compile(r'^(\\d{4}-\\d{2}-\\d{2})\\s+(\\d{2}:\\d{2}:\\d{2})\\s+(\\w+)\\s+(.*)$')\n\n\ndef _parse_log_line(line):\n    match = LINE_RE.match(line)\n    \n    # Проверяем соответствие регулярному выражению и валидность уровня\n    if match and match.group(3) in LEVELS:\n        date, time, level, message = match.groups()\n        \n        # Формируем словарь с результатами парсинга\n        return dict(date=date, time=time, level=level, message=message)\n    \n    return None\n\n\n# Сохраняем публичное имя функции неизменным\nparse_log_line = _parse_log_line\n\n\ndef count_by_level(lines):\n    counter = defaultdict(int)\n    \n    # Используем генераторное выражение для фильтрации валидных строк\n    for parsed in filter(None, map(_parse_log_line, lines)):\n        counter[parsed['level']] += 1\n    \n    return dict(counter)\n\n\ndef errors_only(lines):\n    # Фильтруем ошибки через генераторное выражение\n    return [\n        parsed['message']\n        for parsed in map(_parse_log_line, lines)\n        if parsed and parsed['level'] == 'ERROR'\n    ]\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 940,
+     "completion_tokens": 300,
+     "total_tokens": 1240,
+     "precached_prompt_tokens": 19
+    },
+    "latency": 4.88,
+    "error": null,
+    "id": "code-refactor-log-parser"
+   },
+   {
+    "answer": "```python\ndef _check_name(name):\n    if not name or name.strip() == '':\n        return ['name: required']\n    elif len(name.strip()) < 2:\n        return ['name: too short']\n    return []\n\ndef _check_email(email):\n    if not email or email.strip() == '':\n        return ['email: required']\n    \n    parts = email.split('@')\n    if len(parts) != 2 or '.' not in parts[1]:\n        return ['email: invalid']\n        \n    return []\n\ndef _check_age(age):\n    if age is None:\n        return ['age: required']\n    \n    if not isinstance(age, int) or isinstance(age, bool):\n        return ['age: must be integer']\n    \n    if age < 18 or age > 120:\n        return ['age: out of range']\n    \n    return []\n\ndef validate_form(data):\n    errors = []\n    errors.extend(_check_name(data.get('name')))\n    errors.extend(_check_email(data.get('email')))\n    errors.extend(_check_age(data.get('age')))\n    return errors\n\ndef is_valid(data):\n    return len(validate_form(data)) == 0\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 932,
+     "completion_tokens": 248,
+     "total_tokens": 1180,
+     "precached_prompt_tokens": 19
+    },
+    "latency": 4.38,
+    "error": null,
+    "id": "code-refactor-form-validation"
+   },
+   {
+    "answer": "```python\nclass Cart:\n    def __init__(self):\n        # Используем словарь позиций вместо списка списков\n        self.items = {}\n        self.discount_percent = 0\n\n    def _validate_positive_qty(self, qty):\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n    \n    def _validate_non_negative_price(self, price):\n        if price < 0:\n            raise ValueError(\"price must be non-negative\")\n    \n    def _validate_discount_range(self, percent):\n        if not (0 <= percent <= 100):\n            raise ValueError(\"percent must be in 0..100\")\n\n    def add(self, name, price, qty=1):\n        self._validate_positive_qty(qty)\n        self._validate_non_negative_price(price)\n        \n        # Обновляем существующую позицию или создаем новую\n        if name in self.items:\n            self.items[name]['quantity'] += qty\n            self.items[name]['price_per_unit'] = price\n        else:\n            self.items[name] = {'price_per_unit': price, 'quantity': qty}\n\n    def remove(self, name, qty=1):\n        self._validate_positive_qty(qty)\n        \n        item = self.items.get(name)\n        if not item:\n            raise KeyError(name)\n            \n        if item['quantity'] < qty:\n            raise ValueError(\"not enough items\")\n        \n        item['quantity'] -= qty\n        if item['quantity'] == 0:\n            del self.items[name]\n\n    def total(self):\n        subtotal = sum(item['price_per_unit'] * item['quantity'] for item in self.items.values())\n        discounted_total = round(subtotal * (1 - self.discount_percent / 100), 2)\n        return discounted_total\n\n    def set_discount(self, percent):\n        self._validate_discount_range(percent)\n        self.discount_percent = percent\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 968,
+     "completion_tokens": 402,
+     "total_tokens": 1370,
+     "precached_prompt_tokens": 18
+    },
+    "latency": 6.56,
+    "error": null,
+    "id": "code-refactor-shopping-cart"
+   },
+   {
+    "answer": "```python\ndef format_money(amount):\n    return \"%.2f\" % amount\n\ndef summarize(rows):\n    total = sum(row['amount'] for row in rows)\n    by_region = {}\n    \n    for row in rows:\n        region_amount = by_region.get(row['region'], 0)\n        by_region[row['region']] = region_amount + row['amount']\n    \n    return {'total': total, 'by_region': by_region}\n\ndef build_report(rows):\n    summary = summarize(rows)\n    output = [\"ОТЧЁТ\", f\"всего: {format_money(summary['total'])}\"]\n    \n    for region in sorted(summary['by_region']):\n        output.append(f\"{region}: {format_money(summary['by_region'][region])}\")\n    \n    return '\\n'.join(output)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 28,
+     "completion_tokens": 170,
+     "total_tokens": 198,
+     "precached_prompt_tokens": 749
+    },
+    "latency": 2.94,
+    "error": null,
+    "id": "code-refactor-report-format"
+   },
+   {
+    "answer": "```python\ndef apply_discount(price: float, percent: float) -> float:\n    discounted = price * (100 - percent) / 100\n    return round(discounted, 2)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 147,
+     "completion_tokens": 48,
+     "total_tokens": 195,
+     "precached_prompt_tokens": 269
+    },
+    "latency": 1.11,
+    "error": null,
+    "id": "code-debug-discount-rounding"
+   },
+   {
+    "answer": "```python\ndef get_page(items, page, per_page):\n    start = (page - 1) * per_page\n    end = min(start + per_page, len(items))\n    return items[start:end]\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 454,
+     "completion_tokens": 47,
+     "total_tokens": 501,
+     "precached_prompt_tokens": 21
+    },
+    "latency": 0.99,
+    "error": null,
+    "id": "code-debug-pagination"
+   },
+   {
+    "answer": "```python\ndef add_item(name, items=None):\n    if items is None:\n        items = []\n    items.append(name)\n    return items\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 372,
+     "completion_tokens": 33,
+     "total_tokens": 405,
+     "precached_prompt_tokens": 21
+    },
+    "latency": 1.38,
+    "error": null,
+    "id": "code-debug-mutable-default"
+   },
+   {
+    "answer": "```python\ndef remove_negatives(numbers):\n    # Создаем новый пустой список для положительных чисел\n    result = []\n    # Проходимся по каждому числу в списке\n    for n in numbers:\n        # Добавляем число в результат только если оно положительное или ноль\n        if n >= 0:\n            result.append(n)\n    # Возвращаем очищенный список\n    return result\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 336,
+     "completion_tokens": 83,
+     "total_tokens": 419,
+     "precached_prompt_tokens": 21
+    },
+    "latency": 2.13,
+    "error": null,
+    "id": "code-debug-remove-during-iteration"
+   },
+   {
+    "answer": "```python\nfrom datetime import datetime\n\n\ndef time_left_seconds(expires_at: str, now: str) -> int:\n    exp = datetime.fromisoformat(expires_at)\n    cur = datetime.fromisoformat(now)\n    return int((exp - cur).total_seconds())\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 199,
+     "completion_tokens": 59,
+     "total_tokens": 258,
+     "precached_prompt_tokens": 461
+    },
+    "latency": 1.31,
+    "error": null,
+    "id": "code-debug-timezone"
+   },
+   {
+    "answer": "```python\nimport meter\n\n\ndef summarize(series, size, step=None):\n    result = []\n    for w in series.window(size, step, fill=True):\n        values = w.values()\n        count = w.count\n        total = sum(values)\n        mean = total / count if count else None\n        p95 = meter.quantile(values, 0.95) if count else None\n        result.append({\n            \"start\": w.start,\n            \"end\": w.end,\n            \"count\": count,\n            \"total\": total,\n            \"mean\": mean,\n            \"p95\": p95,\n        })\n    return result\n\n\ndef peak(series, size, step=None):\n    best_mean = None\n    best_window = None\n    \n    for w in series.window(size, step):\n        if not w.count:\n            continue\n            \n        values = w.values()\n        current_mean = sum(values) / len(values)\n        \n        # Первое подходящее окно или лучшее среднее/меньший старт\n        if (\n            best_mean is None or \n            current_mean > best_mean or \n            (current_mean == best_mean and w.start < best_window[\"start\"])\n        ):\n            best_mean = current_mean\n            best_window = {\n                \"start\": w.start,\n                \"end\": w.end,\n                \"mean\": current_mean,\n            }\n    \n    return best_window\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 591,
+     "completion_tokens": 290,
+     "total_tokens": 881,
+     "precached_prompt_tokens": 1005
+    },
+    "latency": 4.79,
+    "error": null,
+    "id": "code-api-meter"
+   },
+   {
+    "answer": "```python\nimport pager\n\ndef collect(cur, *, limit=None):\n    result = []\n    for item in pager.walk(cur):\n        result.extend(item.items)\n        if limit is not None and len(result) >= limit:\n            return result[:limit]  # точная длина, даже если срезала середину страницы\n    return result\n\ndef resume(cur, token):\n    result = []\n    for page in pager.walk(cur, token=token):\n        result.extend(page.items)\n    return result\n\ndef stats(cur):\n    pages = 0\n    total_items = 0\n    max_page_size = 0\n    \n    for page in pager.walk(cur):\n        num_items = len(page.items)\n        if num_items > 0:\n            pages += 1\n            total_items += num_items\n            max_page_size = max(max_page_size, num_items)\n    \n    return {\"pages\": pages, \"items\": total_items, \"max_page\": max_page_size}\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1407,
+     "completion_tokens": 202,
+     "total_tokens": 1609,
+     "precached_prompt_tokens": 22
+    },
+    "latency": 3.68,
+    "error": null,
+    "id": "code-api-pager"
+   },
+   {
+    "answer": "```python\nimport throttle\n\ndef dry_run(policy, *, max_wait=None, max_attempts=None):\n    attempts = 0\n    pauses = []\n    total = 0.0\n    \n    # Цикл по возможным попыткам политики\n    for attempt in range(1, policy.attempts + 1):\n        # Проверка ограничения по количеству попыток\n        if max_attempts and attempt > max_attempts:\n            break\n        \n        # Вычисление следующей паузы\n        next_pause = policy.pause_for(attempt)\n        \n        # Проверка ограничения по времени ожидания\n        if max_wait and total + next_pause > max_wait:\n            break\n            \n        # Добавляем информацию о попытке\n        attempts += 1\n        pauses.append(next_pause)\n        total += next_pause\n    \n    return {\"attempts\": attempts, \"pauses\": pauses, \"total\": total}\n\n\ndef run_safe(policy, fn, *, clock=None):\n    clock = clock or throttle.Clock()\n    first_time = clock.now()\n    attempts = 0\n    error = None\n    \n    # Выполнение политики повторов\n    try:\n        result = policy.run(fn, clock=clock)\n        return {\n            \"ok\": True,\n            \"value\": result,\n            \"error\": None,\n            \"attempts\": attempts + 1,\n            \"waited\": clock.now() - first_time\n        }\n    except Exception as e:\n        error = f\"{e.__class__.__name__}: {e}\"\n    \n    # Подсчет количества реальных попыток\n    for attempt in range(1, policy.attempts + 1):\n        if attempt > 1:\n            clock.sleep(policy.pause_for(attempt))\n        attempts += 1\n        try:\n            fn()\n            break\n        except Exception:\n            continue\n    \n    return {\n        \"ok\": False,\n        \"value\": None,\n        \"error\": error,\n        \"attempts\": attempts,\n        \"waited\": clock.now() - first_time\n    }\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1294,
+     "completion_tokens": 423,
+     "total_tokens": 1717,
+     "precached_prompt_tokens": 22
+    },
+    "latency": 8.17,
+    "error": null,
+    "id": "code-api-throttle"
+   },
+   {
+    "answer": "```python\nfrom shardring import Ring\n\ndef moved_keys(before: Ring, after: Ring, keys: list) -> list:\n    return [\n        key for key in keys\n        if before.owner(key) != after.owner(key)\n    ]\n\ndef shares(ring: Ring, keys: list, top: int | None = None) -> list[tuple[str, float]]:\n    loads = sorted(\n        ((node, count / len(keys)) for node, count in ring.load(keys).items()),\n        key=lambda pair: (-pair[1], pair[0])\n    )\n    return loads[:top] if top is not None else loads\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 137,
+     "completion_tokens": 138,
+     "total_tokens": 275,
+     "precached_prompt_tokens": 1389
+    },
+    "latency": 3.14,
+    "error": null,
+    "id": "code-api-shardring"
+   },
+   {
+    "answer": "Функция: **chunk**  \nСтрока: **13**  \nДефект: Пропущен случай обработки последнего куска, когда количество оставшихся элементов меньше указанного размера. Это приводит к тому, что последний неполный батч не добавляется в результат, и часть данных теряется. Исправление заключается в добавлении проверки и добавления оставшегося фрагмента вне цикла.  \nИсправленный код:  \n```python\nwhile start < len(items):  # изменено условие выхода из цикла\n    end = min(start + size, len(items))  # корректное определение конца текущего батча\n    chunks.append(items[start:end])      # добавление текущего батча\n    start += size                        # сдвиг указателя начала следующего батча\nreturn chunks\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 312,
+     "completion_tokens": 156,
+     "total_tokens": 468,
+     "precached_prompt_tokens": 6
+    },
+    "latency": 2.95,
+    "error": null,
+    "id": "code-defect-chunk"
+   },
+   {
+    "answer": "Дефект находится в функции `load_batch` на строке 23 (с учетом нумерации с 1 от начала блока кода). Вместо оператора `break`, который прерывает цикл при возникновении ошибки разбора строки, должен использоваться оператор `continue`, чтобы пропустить текущую строку и продолжить обработку оставшихся строк пачки. Это изменение позволит сохранить заявленную логику поведения функции, когда \"битые\" строки пропускаются, а вся пачка обрабатывается полностью.\n\nИсправленный фрагмент:\n\n```python\nexcept ValueError as exc:\n    log.warning(\"строка %d пропущена: %s\", number, exc)\n    skipped += 1\n    continue\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 242,
+     "completion_tokens": 138,
+     "total_tokens": 380,
+     "precached_prompt_tokens": 109
+    },
+    "latency": 2.92,
+    "error": null,
+    "id": "code-defect-batch"
+   },
+   {
+    "answer": "Функция: `clamp`\nНомер строки: 9\n\nДефект заключается в неправильном использовании функций `max` и `min`: они поменяны местами, что приводит к некорректному зажиманию значения. Вместо того чтобы вернуть максимальное из минимальных значений (`high`, минимальное из `value` и `low`), функция возвращает максимальное из всех трёх аргументов, что нарушает логику зажима.\n\nИсправление:\n```python\nreturn max(min(value, high), low)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 377,
+     "completion_tokens": 101,
+     "total_tokens": 478,
+     "precached_prompt_tokens": 19
+    },
+    "latency": 1.9,
+    "error": null,
+    "id": "code-defect-clamp"
+   },
+   {
+    "answer": "```python\n# store.py\nfrom models import Item, UnknownSku\n\n\nclass ItemStore:\n    def __init__(self) -> None:\n        self._items: dict[str, Item] = {}\n\n    def add(self, item: Item) -> None:\n        if item.sku in self._items:\n            raise ValueError(f\"SKU '{item.sku}' already exists\")\n        self._items[item.sku] = item\n\n    def get(self, sku: str) -> Item:\n        try:\n            return self._items[sku]\n        except KeyError:\n            raise UnknownSku(f\"SKU '{sku}' does not exist\")\n\n    def all(self) -> list[Item]:\n        return sorted(list(self._items.values()), key=lambda x: x.sku)\n```\n\n```python\n# handler.py\nfrom models import (\n    Item,\n    ValueError,\n    UnknownSku,\n    InsufficientStock,\n    InventoryError,\n)\nfrom store import ItemStore\n\n\nclass InventoryService:\n    def __init__(self, store: ItemStore | None = None) -> None:\n        self.store = store if store is not None else ItemStore()\n\n    def create_item(self, sku: str, title: str, total: int) -> Item:\n        if total < 0:\n            raise ValueError(\"Total cannot be negative\")\n        new_item = Item(sku=sku, title=title, total=total)\n        self.store.add(new_item)\n        return new_item\n\n    def _get_item_or_raise(self, sku: str) -> Item:\n        try:\n            return self.store.get(sku)\n        except UnknownSku as e:\n            raise InventoryError(str(e))\n\n    def reserve(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"Quantity must be positive\")\n        \n        item = self._get_item_or_raise(sku)\n        \n        if item.available < qty:\n            raise InsufficientStock(f\"Not enough stock for SKU '{sku}'. Available: {item.available}, requested: {qty}\")\n        \n        item.reserved += qty\n        return item.available\n\n    def release(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"Quantity must be positive\")\n            \n        item = self._get_item_or_raise(sku)\n        \n        if item.reserved < qty:\n            raise ValueError(f\"Cannot release more than reserved. Reserved: {item.reserved}, requested: {qty}\")\n        \n        item.reserved -= qty\n        return item.available\n\n    def restock(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"Quantity must be positive\")\n        \n        item = self._get_item_or_raise(sku)\n        item.total += qty\n        return item.available\n\n    def low_stock(self, threshold: int) -> list[str]:\n        return [\n            item.sku \n            for item in self.store.all() \n            if item.available <= threshold\n        ]\n\n    def report(self) -> dict[str, int]:\n        items = self.store.all()\n        return {\n            \"skus\": len(items),\n            \"total\": sum(item.total for item in items),\n            \"reserved\": sum(item.reserved for item in items),\n            \"available\": sum(item.available for item in items),\n        }\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 788,
+     "completion_tokens": 703,
+     "total_tokens": 1491,
+     "precached_prompt_tokens": 18
+    },
+    "latency": 12.92,
+    "error": null,
+    "id": "code-multi-inventory"
+   },
+   {
+    "answer": "```python\n# store.py\nfrom models import Booking, Slot\n\n\nclass BookingStore:\n    def __init__(self) -> None:\n        self._by_id: dict[int, Booking] = {}\n        self._by_slot: dict[tuple[str, Slot], int] = {}\n        self._next_id = 1\n\n    def add(self, room: str, slot: Slot, user: str) -> Booking:\n        key = (room, slot)\n        if key in self._by_slot:\n            raise models.Conflict(f\"Slot {key} already booked\")\n        \n        new_booking = Booking(id=self._next_id, room=room, slot=slot, user=user)\n        self._by_id[self._next_id] = new_booking\n        self._by_slot[key] = self._next_id\n        self._next_id += 1\n        return new_booking\n\n    def get(self, booking_id: int) -> Booking:\n        try:\n            return self._by_id[booking_id]\n        except KeyError:\n            raise models.BookingNotFound(f\"Booking with ID {booking_id} not found\")\n\n    def remove(self, booking_id: int) -> Booking:\n        booking = self.get(booking_id)\n        del self._by_id[booking_id]\n        del self._by_slot[(booking.room, booking.slot)]\n        return booking\n\n    def by_date(self, date: str) -> list[Booking]:\n        bookings = [\n            b for b in self._by_id.values()\n            if b.slot.date == date\n        ]\n        return sorted(bookings, key=lambda x: (x.room, x.slot.hour))\n```\n\n```python\n# handler.py\nfrom models import Booking, Slot\nfrom store import BookingStore\n\n\nclass BookingService:\n    def __init__(self, store: BookingStore | None = None) -> None:\n        self.store = store if store is not None else BookingStore()\n\n    def book(self, room: str, date: str, hour: int, user: str) -> Booking:\n        room = room.strip()\n        user = user.strip()\n        if not room or not user:\n            raise ValueError(\"Room and user cannot be empty\")\n        \n        slot = Slot(date=date, hour=hour)\n        return self.store.add(room, slot, user)\n\n    def cancel(self, booking_id: int) -> Slot:\n        booking = self.store.remove(booking_id)\n        return booking.slot\n\n    def hours(self, room: str, date: str) -> list[int]:\n        slots = {\n            b.slot.hour for b in self.store.by_date(date)\n            if b.room == room\n        }\n        return sorted(slots)\n\n    def agenda(self, date: str) -> list[tuple[str, int, str]]:\n        result = []\n        for booking in self.store.by_date(date):\n            result.append((booking.room, booking.slot.hour, booking.user))\n        return result\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 904,
+     "completion_tokens": 621,
+     "total_tokens": 1525,
+     "precached_prompt_tokens": 20
+    },
+    "latency": 10.89,
+    "error": null,
+    "id": "code-multi-booking"
+   },
+   {
+    "answer": "```python\n# store.py\nfrom datetime import datetime\nfrom typing import Tuple\nfrom models import Account, Invoice, Plan, UnknownAccount, UnknownPlan\n\n\nclass Store:\n    def __init__(self) -> None:\n        self._plans: dict[str, Plan] = {}\n        self._accounts: dict[str, Account] = {}\n        self._usage: dict[Tuple[str, str], int] = {}\n        self._invoices: dict[Tuple[str, str], Invoice] = {}\n\n    def add_plan(self, plan: Plan) -> None:\n        if any(x < 0 for x in (plan.monthly_fee, plan.included_units, plan.overage_price)):\n            raise ValueError(\"All plan parameters must be non-negative\")\n        self._plans[plan.name] = plan\n\n    def plan(self, name: str) -> Plan:\n        try:\n            return self._plans[name]\n        except KeyError:\n            raise UnknownPlan(f\"Unknown plan '{name}'\")\n\n    def add_account(self, account_id: str, plan_name: str) -> Account:\n        if account_id in self._accounts:\n            raise ValueError(f\"Account with ID '{account_id}' already exists\")\n        \n        plan = self.plan(plan_name)\n        new_account = Account(id=account_id, plan=plan)\n        self._accounts[new_account.id] = new_account\n        return new_account\n\n    def account(self, account_id: str) -> Account:\n        try:\n            return self._accounts[account_id]\n        except KeyError:\n            raise UnknownAccount(f\"Unknown account '{account_id}'\")\n\n    def add_usage(self, account_id: str, month: str, units: int) -> int:\n        if len(month) != 7 or month.count('-') != 1:\n            raise ValueError(\"Month format should be YYYY-MM\")\n        \n        try:\n            datetime.strptime(month, \"%Y-%m\")\n        except ValueError as e:\n            raise ValueError(\"Invalid date format\") from e\n            \n        if units <= 0:\n            raise ValueError(\"Units must be positive integer\")\n    \n        key = (account_id, month)\n        current_usage = self._usage.get(key, 0)\n        updated_usage = current_usage + units\n        self._usage[key] = updated_usage\n        return updated_usage\n\n    def usage(self, account_id: str, month: str) -> int:\n        key = (account_id, month)\n        return self._usage.get(key, 0)\n\n    def invoices(self, account_id: str) -> list[Invoice]:\n        return sorted(\n            (inv for inv in self._invoices.values() if inv.account_id == account_id),\n            key=lambda inv: inv.month\n        )\n\n    def _add_invoice(self, invoice: Invoice) -> None:\n        self._invoices[(invoice.account_id, invoice.month)] = invoice\n\n    def get_invoice(self, account_id: str, month: str) -> Invoice | None:\n        return self._invoices.get((account_id, month))\n```\n\n```python\n# handler.py\nfrom models import Invoice, Plan, UnknownAccount, UnknownPlan\nfrom store import Store\n\n\nclass BillingService:\n    def __init__(self, store: Store | None = None) -> None:\n        self.store = store if store is not None else Store()\n\n    def register_plan(self, name: str, monthly_fee: int, included_units: int, overage_price: int) -> Plan:\n        if any(x < 0 for x in (monthly_fee, included_units, overage_price)):\n            raise ValueError(\"All plan parameters must be non-negative\")\n        \n        existing_plan = self.store._plans.get(name)\n        if existing_plan:\n            raise ValueError(f\"Plan '{name}' already exists\")\n        \n        new_plan = Plan(name=name, monthly_fee=monthly_fee, included_units=included_units, overage_price=overage_price)\n        self.store.add_plan(new_plan)\n        return new_plan\n\n    def open_account(self, account_id: str, plan_name: str):\n        try:\n            return self.store.add_account(account_id, plan_name)\n        except UnknownPlan as e:\n            raise UnknownPlan(f\"Unknown plan '{plan_name}'\") from e\n\n    def record_usage(self, account_id: str, month: str, units: int) -> int:\n        try:\n            return self.store.add_usage(account_id, month, units)\n        except UnknownAccount as e:\n            raise UnknownAccount(f\"Unknown account '{account_id}'\") from e\n\n    def invoice(self, account_id: str, month: str) -> Invoice:\n        stored_invoice = self.store.get_invoice(account_id, month)\n        if stored_invoice:\n            return stored_invoice\n        \n        account = self.store.account(account_id)\n        used_units = self.store.usage(account_id, month)\n        \n        overage = max(used_units - account.plan.included_units, 0) * account.plan.overage_price\n        total = account.plan.monthly_fee + overage\n        \n        new_invoice = Invoice(\n            account_id=account_id,\n            month=month,\n            units=used_units,\n            fee=account.plan.monthly_fee,\n            overage=overage\n        )\n        \n        self.store._add_invoice(new_invoice)\n        return new_invoice\n\n    def pay(self, account_id: str, amount: int) -> int:\n        if amount <= 0:\n            raise ValueError(\"Payment amount must be positive\")\n        \n        account = self.store.account(account_id)\n        account.paid += amount\n        return self.outstanding(account_id)\n\n    def outstanding(self, account_id: str) -> int:\n        account = self.store.account(account_id)\n        total_invoiced = sum(inv.total for inv in self.store.invoices(account_id))\n        return total_invoiced - account.paid\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1090,
+     "completion_tokens": 1224,
+     "total_tokens": 2314,
+     "precached_prompt_tokens": 20
+    },
+    "latency": 19.45,
+    "error": null,
+    "id": "code-multi-billing"
+   },
+   {
+    "answer": "```python\ndef unique_keep_order(records):\n    seen = set()\n    result = []\n    for record in records:\n        key = record.strip().lower()\n        if key not in seen:\n            seen.add(key)\n            result.append(record)\n    return result\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 723,
+     "completion_tokens": 57,
+     "total_tokens": 780,
+     "precached_prompt_tokens": 17
+    },
+    "latency": 1.13,
+    "error": null,
+    "id": "code-speed-dedupe"
+   },
+   {
+    "answer": "```python\ndef best_window(values, w):\n    if w <= 0:\n        raise ValueError(\"w must be positive\")\n    if w > len(values):\n        return (None, 0)\n    \n    # Начальная сумма первого окна\n    current_sum = sum(values[:w])\n    best_index = 0\n    best_sum = current_sum\n    \n    # Проходим по остальным окнам, обновляя текущую сумму\n    for start in range(1, len(values) - w + 1):\n        # Вычитаем первый элемент предыдущего окна и прибавляем новый последний элемент текущего окна\n        current_sum = current_sum - values[start-1] + values[start+w-1]\n        \n        if current_sum > best_sum:\n            best_index = start\n            best_sum = current_sum\n            \n    return (best_index, best_sum)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 906,
+     "completion_tokens": 179,
+     "total_tokens": 1085,
+     "precached_prompt_tokens": 17
+    },
+    "latency": 4.26,
+    "error": null,
+    "id": "code-speed-window"
+   }
+  ],
+  "GigaChat-3-Ultra": [
+   {
+    "answer": "```python\nclass Warehouse:\n    \"\"\"Складской учёт: приёмка, отгрузка и анализ остатков.\"\"\"\n\n    def __init__(self):\n        self._items: dict[str, int] = {}\n\n    # --------------------------------------------------------------------- #\n    # Проверка аргументов\n    # --------------------------------------------------------------------- #\n    @staticmethod\n    def _validate_quantity(quantity: int) -> None:\n        \"\"\"Проверяет, что количество — положительное целое число.\"\"\"\n        if quantity <= 0:\n            raise ValueError(\"qty must be positive\")\n\n    # --------------------------------------------------------------------- #\n    # Операции с остатками\n    # --------------------------------------------------------------------- #\n    def _add_stock(self, name: str, quantity: int) -> None:\n        \"\"\"Увеличивает остаток товара, создавая запись при необходимости.\"\"\"\n        self._items[name] = self._items.get(name, 0) + quantity\n\n    def _remove_stock(self, name: str, quantity: int) -> None:\n        \"\"\"Уменьшает остаток товара, удаляя запись при нулевом остатке.\"\"\"\n        new_quantity = self._items[name] - quantity\n        if new_quantity == 0:\n            del self._items[name]\n        else:\n            self._items[name] = new_quantity\n\n    # --------------------------------------------------------------------- #\n    # Публичный интерфейс\n    # --------------------------------------------------------------------- #\n    def receive(self, name: str, qty: int) -> None:\n        \"\"\"Приёмка товара на склад.\"\"\"\n        self._validate_quantity(qty)\n        self._add_stock(name, qty)\n\n    def ship(self, name: str, qty: int) -> None:\n        \"\"\"Отгрузка товара со склада.\"\"\"\n        self._validate_quantity(qty)\n        if name not in self._items:\n            raise KeyError(name)\n        if self._items[name] < qty:\n            raise ValueError(\"not enough stock\")\n        self._remove_stock(name, qty)\n\n    def stock_of(self, name: str) -> int:\n        \"\"\"Возвращает текущий остаток по товару (0, если товара нет).\"\"\"\n        return self._items.get(name, 0)\n\n    def low_stock(self, threshold: int) -> list[str]:\n        \"\"\"Список товаров с остатком не выше порога, отсортированный по имени.\"\"\"\n        return [name for name in sorted(self._items) if self._items[name] <= threshold]\n\n    def total_units(self) -> int:\n        \"\"\"Общее количество единиц товара на складе.\"\"\"\n        return sum(self._items.values())\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 817,
+     "completion_tokens": 515,
+     "total_tokens": 1332,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 3.51,
+    "error": null,
+    "id": "code-refactor-warehouse-stock"
+   },
+   {
+    "answer": "```python\nimport re\nfrom typing import Dict, List, Optional\n\nLOG_LEVELS = (\"DEBUG\", \"INFO\", \"WARN\", \"ERROR\")\n\n_LOG_LINE_PATTERN = re.compile(\n    r\"^(?P<date>\\d{4}-\\d{2}-\\d{2}) \"\n    r\"(?P<time>\\d{2}:\\d{2}:\\d{2}) \"\n    r\"(?P<level>\\w+) \"\n    r\"(?P<message>.*)$\"\n)\n\n\ndef parse_log_line(line: str) -> Optional[Dict[str, str]]:\n    \"\"\"\n    Разбирает строку лога и возвращает словарь с полями date, time, level, message.\n    Возвращает None, если строка не соответствует формату или содержит неизвестный уровень.\n    \"\"\"\n    match = _LOG_LINE_PATTERN.match(line)\n    if not match:\n        return None\n\n    level = match.group(\"level\")\n    if level not in LOG_LEVELS:\n        return None\n\n    return {\n        \"date\": match.group(\"date\"),\n        \"time\": match.group(\"time\"),\n        \"level\": level,\n        \"message\": match.group(\"message\"),\n    }\n\n\ndef count_by_level(lines: List[str]) -> Dict[str, int]:\n    \"\"\"\n    Подсчитывает количество валидных записей для каждого уровня логирования.\n    Неверные строки игнорируются.\n    \"\"\"\n    counts: Dict[str, int] = {}\n    for line in lines:\n        parsed = parse_log_line(line)\n        if parsed is None:\n            continue\n        level = parsed[\"level\"]\n        counts[level] = counts.get(level, 0) + 1\n    return counts\n\n\ndef errors_only(lines: List[str]) -> List[str]:\n    \"\"\"\n    Возвращает список сообщений из строк уровня ERROR, сохраняя исходный порядок.\n    Неверные строки и строки других уровней игнорируются.\n    \"\"\"\n    error_messages: List[str] = []\n    for line in lines:\n        parsed = parse_log_line(line)\n        if parsed is not None and parsed[\"level\"] == \"ERROR\":\n            error_messages.append(parsed[\"message\"])\n    return error_messages\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 952,
+     "completion_tokens": 445,
+     "total_tokens": 1397,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 3.44,
+    "error": null,
+    "id": "code-refactor-log-parser"
+   },
+   {
+    "answer": "```python\ndef _is_blank(value):\n    return value is None or str(value).strip() == \"\"\n\n\ndef _validate_name(data):\n    name = data.get(\"name\")\n    if _is_blank(name):\n        return \"name: required\"\n    if len(name.strip()) < 2:\n        return \"name: too short\"\n    return None\n\n\ndef _validate_email(data):\n    email = data.get(\"email\")\n    if _is_blank(email):\n        return \"email: required\"\n    if email.count(\"@\") != 1:\n        return \"email: invalid\"\n    local_part, domain_part = email.split(\"@\")\n    if \".\" not in domain_part:\n        return \"email: invalid\"\n    return None\n\n\ndef _validate_age(data):\n    age = data.get(\"age\")\n    if age is None:\n        return \"age: required\"\n    if not isinstance(age, int) or isinstance(age, bool):\n        return \"age: must be integer\"\n    if age < 18 or age > 120:\n        return \"age: out of range\"\n    return None\n\n\ndef validate_form(data):\n    errors = []\n    for validator in (_validate_name, _validate_email, _validate_age):\n        error = validator(data)\n        if error:\n            errors.append(error)\n    return errors\n\n\ndef is_valid(data):\n    return not validate_form(data)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 944,
+     "completion_tokens": 284,
+     "total_tokens": 1228,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 2.09,
+    "error": null,
+    "id": "code-refactor-form-validation"
+   },
+   {
+    "answer": "```python\nfrom dataclasses import dataclass\nfrom typing import List\n\n\n@dataclass\nclass CartItem:\n    name: str\n    price: float\n    quantity: int\n\n\nclass Cart:\n    def __init__(self):\n        self._items: List[CartItem] = []\n        self._discount_percent: float = 0.0\n\n    def _validate_price(self, price: float) -> None:\n        if price < 0:\n            raise ValueError(\"price must be non-negative\")\n\n    def _validate_quantity(self, quantity: int) -> None:\n        if quantity <= 0:\n            raise ValueError(\"qty must be positive\")\n\n    def add(self, name: str, price: float, qty: int = 1) -> None:\n        self._validate_price(price)\n        self._validate_quantity(qty)\n\n        for item in self._items:\n            if item.name == name:\n                item.price = price\n                item.quantity += qty\n                return\n\n        self._items.append(CartItem(name, price, qty))\n\n    def remove(self, name: str, qty: int = 1) -> None:\n        self._validate_quantity(qty)\n\n        for index, item in enumerate(self._items):\n            if item.name == name:\n                if item.quantity < qty:\n                    raise ValueError(\"not enough items\")\n                item.quantity -= qty\n                if item.quantity == 0:\n                    del self._items[index]\n                return\n        raise KeyError(name)\n\n    def total(self) -> float:\n        subtotal = sum(item.price * item.quantity for item in self._items)\n        total_with_discount = subtotal - subtotal * self._discount_percent / 100.0\n        return round(total_with_discount, 2)\n\n    def set_discount(self, percent: float) -> None:\n        if percent < 0 or percent > 100:\n            raise ValueError(\"percent must be in 0..100\")\n        self._discount_percent = percent\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 979,
+     "completion_tokens": 426,
+     "total_tokens": 1405,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 2.72,
+    "error": null,
+    "id": "code-refactor-shopping-cart"
+   },
+   {
+    "answer": "```python\ndef _format_money(value: float) -> str:\n    \"\"\"Форматирует число как денежную сумму с двумя знаками после запятой.\"\"\"\n    return f\"{value:.2f}\"\n\n\ndef summarize(rows):\n    \"\"\"\n    Сводит данные по строкам: вычисляет общую сумму и сумму по каждому региону.\n\n    :param rows: Список словарей с ключами 'amount' и 'region'.\n    :return: Словарь с ключами 'total' и 'by_region'.\n    \"\"\"\n    total = 0.0\n    by_region = {}\n    for row in rows:\n        amount = row[\"amount\"]\n        region = row[\"region\"]\n        total += amount\n        by_region[region] = by_region.get(region, 0.0) + amount\n    return {\"total\": total, \"by_region\": by_region}\n\n\ndef build_report(rows):\n    \"\"\"\n    Строит текстовый отчёт на основе данных.\n\n    :param rows: Список словарей с данными.\n    :return: Строка отчёта.\n    \"\"\"\n    summary = summarize(rows)\n\n    lines = [\"ОТЧЁТ\", f\"всего: {_format_money(summary['total'])}\"]\n    for region in sorted(summary[\"by_region\"]):\n        lines.append(f\"{region}: {_format_money(summary['by_region'][region])}\")\n\n    return \"\\n\".join(lines)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 770,
+     "completion_tokens": 293,
+     "total_tokens": 1063,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 4.14,
+    "error": null,
+    "id": "code-refactor-report-format"
+   },
+   {
+    "answer": "```python\nfrom decimal import Decimal, ROUND_HALF_UP\n\ndef apply_discount(price: float, percent: float) -> float:\n    # Используем Decimal для точных финансовых вычислений и правильного округления\n    price_d = Decimal(str(price))\n    percent_d = Decimal(str(percent))\n    discounted = price_d * (Decimal('100') - percent_d) / Decimal('100')\n    # Округляем до двух знаков по правилам математики (0.5 вверх)\n    rounded = discounted.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)\n    return float(rounded)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 409,
+     "completion_tokens": 130,
+     "total_tokens": 539,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 1.29,
+    "error": null,
+    "id": "code-debug-discount-rounding"
+   },
+   {
+    "answer": "```python\ndef get_page(items, page, per_page):\n    start = (page - 1) * per_page\n    end = start + per_page\n    if end > len(items):\n        end = len(items)\n    return items[start:end]\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 468,
+     "completion_tokens": 55,
+     "total_tokens": 523,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 1.22,
+    "error": null,
+    "id": "code-debug-pagination"
+   },
+   {
+    "answer": "```python\ndef add_item(name, items=None):\n    if items is None:\n        items = []\n    items.append(name)\n    return items\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 386,
+     "completion_tokens": 32,
+     "total_tokens": 418,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 0.82,
+    "error": null,
+    "id": "code-debug-mutable-default"
+   },
+   {
+    "answer": "```python\ndef remove_negatives(numbers):\n    return [n for n in numbers if n >= 0]\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 350,
+     "completion_tokens": 25,
+     "total_tokens": 375,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 0.58,
+    "error": null,
+    "id": "code-debug-remove-during-iteration"
+   },
+   {
+    "answer": "```python\nfrom datetime import datetime\n\n\ndef time_left_seconds(expires_at: str, now: str) -> int:\n    exp = datetime.fromisoformat(expires_at)\n    cur = datetime.fromisoformat(now)\n    return int((exp - cur).total_seconds())\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 653,
+     "completion_tokens": 58,
+     "total_tokens": 711,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 1.24,
+    "error": null,
+    "id": "code-debug-timezone"
+   },
+   {
+    "answer": "```python\nimport math\nfrom typing import List, Dict, Optional, Union\n\nimport meter\n\n\ndef summarize(series: meter.Series, size: float, step: Optional[float] = None) -> List[Dict[str, Union[float, int, None]]]:\n    \"\"\"\n    Возвращает список словарей по всем окнам подряд (включая пустые).\n\n    Ключи: start, end, count, total, mean, p95.\n    Для пустых окон: count=0, total=0.0, mean=None, p95=None.\n    \"\"\"\n    result: List[Dict[str, Union[float, int, None]]] = []\n\n    # Если ряд пуст — сразу возвращаем пустой список\n    if len(series) == 0:\n        return result\n\n    for window in series.window(size, step=step, fill=True):\n        count = window.count\n        values = window.values()\n        total = float(sum(values)) if count > 0 else 0.0\n        mean = total / count if count > 0 else None\n        p95 = meter.quantile(values, 0.95) if count > 0 else None\n\n        result.append({\n            \"start\": window.start,\n            \"end\": window.end,\n            \"count\": count,\n            \"total\": total,\n            \"mean\": mean,\n            \"p95\": p95,\n        })\n\n    return result\n\n\ndef peak(series: meter.Series, size: float, step: Optional[float] = None) -> Optional[Dict[str, Union[float, None]]]:\n    \"\"\"\n    Возвращает окно с наибольшим средним значением (mean) среди непустых окон.\n\n    При равных mean выбирается окно с меньшим start.\n    Для пустого ряда или если все окна пусты — возвращает None.\n    \"\"\"\n    if len(series) == 0:\n        return None\n\n    best_window: Optional[meter.Window] = None\n    best_mean: Optional[float] = None\n\n    for window in series.window(size, step=step, fill=True):\n        if window.count == 0:\n            continue\n        values = window.values()\n        mean = sum(values) / window.count\n\n        if best_mean is None or mean > best_mean or (mean == best_mean and window.start < best_window.start):\n            best_mean = mean\n            best_window = window\n\n    if best_window is None:\n        return None\n\n    return {\n        \"start\": best_window.start,\n        \"end\": best_window.end,\n        \"mean\": best_mean,\n    }\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1589,
+     "completion_tokens": 543,
+     "total_tokens": 2132,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 3.54,
+    "error": null,
+    "id": "code-api-meter"
+   },
+   {
+    "answer": "```python\ndef collect(cur, *, limit=None):\n    \"\"\"\n    Список всех элементов с первой страницы; при заданном `limit` останавливается\n    ровно на нём, даже если страница кончилась раньше (обрезать внутри страницы).\n    `limit=0` — пустой список.\n    \"\"\"\n    if limit == 0:\n        return []\n\n    result = []\n    page = cur.page()\n    while True:\n        items = page.items\n        if limit is not None:\n            remaining = limit - len(result)\n            if remaining <= 0:\n                break\n            if len(items) > remaining:\n                items = items[:remaining]\n        result.extend(items)\n        if limit is not None and len(result) >= limit:\n            break\n        if page.next is None:\n            break\n        page = cur.page(page.next)\n    return result\n\n\ndef resume(cur, token):\n    \"\"\"\n    Список элементов начиная со страницы, на которую указывает токен, и до конца.\n    Ошибки библиотеки не глотать.\n    \"\"\"\n    result = []\n    page = cur.page(token)\n    while True:\n        result.extend(page.items)\n        if page.next is None:\n            break\n        page = cur.page(page.next)\n    return result\n\n\ndef stats(cur):\n    \"\"\"\n    Словарь {\"pages\": int, \"items\": int, \"max_page\": int}:\n    - pages — число страниц при полном обходе (пустые страницы не считаются);\n    - items — общее число элементов;\n    - max_page — размер самой большой страницы (по непустым; 0, если все страницы пусты).\n    Пустой набор: pages=0, items=0, max_page=0.\n    \"\"\"\n    pages = 0\n    total_items = 0\n    max_page = 0\n\n    page = cur.page()\n    while True:\n        count = len(page.items)\n        if count > 0:\n            pages += 1\n            total_items += count\n            if count > max_page:\n                max_page = count\n        if page.next is None:\n            break\n        page = cur.page(page.next)\n\n    return {\"pages\": pages, \"items\": total_items, \"max_page\": max_page}\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1422,
+     "completion_tokens": 457,
+     "total_tokens": 1879,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 3.0,
+    "error": null,
+    "id": "code-api-pager"
+   },
+   {
+    "answer": "```python\nfrom __future__ import annotations\n\nfrom typing import Any, Callable, Dict, List, Optional, Tuple, Type\n\nfrom throttle import Clock, Policy\n\n\ndef run_safe(\n    policy: Policy,\n    fn: Callable[[], Any],\n    *,\n    clock: Optional[Clock] = None,\n) -> Dict[str, Any]:\n    \"\"\"\n    Выполняет fn под политикой повторов и возвращает детальный результат.\n\n    Возвращает словарь:\n      - ok: bool — успешно ли завершилось\n      - value: Any — результат при успехе, иначе None\n      - error: str | None — строка \"ИмяКласса: сообщение\" при неудаче, иначе None\n      - attempts: int — сколько раз реально вызвали fn\n      - waited: float — сколько виртуального времени прошло с начала вызова\n    \"\"\"\n    if clock is None:\n        clock = Clock()\n    start = clock.now()\n    attempts_done = 0\n    last_exc: Optional[BaseException] = None\n\n    for attempt in range(1, policy.attempts + 1):\n        if attempt > 1:\n            clock.sleep(policy.pause_for(attempt))\n\n        attempts_done += 1\n        try:\n            value = fn()\n            return {\n                \"ok\": True,\n                \"value\": value,\n                \"error\": None,\n                \"attempts\": attempts_done,\n                \"waited\": clock.now() - start,\n            }\n        except BaseException as exc:\n            if not policy.retryable(exc):\n                return {\n                    \"ok\": False,\n                    \"value\": None,\n                    \"error\": f\"{type(exc).__name__}: {exc}\",\n                    \"attempts\": attempts_done,\n                    \"waited\": clock.now() - start,\n                }\n            last_exc = exc\n\n    # исчерпали попытки\n    assert last_exc is not None\n    return {\n        \"ok\": False,\n        \"value\": None,\n        \"error\": f\"{type(last_exc).__name__}: {last_exc}\",\n        \"attempts\": attempts_done,\n        \"waited\": clock.now() - start,\n    }\n\n\ndef dry_run(\n    policy: Policy,\n    *,\n    max_wait: Optional[float] = None,\n    max_attempts: Optional[int] = None,\n) -> Dict[str, Any]:\n    \"\"\"\n    План повторов без вызова функции.\n\n    Возвращает словарь:\n      - attempts: int — сколько попыток позволит политика с учётом ограничений\n      - pauses: list[float] — паузы ПЕРЕД каждой попыткой, кроме первой\n      - total: float — суммарное виртуальное время всех запланированных пауз\n    \"\"\"\n    allowed_attempts = policy.attempts\n    if max_attempts is not None:\n        allowed_attempts = min(allowed_attempts, max_attempts)\n\n    pauses: List[float] = []\n    total = 0.0\n\n    for attempt in range(2, allowed_attempts + 1):\n        pause = policy.pause_for(attempt)\n        if max_wait is not None and (total + pause) > max_wait:\n            break\n        pauses.append(pause)\n        total += pause\n\n    return {\n        \"attempts\": 1 + len(pauses),\n        \"pauses\": pauses,\n        \"total\": total,\n    }\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1309,
+     "completion_tokens": 689,
+     "total_tokens": 1998,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 4.44,
+    "error": null,
+    "id": "code-api-throttle"
+   },
+   {
+    "answer": "```python\nfrom collections import Counter\nfrom typing import List, Tuple, Optional, Any\n\ndef moved_keys(old_ring: Any, new_ring: Any, keys: List[str]) -> List[str]:\n    \"\"\"\n    Возвращает список ключей, у которых владелец изменился при переходе\n    с кольца old_ring на new_ring, сохраняя исходный порядок ключей.\n    \"\"\"\n    moved = []\n    for key in keys:\n        if old_ring.owner(key) != new_ring.owner(key):\n            moved.append(key)\n    return moved\n\n\ndef shares(ring: Any, keys: List[str], top: Optional[int] = None) -> List[Tuple[str, float]]:\n    \"\"\"\n    Возвращает список пар (узел, доля) по убыванию доли; при равной доле —\n    по имени узла по возрастанию. top ограничивает длину результата.\n    Пустой список ключей -> [].\n    \"\"\"\n    if not keys:\n        return []\n\n    counts = ring.load(keys)\n    total = len(keys)\n    items = [(node, count / total) for node, count in counts.items()]\n    items.sort(key=lambda x: (-x[1], x[0]))\n\n    if top is not None:\n        items = items[:top]\n\n    return items\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1519,
+     "completion_tokens": 261,
+     "total_tokens": 1780,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 2.02,
+    "error": null,
+    "id": "code-api-shardring"
+   },
+   {
+    "answer": "Функция `chunk`, строка 19.\n\nДефект в том, что условие `while start + size < len(items)` не включает последний кусок, когда остаток элементов равен `size`, из-за чего теряется целый батч. Поведение ломается на данных, длина которых кратна размеру батча: последний полный батч не отправляется, и функция `push_batches` возвращает неверное число.\n\nИсправление: заменить условие на `while start < len(items):`.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 311,
+     "completion_tokens": 101,
+     "total_tokens": 412,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 1.15,
+    "error": null,
+    "id": "code-defect-chunk"
+   },
+   {
+    "answer": "Функция: load_batch, строка: 26 (допустимо 25–27).\n\nДефект: при ошибке ValueError выполняется break, из-за чего разбор пачки прекращается на первой битой строке вместо пропуска и продолжения. Это ломает требование «битые строки пропускаем, пачку не роняем».\n\nИсправление: заменить break на continue.\n\n```python\n    except ValueError as exc:\n        log.warning(\"строка %d пропущена: %s\", number, exc)\n        skipped += 1\n        continue\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 24,
+     "completion_tokens": 123,
+     "total_tokens": 147,
+     "precached_prompt_tokens": 320
+    },
+    "latency": 1.16,
+    "error": null,
+    "id": "code-defect-batch"
+   },
+   {
+    "answer": "Функция: clamp, строка 12.\nДефект в том, что аргументы функции `min` и `max` перепутаны местами, из-за чего функция возвращает `high` для значений ниже `low` и `low` для значений выше `high`, то есть работает как «отражение» относительно границ, а не как ограничитель. Поведение ломается, так как `clamp(5, 0, 10)` вернёт 10, а `clamp(15, 0, 10)` вернёт 0, что прямо противоположно ожидаемому.\nИсправление: `return min(high, max(low, value))`.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 389,
+     "completion_tokens": 147,
+     "total_tokens": 536,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 1.44,
+    "error": null,
+    "id": "code-defect-clamp"
+   },
+   {
+    "answer": "```python\n# models.py\nfrom dataclasses import dataclass\n\n\nclass InventoryError(Exception):\n    \"\"\"Базовая ошибка склада.\"\"\"\n\n\nclass UnknownSku(InventoryError):\n    \"\"\"Артикула нет в справочнике.\"\"\"\n\n\nclass InsufficientStock(InventoryError):\n    \"\"\"Свободного остатка не хватает.\"\"\"\n\n\n@dataclass\nclass Item:\n    sku: str\n    title: str\n    total: int\n    reserved: int = 0\n\n    @property\n    def available(self) -> int:\n        return self.total - self.reserved\n```\n\n```python\n# store.py\nfrom models import Item, UnknownSku\n\n\nclass ItemStore:\n    def __init__(self) -> None:\n        self._items: dict[str, Item] = {}\n\n    def add(self, item: Item) -> None:\n        if item.sku in self._items:\n            raise ValueError(f\"Duplicate SKU: {item.sku}\")\n        self._items[item.sku] = item\n\n    def get(self, sku: str) -> Item:\n        try:\n            return self._items[sku]\n        except KeyError:\n            raise UnknownSku(sku)\n\n    def all(self) -> list[Item]:\n        return sorted(self._items.values(), key=lambda i: i.sku)\n```\n\n```python\n# handler.py\nfrom models import Item, InsufficientStock, UnknownSku\nfrom store import ItemStore\n\n\nclass InventoryService:\n    def __init__(self, store: ItemStore | None = None) -> None:\n        self.store = store if store is not None else ItemStore()\n\n    def create_item(self, sku: str, title: str, total: int) -> Item:\n        if total < 0:\n            raise ValueError(\"total must be non-negative\")\n        if self.store._items.get(sku) is not None:\n            raise ValueError(f\"Duplicate SKU: {sku}\")\n        item = Item(sku=sku, title=title, total=total)\n        self.store.add(item)\n        return item\n\n    def _get_item(self, sku: str) -> Item:\n        return self.store.get(sku)\n\n    def reserve(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        item = self._get_item(sku)\n        if item.available < qty:\n            raise InsufficientStock(f\"SKU {sku}: requested {qty}, available {item.available}\")\n        item.reserved += qty\n        return item.available\n\n    def release(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        item = self._get_item(sku)\n        if item.reserved < qty:\n            raise ValueError(f\"SKU {sku}: cannot release {qty}, only {item.reserved} reserved\")\n        item.reserved -= qty\n        return item.available\n\n    def restock(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        item = self._get_item(sku)\n        item.total += qty\n        return item.available\n\n    def low_stock(self, threshold: int) -> list[str]:\n        return [item.sku for item in self.store.all() if item.available <= threshold]\n\n    def report(self) -> dict[str, int]:\n        skus = len(self.store._items)\n        total = sum(item.total for item in self.store._items.values())\n        reserved = sum(item.reserved for item in self.store._items.values())\n        available = sum(item.available for item in self.store._items.values())\n        return {\"skus\": skus, \"total\": total, \"reserved\": reserved, \"available\": available}\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 799,
+     "completion_tokens": 799,
+     "total_tokens": 1598,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 4.71,
+    "error": null,
+    "id": "code-multi-inventory"
+   },
+   {
+    "answer": "```python\n# models.py\nfrom dataclasses import dataclass\n\n\nclass BookingError(Exception):\n    \"\"\"Базовая ошибка бронирования.\"\"\"\n\n\nclass Conflict(BookingError):\n    \"\"\"Слот уже занят.\"\"\"\n\n\nclass BookingNotFound(BookingError):\n    \"\"\"Брони с таким номером нет.\"\"\"\n\n\n@dataclass(frozen=True)\nclass Slot:\n    date: str\n    hour: int\n\n    def __post_init__(self) -> None:\n        if not 9 <= self.hour <= 18:\n            raise ValueError(\"hour must be within 9..18\")\n        parts = self.date.split(\"-\")\n        if len(parts) != 3 or len(parts[1]) != 2 or len(parts[2]) != 2:\n            raise ValueError(\"date must be YYYY-MM-DD\")\n        if not all(part.isdigit() for part in parts):\n            raise ValueError(\"date must be YYYY-MM-DD\")\n\n\n@dataclass\nclass Booking:\n    id: int\n    room: str\n    slot: Slot\n    user: str\n```\n\n```python\n# store.py\nfrom models import Booking, Slot\n\n\nclass BookingStore:\n    def __init__(self) -> None:\n        self._by_id: dict[int, Booking] = {}\n        self._by_slot: dict[tuple[str, Slot], int] = {}\n        self._next_id = 1\n\n    def add(self, room: str, slot: Slot, user: str) -> Booking:\n        key = (room, slot)\n        if key in self._by_slot:\n            from models import Conflict\n            raise Conflict(f\"Slot {room} {slot.date} {slot.hour} is already booked\")\n        booking = Booking(id=self._next_id, room=room, slot=slot, user=user)\n        self._by_id[self._next_id] = booking\n        self._by_slot[key] = self._next_id\n        self._next_id += 1\n        return booking\n\n    def get(self, booking_id: int) -> Booking:\n        try:\n            return self._by_id[booking_id]\n        except KeyError:\n            from models import BookingNotFound\n            raise BookingNotFound(f\"Booking {booking_id} not found\")\n\n    def remove(self, booking_id: int) -> Booking:\n        booking = self.get(booking_id)\n        key = (booking.room, booking.slot)\n        # Удаляем из обоих индексов\n        self._by_id.pop(booking_id, None)\n        self._by_slot.pop(key, None)\n        return booking\n\n    def by_date(self, date: str) -> list[Booking]:\n        items = [b for b in self._by_id.values() if b.slot.date == date]\n        items.sort(key=lambda b: (b.room, b.slot.hour))\n        return items\n```\n\n```python\n# handler.py\nfrom models import Booking, Slot\nfrom store import BookingStore\n\n\nclass BookingService:\n    def __init__(self, store: BookingStore | None = None) -> None:\n        self.store = store if store is not None else BookingStore()\n\n    def book(self, room: str, date: str, hour: int, user: str) -> Booking:\n        room_clean = room.strip()\n        user_clean = user.strip()\n        if not room_clean:\n            raise ValueError(\"room must not be empty\")\n        if not user_clean:\n            raise ValueError(\"user must not be empty\")\n        slot = Slot(date=date, hour=hour)\n        return self.store.add(room_clean, slot, user_clean)\n\n    def cancel(self, booking_id: int) -> Slot:\n        booking = self.store.remove(booking_id)\n        return booking.slot\n\n    def hours(self, room: str, date: str) -> list[int]:\n        bookings = self.store.by_date(date)\n        hours_list = [b.slot.hour for b in bookings if b.room == room]\n        return sorted(hours_list)\n\n    def agenda(self, date: str) -> list[tuple[str, int, str]]:\n        bookings = self.store.by_date(date)\n        return [(b.room, b.slot.hour, b.user) for b in bookings]\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 917,
+     "completion_tokens": 879,
+     "total_tokens": 1796,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 5.05,
+    "error": null,
+    "id": "code-multi-booking"
+   },
+   {
+    "answer": "```python\n# models.py\nfrom dataclasses import dataclass\n\n\nclass BillingError(Exception):\n    \"\"\"Базовая ошибка биллинга.\"\"\"\n\n\nclass UnknownAccount(BillingError):\n    \"\"\"Лицевого счёта нет.\"\"\"\n\n\nclass UnknownPlan(BillingError):\n    \"\"\"Тарифа нет.\"\"\"\n\n\n@dataclass(frozen=True)\nclass Plan:\n    name: str\n    monthly_fee: int\n    included_units: int\n    overage_price: int\n\n\n@dataclass\nclass Account:\n    id: str\n    plan: Plan\n    paid: int = 0\n\n\n@dataclass(frozen=True)\nclass Invoice:\n    account_id: str\n    month: str\n    units: int\n    fee: int\n    overage: int\n\n    @property\n    def total(self) -> int:\n        return self.fee + self.overage\n```\n\n```python\n# store.py\nimport re\nfrom typing import List\n\nfrom models import Account, Invoice, Plan, UnknownAccount, UnknownPlan\n\n\nclass Store:\n    _MONTH_RE = re.compile(r\"^\\d{4}-(0[1-9]|1[0-2])$\")\n\n    def __init__(self) -> None:\n        self._plans: dict[str, Plan] = {}\n        self._accounts: dict[str, Account] = {}\n        self._usage: dict[tuple[str, str], int] = {}\n        self._invoices: dict[tuple[str, str], Invoice] = {}\n\n    def _check_month(self, month: str) -> None:\n        if not self._MONTH_RE.match(month):\n            raise ValueError(\"month must be YYYY-MM\")\n\n    def add_plan(self, plan: Plan) -> None:\n        if plan.name in self._plans:\n            raise ValueError(f\"Plan '{plan.name}' already exists\")\n        self._plans[plan.name] = plan\n\n    def plan(self, name: str) -> Plan:\n        try:\n            return self._plans[name]\n        except KeyError:\n            raise UnknownPlan(f\"Plan '{name}' not found\")\n\n    def add_account(self, account_id: str, plan_name: str) -> Account:\n        if account_id in self._accounts:\n            raise ValueError(f\"Account '{account_id}' already exists\")\n        plan = self.plan(plan_name)\n        account = Account(id=account_id, plan=plan)\n        self._accounts[account_id] = account\n        return account\n\n    def account(self, account_id: str) -> Account:\n        try:\n            return self._accounts[account_id]\n        except KeyError:\n            raise UnknownAccount(f\"Account '{account_id}' not found\")\n\n    def add_usage(self, account_id: str, month: str, units: int) -> int:\n        self._check_month(month)\n        if units <= 0:\n            raise ValueError(\"units must be > 0\")\n        self.account(account_id)  # validate existence\n        key = (account_id, month)\n        self._usage[key] = self._usage.get(key, 0) + units\n        return self._usage[key]\n\n    def usage(self, account_id: str, month: str) -> int:\n        self._check_month(month)\n        self.account(account_id)  # validate existence\n        return self._usage.get((account_id, month), 0)\n\n    def add_invoice(self, invoice: Invoice) -> None:\n        key = (invoice.account_id, invoice.month)\n        if key in self._invoices:\n            raise ValueError(f\"Invoice for {invoice.account_id} {invoice.month} already exists\")\n        self._invoices[key] = invoice\n\n    def get_invoice(self, account_id: str, month: str) -> Invoice | None:\n        self._check_month(month)\n        self.account(account_id)  # validate existence\n        return self._invoices.get((account_id, month))\n\n    def invoices(self, account_id: str) -> List[Invoice]:\n        self.account(account_id)  # validate existence\n        items = [\n            inv for (aid, _), inv in self._invoices.items() if aid == account_id\n        ]\n        items.sort(key=lambda inv: inv.month)\n        return items\n```\n\n```python\n# handler.py\nfrom models import Invoice, Plan\nfrom store import Store\n\n\nclass BillingService:\n    def __init__(self, store: Store | None = None) -> None:\n        self.store = store if store is not None else Store()\n\n    def register_plan(self, name: str, monthly_fee: int, included_units: int, overage_price: int) -> Plan:\n        if monthly_fee < 0 or included_units < 0 or overage_price < 0:\n            raise ValueError(\"monetary and unit values must be non-negative\")\n        plan = Plan(name=name, monthly_fee=monthly_fee, included_units=included_units, overage_price=overage_price)\n        self.store.add_plan(plan)\n        return plan\n\n    def open_account(self, account_id: str, plan_name: str):\n        return self.store.add_account(account_id, plan_name)\n\n    def record_usage(self, account_id: str, month: str, units: int) -> int:\n        return self.store.add_usage(account_id, month, units)\n\n    def invoice(self, account_id: str, month: str) -> Invoice:\n        existing = self.store.get_invoice(account_id, month)\n        if existing is not None:\n            return existing\n\n        units = self.store.usage(account_id, month)\n        plan = self.store.account(account_id).plan\n        fee = plan.monthly_fee\n        overage_units = max(0, units - plan.included_units)\n        overage = overage_units * plan.overage_price\n\n        inv = Invoice(\n            account_id=account_id,\n            month=month,\n            units=units,\n            fee=fee,\n            overage=overage,\n        )\n        self.store.add_invoice(inv)\n        return inv\n\n    def pay(self, account_id: str, amount: int) -> int:\n        if amount <= 0:\n            raise ValueError(\"amount must be > 0\")\n        account = self.store.account(account_id)\n        account.paid += amount\n        return self.outstanding(account_id)\n\n    def outstanding(self, account_id: str) -> int:\n        account = self.store.account(account_id)\n        total = sum(inv.total for inv in self.store.invoices(account_id))\n        return total - account.paid\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1103,
+     "completion_tokens": 1365,
+     "total_tokens": 2468,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 8.03,
+    "error": null,
+    "id": "code-multi-billing"
+   },
+   {
+    "answer": "```python\nimport random\n\nWORDS = (\"Alpha\", \"beta\", \"Gamma\", \"delta\", \"EPSILON\", \"zeta\", \"eta\", \"theta\")\n\n\ndef make_records(n=10000, seed=7):\n    \"\"\"Тестовая выборка: регистр и пробелы вразнобой, ключей больше, чем записей.\"\"\"\n    rnd = random.Random(seed)\n    records = []\n    for _ in range(n):\n        word = rnd.choice(WORDS)\n        style = rnd.randrange(3)\n        if style == 1:\n            word = word.lower()\n        elif style == 2:\n            word = \" \" + word.upper() + \" \"\n        records.append(f\"{word}-{rnd.randrange(12000)}\")\n    return records\n\n\ndef unique_keep_order(records):\n    \"\"\"Первые вхождения записей без учёта регистра и краевых пробелов, порядок исходный.\"\"\"\n    seen = set()\n    result = []\n    for record in records:\n        key = record.strip().lower()\n        if key not in seen:\n            seen.add(key)\n            result.append(record)\n    return result\n\n\ndef bench():\n    \"\"\"Замер: не менять.\"\"\"\n    return len(unique_keep_order(make_records()))\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 733,
+     "completion_tokens": 254,
+     "total_tokens": 987,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 1.69,
+    "error": null,
+    "id": "code-speed-dedupe"
+   },
+   {
+    "answer": "```python\nimport random\n\n\ndef make_values(n=9000, seed=13):\n    \"\"\"Случайное блуждание: суммы окон близки, «лучшее» окно неочевидно.\"\"\"\n    rnd = random.Random(seed)\n    values = []\n    current = 0\n    for _ in range(n):\n        current += rnd.randrange(-50, 51)\n        values.append(current)\n    return values\n\n\ndef best_window(values, w):\n    \"\"\"(индекс, сумма) первого окна длины w с максимальной суммой.\"\"\"\n    if w <= 0:\n        raise ValueError(\"w must be positive\")\n    n = len(values)\n    if w > n:\n        return (None, 0)\n\n    # Сумма первого окна\n    current_sum = sum(values[:w])\n    best_index = 0\n    best_sum = current_sum\n\n    # Скользящее окно: O(n)\n    for start in range(1, n - w + 1):\n        current_sum += values[start + w - 1] - values[start - 1]\n        if current_sum > best_sum:\n            best_sum = current_sum\n            best_index = start\n\n    return (best_index, best_sum)\n\n\ndef bench():\n    \"\"\"Замер: не менять.\"\"\"\n    return best_window(make_values(), 4500)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 916,
+     "completion_tokens": 284,
+     "total_tokens": 1200,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 2.0,
+    "error": null,
+    "id": "code-speed-window"
+   }
+  ],
+  "GigaChat-3-Pro": [
+   {
+    "answer": "```python\nclass Warehouse:\n    def __init__(self):\n        self._items = {}\n\n    def receive(self, item_name: str, quantity: int) -> None:\n        if not _is_positive_quantity(quantity):\n            raise ValueError(\"Quantity must be positive\")\n        \n        current_stock = self._get_item_stock(item_name)\n        new_stock = current_stock + quantity\n        self._set_item_stock(item_name, new_stock)\n\n    def ship(self, item_name: str, quantity: int) -> None:\n        if not _is_positive_quantity(quantity):\n            raise ValueError(\"Quantity must be positive\")\n        \n        stock = self._get_item_stock(item_name)\n        if stock < quantity:\n            raise ValueError(\"Not enough stock\")\n        \n        remaining_stock = stock - quantity\n        if remaining_stock == 0:\n            del self._items[item_name]\n        else:\n            self._set_item_stock(item_name, remaining_stock)\n\n    def stock_of(self, item_name: str) -> int:\n        return self._get_item_stock(item_name)\n\n    def low_stock(self, threshold: int) -> list[str]:\n        result = []\n        for name in sorted(self._items.keys()):\n            if self._items[name] <= threshold:\n                result.append(name)\n        return result\n\n    def total_units(self) -> int:\n        return sum(self._items.values())\n\n    # Internal helpers\n    def _get_item_stock(self, item_name: str) -> int:\n        return self._items.get(item_name, 0)\n\n    def _set_item_stock(self, item_name: str, quantity: int) -> None:\n        self._items[item_name] = quantity\n\n\ndef _is_positive_quantity(value: int) -> bool:\n    return value > 0\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 817,
+     "completion_tokens": 372,
+     "total_tokens": 1189,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 4.25,
+    "error": null,
+    "id": "code-refactor-warehouse-stock"
+   },
+   {
+    "answer": "import re\n\nLEVELS = (\"DEBUG\", \"INFO\", \"WARN\", \"ERROR\")\n\nLINE_RE = re.compile(r\"^(\\d{4}-\\d{2}-\\d{2}) (\\d{2}:\\d{2}:\\d{2}) (\\w+) (.*)$\")\n\n\ndef parse_log_line(line):\n    match = LINE_RE.match(line)\n    if not match:\n        return None\n    level = match.group(3)\n    if level not in LEVELS:\n        return None\n    date, time, _, message = match.groups()\n    return {\"date\": date, \"time\": time, \"level\": level, \"message\": message}\n\n\ndef count_by_level(lines):\n    counts = {}\n    for line in lines:\n        parsed_line = parse_log_line(line)\n        if parsed_line is None:\n            continue\n        level = parsed_line[\"level\"]\n        counts[level] = counts.get(level, 0) + 1\n    return counts\n\n\ndef errors_only(lines):\n    error_messages = []\n    for line in lines:\n        parsed_line = parse_log_line(line)\n        if parsed_line and parsed_line[\"level\"] == \"ERROR\":\n            error_messages.append(parsed_line[\"message\"])\n    return error_messages",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 939,
+     "completion_tokens": 257,
+     "total_tokens": 1196,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 3.0,
+    "error": null,
+    "id": "code-refactor-log-parser"
+   },
+   {
+    "answer": "```python\ndef validate_form(data):\n    errors = []\n    if not is_name_valid(data.get(\"name\")):\n        errors.append(\"name: required\")\n    elif not is_name_length_valid(data.get(\"name\")):\n        errors.append(\"name: too short\")\n    if not is_email_valid(data.get(\"email\")):\n        errors.append(\"email: invalid\")\n    if not is_age_valid(data.get(\"age\")):\n        errors.append(\"age: must be integer\" if not isinstance(data.get(\"age\"), int) or isinstance(data.get(\"age\"), bool)\n                      else \"age: out of range\")\n    return errors\n\n\ndef is_valid(data):\n    return len(validate_form(data)) == 0\n\n\ndef is_name_valid(name):\n    return name and name.strip() != \"\"\n\n\ndef is_name_length_valid(name):\n    return len(name.strip()) >= 2\n\n\ndef is_email_valid(email):\n    if email is None or email.strip() == \"\":\n        return False\n    parts = email.split(\"@\")\n    if len(parts) != 2:\n        return False\n    local, domain = parts\n    if not local or not domain:\n        return False\n    return \".\" in domain\n\n\ndef is_age_valid(age):\n    if age is None:\n        return False\n    if not isinstance(age, int) or isinstance(age, bool):\n        return False\n    return 18 <= age <= 120\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 944,
+     "completion_tokens": 293,
+     "total_tokens": 1237,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 3.33,
+    "error": null,
+    "id": "code-refactor-form-validation"
+   },
+   {
+    "answer": "```python\nclass Cart:\n    def __init__(self):\n        self._items = []\n        self._discount_percent = 0\n\n    @staticmethod\n    def _validate_positive_quantity(quantity: int) -> None:\n        if quantity <= 0:\n            raise ValueError(\"qty must be positive\")\n\n    @staticmethod\n    def _validate_non_negative_price(price: float) -> None:\n        if price < 0.0:\n            raise ValueError(\"price must be non-negative\")\n\n    @staticmethod\n    def _validate_discount_percent(percent: int) -> None:\n        if percent < 0 or percent > 100:\n            raise ValueError(\"percent must be in 0..100\")\n\n    def add(self, name: str, price: float, qty: int = 1) -> None:\n        self._validate_non_negative_price(price)\n        self._validate_positive_quantity(qty)\n        \n        for item in self._items:\n            if item[\"name\"] == name:\n                item[\"price\"] = price\n                item[\"quantity\"] += qty\n                return\n                \n        self._items.append({\n            \"name\": name,\n            \"price\": price,\n            \"quantity\": qty\n        })\n\n    def remove(self, name: str, qty: int = 1) -> None:\n        self._validate_positive_quantity(qty)\n        \n        for index, item in enumerate(self._items):\n            if item[\"name\"] == name:\n                if item[\"quantity\"] < qty:\n                    raise ValueError(\"not enough items\")\n                    \n                item[\"quantity\"] -= qty\n                if item[\"quantity\"] == 0:\n                    del self._items[index]\n                return\n                \n        raise KeyError(name)\n\n    def total(self) -> float:\n        subtotal = sum(item[\"price\"] * item[\"quantity\"] for item in self._items)\n        discount_amount = round(subtotal * self._discount_percent / 100.0, 2)\n        return round(subtotal - discount_amount, 2)\n\n    def set_discount(self, percent: int) -> None:\n        self._validate_discount_percent(percent)\n        self._discount_percent = percent\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 979,
+     "completion_tokens": 459,
+     "total_tokens": 1438,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 5.47,
+    "error": null,
+    "id": "code-refactor-shopping-cart"
+   },
+   {
+    "answer": "```python\ndef _format_money(value):\n    return f\"{value:.2f}\"\n\n\ndef summarize(rows):\n    total = 0\n    by_region = {}\n    for r in rows:\n        amount = r[\"amount\"]\n        region = r[\"region\"]\n        total += amount\n        if region in by_region:\n            by_region[region] += amount\n        else:\n            by_region[region] = amount\n    return {\"total\": total, \"by_region\": by_region}\n\n\ndef build_report(rows):\n    summary = summarize(rows)\n    lines = [\"ОТЧЁТ\", f\"всего: {_format_money(summary['total'])}\"]\n    for k in sorted(summary[\"by_region\"]):\n        v = summary[\"by_region\"][k]\n        lines.append(f\"{k}: {_format_money(v)}\")\n    return \"\\n\".join(lines)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 757,
+     "completion_tokens": 182,
+     "total_tokens": 939,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 2.23,
+    "error": null,
+    "id": "code-refactor-report-format"
+   },
+   {
+    "answer": "```python\ndef apply_discount(price: float, percent: float) -> float:\n    discounted = price * (100 - percent) / 100\n    return round(discounted, 2)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 396,
+     "completion_tokens": 47,
+     "total_tokens": 443,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.85,
+    "error": null,
+    "id": "code-debug-discount-rounding"
+   },
+   {
+    "answer": "```python\ndef get_page(items, page, per_page):\n    start = (page - 1) * per_page\n    end = min(start + per_page, len(items))\n    return items[start:end]\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 468,
+     "completion_tokens": 46,
+     "total_tokens": 514,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 0.89,
+    "error": null,
+    "id": "code-debug-pagination"
+   },
+   {
+    "answer": "```python\ndef add_item(name, items=None):\n    if items is None:\n        items = []\n    items.append(name)\n    return items\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 373,
+     "completion_tokens": 32,
+     "total_tokens": 405,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.65,
+    "error": null,
+    "id": "code-debug-mutable-default"
+   },
+   {
+    "answer": "```python\ndef remove_negatives(numbers):\n    numbers[:] = [n for n in numbers if n >= 0]\n    return numbers\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 350,
+     "completion_tokens": 32,
+     "total_tokens": 382,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 0.79,
+    "error": null,
+    "id": "code-debug-remove-during-iteration"
+   },
+   {
+    "answer": "```python\nfrom datetime import datetime\n\n\ndef time_left_seconds(expires_at: str, now: str) -> int:\n    exp = datetime.fromisoformat(expires_at)\n    cur = datetime.fromisoformat(now)\n    return int((exp - cur).total_seconds())\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 640,
+     "completion_tokens": 58,
+     "total_tokens": 698,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.74,
+    "error": null,
+    "id": "code-debug-timezone"
+   },
+   {
+    "answer": "```python\nfrom typing import Optional\n\nimport meter\n\n\ndef summarize(series: \"meter.Series\", size, step=None) -> list[dict]:\n    result = []\n    for window in series.window(size, step=step, fill=True):\n        values = window.values()\n        count = len(values)\n        total = sum(values) if count else 0.0\n        mean = (total / count) if count else None\n        p95 = (\n            meter.quantile(values, q=0.95)\n            if count > 0\n            else None\n        )\n        entry = {\n            \"start\": float(window.start),\n            \"end\": float(window.end),\n            \"count\": count,\n            \"total\": total,\n            \"mean\": mean,\n            \"p95\": p95,\n        }\n        result.append(entry)\n    return result\n\n\ndef peak(series: \"meter.Series\", size, step=None) -> Optional[dict]:\n    best_window = None\n    max_mean = -float(\"inf\")\n    for w in series.window(size, step=step):\n        points = w.points\n        if not points:\n            continue\n        vals = [v for _, v in points]\n        cur_mean = sum(vals) / len(points)\n        start = w.start\n        if cur_mean > max_mean or (cur_mean == max_mean and (best_window is None or start < best_window.start)):\n            max_mean = cur_mean\n            best_window = w\n    if best_window is None:\n        return None\n    pts = best_window.points\n    avg = sum(v for _, v in pts) / len(pts)\n    return {\"start\": float(best_window.start), \"end\": float(best_window.end), \"mean\": avg}\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1589,
+     "completion_tokens": 366,
+     "total_tokens": 1955,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 5.13,
+    "error": null,
+    "id": "code-api-meter"
+   },
+   {
+    "answer": "```python\nfrom pager import BadCursor\n\ndef collect(cur, *, limit=None):\n    items = []\n    for page in walk(cur):\n        if not page.items:\n            break\n        take = len(page.items)\n        if limit is not None and len(items) + take > limit:\n            take = limit - len(items)\n            if take <= 0:\n                break\n        items.extend(page.items[:take])\n        if limit is not None and len(items) >= limit:\n            break\n    return items\n\ndef resume(cur, token):\n    try:\n        start_page = cur.page(token)\n    except BadCursor as exc:\n        raise ValueError(\"bad cursor\") from exc\n    pages = list(walk(cur, token))\n    # если токен указывал на пустую страницу — возвращаем пустой список\n    result = [item for p in pages for item in (p.items or ())]\n    return result\n\ndef stats(cur):\n    max_items = 0\n    total_pages = 0\n    max_page_size = 0\n    for page in walk(cur):\n        n = len(page.items)\n        if n:\n            total_pages += 1\n            max_page_size = max(max_page_size, n)\n    return {\"pages\": total_pages, \"items\": sum(len(p.items) for p in walk(cur)), \"max_page\": max_page_size}\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1409,
+     "completion_tokens": 284,
+     "total_tokens": 1693,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 4.69,
+    "error": null,
+    "id": "code-api-pager"
+   },
+   {
+    "answer": "```python\nfrom throttle import Clock, Policy\n\ndef run_safe(fn, policy, clock=None):\n    if not isinstance(policy, Policy):\n        raise TypeError(\"policy must be a throttle.Policy instance\")\n    start = 0.0\n    used_clock = False\n    if clock is None:\n        used_clock = True\n        clock = Clock()\n        start = clock.now()\n    attempts = 0\n    last_exc = None\n    for attempt in range(1, policy.attempts + 1):\n        try:\n            value = fn()\n            return {\n                \"ok\": True,\n                \"value\": value,\n                \"error\": None,\n                \"attempts\": attempts + 1,\n                \"waited\": (clock.now() - start) if used_clock else 0.0,\n            }\n        except BaseException as exc:\n            if not policy.retryable(exc):\n                raise\n            last_exc = exc\n        finally:\n            attempts += 1\n            if attempt < policy.attempts:\n                pause = policy.pause_for(attempt)\n                if used_clock and pause > 0:\n                    clock.sleep(pause)\n    error_str = f\"{type(last_exc).__name__}: {last_exc}\"\n    return {\n        \"ok\": False,\n        \"value\": None,\n        \"error\": error_str,\n        \"attempts\": attempts,\n        \"waited\": (clock.now() - start) if used_clock else 0.0,\n    }\n\ndef dry_run(policy, max_wait=None, max_attempts=None):\n    total_pauses = []\n    current_total = 0.0\n    planned_attempts = min(\n        policy.attempts,\n        float('inf') if max_attempts is None else max_attempts\n    )\n    for i in range(2, planned_attempts + 1):  # с попытки номер 2\n        pause = policy.pause_for(i)\n        new_total = current_total + pause\n        if max_wait is not None and new_total > max_wait:\n            break\n        total_pauses.append(pause)\n        current_total = new_total\n    return {\n        \"attempts\": len(total_pauses) + 1,  # первая попытка без паузы\n        \"pauses\": list(total_pauses),\n        \"total\": current_total,\n    }\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1296,
+     "completion_tokens": 478,
+     "total_tokens": 1774,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 3.95,
+    "error": null,
+    "id": "code-api-throttle"
+   },
+   {
+    "answer": "```python\nfrom shardring import Ring\n\ndef moved_keys(before: Ring, after: Ring, keys):\n    return [key for key in keys if before.owner(key) != after.owner(key)]\n\ndef shares(ring: Ring, keys, top=None):\n    if not keys:\n        return []\n    counts = ring.load(keys)\n    total = len(keys)\n    items = [(node, count / total) for node, count in counts.items()]\n    sorted_items = sorted(items, key=lambda x: (-x[1], x[0]))\n    return sorted_items[:top] if top is not None else sorted_items\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1506,
+     "completion_tokens": 131,
+     "total_tokens": 1637,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 1.42,
+    "error": null,
+    "id": "code-api-shardring"
+   },
+   {
+    "answer": "Дефект в функции `chunk`, строка 17.\n\n**Объяснение:** при пустом списке items цикл не выполнится, и функция вернёт пустой список. Это ломает логику: если исходных данных нет, отправка батчей должна быть пропущена (возвращать 0), а не пытаться отправить \"пустой\" батч.\n\n**Исправление:** добавить проверку на отсутствие элементов перед созданием чанков:\n```python\nif not items:\n    return []\nchunks = []\nstart = 0\nwhile start + size < len(items):\n    chunks.append(items[start:start + size])\n    start += size\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 311,
+     "completion_tokens": 136,
+     "total_tokens": 447,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 2.14,
+    "error": null,
+    "id": "code-defect-chunk"
+   },
+   {
+    "answer": "Дефект в функции `load_batch`, строка 21.\n\n**Объяснение:** Оператор `break` преждевременно прерывает цикл при первой ошибке разбора строки, из-за чего все последующие валидные строки игнорируются. Это нарушает требование пропускать битые строки и продолжать обработку пачки до конца.\n\n**Исправление:**\n```python\nexcept ValueError as exc:\n    log.warning(\"строка %d пропущена: %s\", number, exc)\n    skipped += 1\n    continue\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 344,
+     "completion_tokens": 111,
+     "total_tokens": 455,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 1.76,
+    "error": null,
+    "id": "code-defect-batch"
+   },
+   {
+    "answer": "Дефект в функции `progress`, строка 17.\n\n**Объяснение:** При делении на ноль (если total <= 0) происходит ошибка ZeroDivisionError, хотя функция должна возвращать 0.0 согласно документации.\n\n**Исправление:**\n```python\ndef progress(done, total):\n    \"\"\"Доля выполнения от 0.0 до 1.0; при total <= 0 — 0.0.\"\"\"\n    if total <= 0:\n        return 0.0\n    return clamp(float(done) / float(total), 0.0, 1.0)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 376,
+     "completion_tokens": 130,
+     "total_tokens": 506,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 2.93,
+    "error": null,
+    "id": "code-defect-clamp"
+   },
+   {
+    "answer": "```python # models.py\nfrom dataclasses import dataclass\n\n\nclass InventoryError(Exception):\n    \"\"\"Базовая ошибка склада.\"\"\"\n\n\nclass UnknownSku(InventoryError):\n    \"\"\"Артикула нет в справочнике.\"\"\"\n\n\nclass InsufficientStock(InventoryError):\n    \"\"\"Свободного остатка не хватает.\"\"\"\n\n\n@dataclass\nclass Item:\n    sku: str\n    title: str\n    total: int\n    reserved: int = 0\n\n    @property\n    def available(self) -> int:\n        return self.total - self.reserved\n```\n\n```python # store.py\nfrom models import Item, UnknownSku\n\n\nclass ItemStore:\n    def __init__(self) -> None:\n        self._items: dict[str, Item] = {}\n\n    def add(self, item: Item) -> None:\n        if item.sku in self._items:\n            raise ValueError(\"duplicate SKU\")\n        self._items[item.sku] = item\n\n    def get(self, sku: str) -> Item:\n        try:\n            return self._items[sku]\n        except KeyError as exc:\n            raise UnknownSku(f\"SKU {sku!r} not found\") from exc\n\n    def all(self) -> list[Item]:\n        return sorted(self._items.values(), key=lambda x: x.sku)\n```\n\n```python # handler.py\nfrom models import Item, UnknownSku, InsufficientStock\nfrom store import ItemStore\n\n\nclass InventoryService:\n    def __init__(self, store: ItemStore | None = None) -> None:\n        self.store = store if store is not None else ItemStore()\n\n    def create_item(self, sku: str, title: str, total: int) -> Item:\n        if total < 0:\n            raise ValueError(\"total must be non-negative\")\n        existing = next((it for it in self.store.all() if it.sku == sku), None)\n        if existing:\n            raise ValueError(\"duplicate SKU\")\n        new_item = Item(sku=sku, title=title, total=total)\n        self.store.add(new_item)\n        return new_item\n\n    def reserve(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        item = self.store.get(sku)\n        if qty > item.available:\n            raise InsufficientStock(\n                f\"Not enough stock to reserve {qty} of {sku}: only {item.available}\"\n            )\n        item.reserved += qty\n        return item.available\n\n    def release(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        item = self.store.get(sku)\n        if qty > item.reserved:\n            raise ValueError(\n                f\"Cannot release {qty} of {sku}: only {item.reserved} are reserved\"\n            )\n        item.reserved -= qty\n        return item.available\n\n    def restock(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        item = self.store.get(sku)\n        item.total += qty\n        return item.available\n\n    def low_stock(self, threshold: int) -> list[str]:\n        skus = [i.sku for i in self.store.all() if i.available <= threshold]\n        return sorted(skus)\n\n    def report(self) -> dict[str, int]:\n        items = self.store.all()\n        return {\n            \"skus\": len(items),\n            \"total\": sum(i.total for i in items),\n            \"reserved\": sum(i.reserved for i in items),\n            \"available\": sum(i.available for i in items),\n        }\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 786,
+     "completion_tokens": 784,
+     "total_tokens": 1570,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 9.47,
+    "error": null,
+    "id": "code-multi-inventory"
+   },
+   {
+    "answer": "\n    def add(self, room: str, slot: Slot, user: str) -> Booking:\n        if not (room := room.strip()):\n            raise ValueError(\"room must be non-empty\")\n        if not (user := user.strip()):\n            raise ValueError(\"user must be non-empty\")\n        key = (room, slot)\n        if key in self._by_slot:\n            raise Conflict(f\"slot {key} already booked\")\n        booking = Booking(id=self._next_id, room=room, slot=slot, user=user)\n        self._by_id[self._next_id] = booking\n        self._by_slot[key] = self._next_id\n        self._next_id += 1\n        return booking\n\n    def get(self, booking_id: int) -> Booking:\n        try:\n            return self._by_id[booking_id]\n        except KeyError as exc:\n            raise models.BookingNotFound from exc\n\n    def remove(self, booking_id: int) -> Booking:\n        booking = self.get(booking_id)\n        del self._by_id[booking.id]\n        del self._by_slot[(booking.room, booking.slot)]\n        return booking\n\n    def by_date(self, date: str) -> list[Booking]:\n        bookings = [b for b in self._by_id.values() if b.slot.date == date]\n        return sorted(bookings, key=lambda b: (b.room, b.slot.hour))\n\n\nclass BookingService:\n    def __init__(self, store: BookingStore | None = None) -> None:\n        self.store = store if store is not None else BookingStore()\n\n    def book(self, room: str, date: str, hour: int, user: str) -> Booking:\n        if not (room := room.strip()):\n            raise ValueError(\"room must be non-empty\")\n        if not (user := user.strip()):\n            raise ValueError(\"user must be non-empty\")\n        slot = Slot(date=date, hour=hour)\n        return self.store.add(room, slot, user)\n\n    def cancel(self, booking_id: int) -> Slot:\n        booking = self.store.remove(booking_id)\n        return booking.slot\n\n    def hours(self, room: str, date: str) -> list[int]:\n        bookings = self.store.by_date(date)\n        occupied_hours = [\n            b.slot.hour for b in bookings if b.room == room and b.user != \"\"\n        ]\n        return sorted(occupied_hours)\n\n    def agenda(self, date: str) -> list[tuple[str, int, str]]:\n        bookings = self.store.by_date(date)\n        result = [(b.room, b.slot.hour, b.user) for b in bookings]\n        return sorted(result, key=lambda x: (x[0], x[1]))",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 904,
+     "completion_tokens": 583,
+     "total_tokens": 1487,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 5.29,
+    "error": null,
+    "id": "code-multi-booking"
+   },
+   {
+    "answer": "```python # store.py\nfrom models import Account, Invoice, Plan, UnknownAccount, UnknownPlan\n\n\nclass Store:\n    def __init__(self) -> None:\n        self._plans: dict[str, Plan] = {}\n        self._accounts: dict[str, Account] = {}\n        self._usage: dict[tuple[str, str], int] = {}\n        self._invoices: dict[tuple[str, str], Invoice] = {}\n\n    def add_plan(self, plan: Plan) -> None:\n        if any(v < 0 for v in (plan.monthly_fee, plan.included_units, plan.overage_price)):\n            raise ValueError(\"negative value\")\n        if plan.name in self._plans:\n            raise ValueError(\"duplicate name\")\n        self._plans[plan.name] = plan\n\n    def plan(self, name: str) -> Plan:\n        try:\n            return self._plans[name]\n        except KeyError as exc:\n            raise UnknownPlan(name) from exc\n\n    def add_account(self, account_id: str, plan_name: str) -> Account:\n        if account_id in self._accounts:\n            raise ValueError(\"duplicate id\")\n        plan = self.plan(plan_name)\n        acc = Account(id=account_id, plan=plan)\n        self._accounts[account_id] = acc\n        return acc\n\n    def account(self, account_id: str) -> Account:\n        try:\n            return self._accounts[account_id]\n        except KeyError as exc:\n            raise UnknownAccount(account_id) from exc\n\n    def _check_month(self, month: str):\n        if len(month) != 7 or month[4:] != \"-\":\n            raise ValueError(\"bad format\")\n\n    def add_usage(self, account_id: str, month: str, units: int) -> int:\n        self._check_month(month)\n        if units <= 0:\n            raise ValueError(\"non-positive usage\")\n        key = (account_id, month)\n        prev = self._usage.get(key, 0)\n        cur = max(prev + units, 0)\n        self._usage[key] = cur\n        return cur\n\n    def usage(self, account_id: str, month: str) -> int:\n        self._check_month(month)\n        try:\n            return self._usage[(account_id, month)]\n        except KeyError:\n            return 0\n\n    def invoices(self, account_id: str) -> list[Invoice]:\n        return sorted(\n            [v for k, v in self._invoices.items() if k[0] == account_id],\n            key=lambda x: x.month,\n        )\n```\n\n```python # handler.py\nimport re\nfrom datetime import datetime\nfrom typing import Literal\n\nfrom models import Invoice, Plan\nfrom store import Store\n\n\n_MONTH_RE = re.compile(r\"\\d{4}-\\d{2}\")\n\n\ndef check_month(month: str) -> Literal[\"YYYY-MM\"]:\n    if not _MONTH_RE.fullmatch(month):\n        raise ValueError(\"month must be YYYY-MM\")\n    return \"YYYY-MM\"\n\n\nclass BillingService:\n    def __init__(self, store: Store | None = None) -> None:\n        self.store = store if store is not None else Store()\n\n    def register_plan(\n        self, name: str, monthly_fee: int, included_units: int, overage_price: int\n    ) -> Plan:\n        if any(v < 0 for v in (monthly_fee, included_units, overage_price)):\n            raise ValueError(\"negative number\")\n        if name in self.store._plans:\n            raise ValueError(\"duplicate name\")\n        plan = Plan(name=name, monthly_fee=monthly_fee, included_units=included_units, overage_price=overage_price)\n        self.store.add_plan(plan)\n        return plan\n\n    def open_account(self, account_id: str, plan_name: str) -> Account:\n        return self.store.add_account(account_id, plan_name)\n\n    def record_usage(self, account_id: str, month: str, units: int) -> int:\n        check_month(month)\n        if units <= 0:\n            raise ValueError(\"units must be positive\")\n        return self.store.add_usage(account_id, month, units)\n\n    def invoice(self, account_id: str, month: str) -> Invoice:\n        acct = self.store.account(account_id)\n        used = self.store.usage(account_id, month)\n        fee = acct.plan.monthly_fee\n        inc = acct.plan.included_units\n        price = acct.plan.overage_price\n        ovr = max(used - inc, 0) * price\n        inv_key = (account_id, month)\n        existing = self.store._invoices.get(inv_key)\n        if existing and (\n            existing.units == used\n            and existing.fee == fee\n            and existing.overage == ovr\n        ):\n            pass\n        else:\n            new_invoice = Invoice(account_id=account_id, month=month, units=used, fee=fee, overage=ovr)\n            self.store._invoices[inv_key] = new_invoice\n        return self.store._invoices[inv_key]\n\n    def pay(self, account_id: str, amount: int) -> int:\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        acct = self.store.account(account_id)\n        acct.paid += amount\n        total = sum(inv.total for inv in self.store.invoices(account_id))\n        outstanding = total - acct.paid\n        return outstanding\n\n    def outstanding(self, account_id: str) -> int:\n        acct = self.store.account(account_id)\n        total = sum(inv.total for inv in self.store.invoices(account_id))\n        return total - acct.paid\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1090,
+     "completion_tokens": 1209,
+     "total_tokens": 2299,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 9.58,
+    "error": null,
+    "id": "code-multi-billing"
+   },
+   {
+    "answer": "```python\ndef unique_keep_order(records):\n    seen = set()\n    result = []\n    for record in records:\n        key = record.strip().lower()\n        if key not in seen:\n            seen.add(key)\n            result.append(record)\n    return result\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 720,
+     "completion_tokens": 56,
+     "total_tokens": 776,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 1.1,
+    "error": null,
+    "id": "code-speed-dedupe"
+   },
+   {
+    "answer": "import random\n\n\ndef make_values(n=9000, seed=13):\n    rnd = random.Random(seed)\n    values = []\n    current = 0\n    for _ in range(n):\n        current += rnd.randrange(-50, 51)\n        values.append(current)\n    return values\n\n\ndef best_window(values, w):\n    if w <= 0:\n        raise ValueError(\"w must be positive\")\n    n = len(values)\n    if w > n:\n        return (None, 0)\n    prefix = [0]\n    for value in values:\n        prefix.append(prefix[-1] + value)\n    max_sum = None\n    start_index = None\n    end = n - w + 1\n    for i in range(end):\n        total = prefix[i + w] - prefix[i]\n        if max_sum is None or total > max_sum:\n            max_sum = total\n            start_index = i\n    return (start_index, max_sum)\n\n\ndef bench():\n    return best_window(make_values(), 4500)",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 916,
+     "completion_tokens": 223,
+     "total_tokens": 1139,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 4.65,
+    "error": null,
+    "id": "code-speed-window"
+   }
+  ],
+  "GigaChat-3-Lightning": [
+   {
+    "answer": "```python\nclass Warehouse:\n    def __init__(self):\n        self._stock = {}\n\n    def _validate_quantity(self, quantity: int) -> None:\n        if not isinstance(quantity, int) or quantity <= 0:\n            raise ValueError(\"Quantity must be a positive integer\")\n\n    def receive(self, item_name: str, quantity: int) -> None:\n        self._validate_quantity(quantity)\n        current_stock = self._stock.get(item_name, 0)\n        self._stock[item_name] = current_stock + quantity\n\n    def ship(self, item_name: str, quantity: int) -> None:\n        self._validate_quantity(quantity)\n        if item_name not in self._stock:\n            raise KeyError(f\"Item '{item_name}' not found\")\n        \n        available = self._stock[item_name]\n        if available < quantity:\n            raise ValueError(f\"Not enough stock for {item_name}\")\n            \n        new_stock = available - quantity\n        if new_stock == 0:\n            del self._stock[item_name]\n        else:\n            self._stock[item_name] = new_stock\n\n    def stock_of(self, item_name: str) -> int:\n        return self._stock.get(item_name, 0)\n\n    def low_stock(self, threshold: int) -> list[str]:\n        return sorted(\n            [name for name, qty in self._stock.items() if qty <= threshold]\n        )\n\n    def total_units(self) -> int:\n        return sum(self._stock.values())\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 36,
+     "completion_tokens": 316,
+     "total_tokens": 352,
+     "precached_prompt_tokens": 781
+    },
+    "latency": 1.47,
+    "error": null,
+    "id": "code-refactor-warehouse-stock"
+   },
+   {
+    "answer": "```python\nimport re\n\nLEVELS = (\"DEBUG\", \"INFO\", \"WARN\", \"ERROR\")\n\n_LINE_RE = re.compile(\n    r\"^(?P<date>\\d{4}-\\d{2}-\\d{2}) (?P<time>\\d{2}:\\d{2}:\\d{2}) \"\n    r\"(?P<level>\\w+) (?P<message>.*)$\"\n)\n\n\ndef parse_log_line(line: str):\n    match = _LINE_RE.match(line)\n    if not match:\n        return None\n\n    level = match.group(\"level\")\n    if level not in LEVELS:\n        return None\n\n    return {\n        \"date\": match.group(\"date\"),\n        \"time\": match.group(\"time\"),\n        \"level\": level,\n        \"message\": match.group(\"message\"),\n    }\n\n\ndef count_by_level(lines):\n    counts = {}\n    for line in lines:\n        parsed = parse_log_line(line)\n        if parsed is not None:\n            level = parsed[\"level\"]\n            counts[level] = counts.get(level, 0) + 1\n    return counts\n\n\ndef errors_only(lines):\n    return [\n        entry[\"message\"] for entry in (parse_log_line(line) for line in lines)\n        if entry and entry[\"level\"] == \"ERROR\"\n    ]\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 952,
+     "completion_tokens": 276,
+     "total_tokens": 1228,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 1.19,
+    "error": null,
+    "id": "code-refactor-log-parser"
+   },
+   {
+    "answer": "```python\ndef _is_required(field, data):\n    value = data.get(field)\n    if value is None or (isinstance(value, str) and not value.strip()):\n        return f\"{field}: required\"\n\n\ndef _is_name_too_short(name):\n    stripped = name.strip()\n    return \"name: too short\" if len(stripped) < 2 else None\n\n\ndef _is_email_invalid(email):\n    email = email.strip()\n    if \"@\" not in email:\n        return \"email: invalid\"\n    parts = email.split(\"@\")\n    if len(parts) != 2:\n        return \"email: invalid\"\n    domain = parts[1]\n    if \".\" not in domain:\n        return \"email: invalid\"\n    return None\n\n\ndef _is_age_invalid(age):\n    if age is None:\n        return \"age: required\"\n    if not isinstance(age, int) or isinstance(age, bool):\n        return \"age: must be integer\"\n    if not (18 <= age <= 120):\n        return \"age: out of range\"\n    return None\n\n\ndef validate_form(data):\n    errors = []\n    for validator in (\n        lambda d: _is_required(\"name\", d),\n        lambda d: _is_name_too_short(d.get(\"name\")),\n        lambda d: _is_required(\"email\", d),\n        _is_email_invalid,\n        lambda d: _is_required(\"age\", d),\n        _is_age_invalid,\n    ):\n        error = validator(data)\n        if error:\n            errors.append(error)\n    return errors\n\n\ndef is_valid(data):\n    return len(validate_form(data)) == 0\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 931,
+     "completion_tokens": 342,
+     "total_tokens": 1273,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 1.37,
+    "error": null,
+    "id": "code-refactor-form-validation"
+   },
+   {
+    "answer": "```python\nclass Cart:\n    def __init__(self):\n        self._items = []\n        self._discount_percent = 0.0\n\n    @staticmethod\n    def _validate_positive(value, name):\n        if value <= 0:\n            raise ValueError(f\"{name} must be positive\")\n\n    @staticmethod\n    def _validate_non_negative(value, name):\n        if value < 0:\n            raise ValueError(f\"{name} must be non-negative\")\n\n    @staticmethod\n    def _validate_discount(value):\n        if not (0 <= value <= 100):\n            raise ValueError(\"percent must be in 0..100\")\n\n    class Item:\n        def __init__(self, name: str, price: float, quantity: int):\n            self.name = name\n            self.price = price\n            self.quantity = quantity\n\n    def add(self, name: str, price: float, qty: int = 1) -> None:\n        self._validate_positive(qty, \"qty\")\n        self._validate_non_negative(price, \"price\")\n\n        for item in self._items:\n            if item.name == name:\n                item.price = price\n                item.quantity += qty\n                return\n\n        self._items.append(self.Item(name, price, qty))\n\n    def remove(self, name: str, qty: int = 1) -> None:\n        self._validate_positive(qty, \"qty\")\n\n        for i, item in enumerate(self._items):\n            if item.name == name:\n                if item.quantity < qty:\n                    raise ValueError(\"not enough items\")\n                item.quantity -= qty\n                if item.quantity == 0:\n                    del self._items[i]\n                return\n\n        raise KeyError(name)\n\n    def total(self) -> float:\n        subtotal = sum(item.price * item.quantity for item in self._items)\n        discounted_total = round(subtotal - subtotal * self._discount_percent / 100.0, 2)\n        return discounted_total\n\n    def set_discount(self, percent: float) -> None:\n        self._validate_discount(percent)\n        self._discount_percent = percent\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 966,
+     "completion_tokens": 453,
+     "total_tokens": 1419,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 1.73,
+    "error": null,
+    "id": "code-refactor-shopping-cart"
+   },
+   {
+    "answer": "```python\ndef format_money(value):\n    return f\"{value:.2f}\"\n\n\ndef summarize(rows):\n    total = 0.0\n    by_region = {}\n    for r in rows:\n        total += r[\"amount\"]\n        by_region[r[\"region\"]] = by_region.get(r[\"region\"], 0) + r[\"amount\"]\n    return {\"total\": total, \"by_region\": by_region}\n\n\ndef build_report(rows):\n    summary = summarize(rows)\n    lines = [\"ОТЧЁТ\", f\"всего: {format_money(summary['total'])}\"]\n    for region in sorted(summary[\"by_region\"]):\n        lines.append(f\"{region}: {format_money(summary['by_region'][region])}\")\n    return \"\\n\".join(lines)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 757,
+     "completion_tokens": 163,
+     "total_tokens": 920,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.85,
+    "error": null,
+    "id": "code-refactor-report-format"
+   },
+   {
+    "answer": "```python\ndef apply_discount(price: float, percent: float) -> float:\n    discounted = price * (100 - percent) / 100\n    return round(discounted, 2)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 396,
+     "completion_tokens": 47,
+     "total_tokens": 443,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.42,
+    "error": null,
+    "id": "code-debug-discount-rounding"
+   },
+   {
+    "answer": "```python\ndef get_page(items, page, per_page):\n    start = (page - 1) * per_page\n    end = start + per_page\n    # Если конец выходит за пределы списка, возвращаем остаток\n    if end > len(items):\n        return items[start:]\n    return items[start:end]\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 455,
+     "completion_tokens": 67,
+     "total_tokens": 522,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.47,
+    "error": null,
+    "id": "code-debug-pagination"
+   },
+   {
+    "answer": "```python\ndef add_item(name, items=None):\n    if items is None:\n        items = []\n    items.append(name)\n    return items\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 373,
+     "completion_tokens": 32,
+     "total_tokens": 405,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.37,
+    "error": null,
+    "id": "code-debug-mutable-default"
+   },
+   {
+    "answer": "```python\ndef remove_negatives(numbers):\n    i = 0\n    while i < len(numbers):\n        if numbers[i] < 0:\n            numbers.pop(i)\n        else:\n            i += 1\n    return numbers\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 337,
+     "completion_tokens": 51,
+     "total_tokens": 388,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.45,
+    "error": null,
+    "id": "code-debug-remove-during-iteration"
+   },
+   {
+    "answer": "```python\nfrom datetime import datetime, timezone\n\ndef time_left_seconds(expires_at: str, now: str) -> int:\n    exp = datetime.fromisoformat(expires_at).replace(tzinfo=timezone.utc)\n    cur = datetime.fromisoformat(now).replace(tzinfo=timezone.utc)\n    return int((exp - cur).total_seconds())\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 640,
+     "completion_tokens": 76,
+     "total_tokens": 716,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.51,
+    "error": null,
+    "id": "code-debug-timezone"
+   },
+   {
+    "answer": "```python\nimport math\nfrom typing import List, Optional, Dict\n\ndef summarize(series: Series, size: float, step: Optional[float] = None) -> List[dict]:\n    result = []\n    for window in series.window(size, step=step, fill=True):\n        values = list(window.values())\n        count = len(values)\n        total = sum(values) if count else 0.0\n        mean = total / count if count else None\n        p95 = None\n        if count:\n            try:\n                p95 = quantile(values, 0.95)\n            except ValueError:\n                pass\n        result.append({\n            \"start\": window.start,\n            \"end\": window.end,\n            \"count\": count,\n            \"total\": total,\n            \"mean\": mean,\n            \"p95\": p95,\n        })\n    return result\n\n\ndef peak(series: Series, size: float, step: Optional[float] = None) -> Optional[dict]:\n    max_mean = -math.inf\n    best_window = None\n    for window in series.window(size, step=step, fill=False):\n        values = list(window.values())\n        if not values:\n            continue\n        cur_mean = sum(values) / len(values)\n        start = window.start\n        if (cur_mean > max_mean or \n            (abs(cur_mean - max_mean) < 1e-12 and start < best_window[\"start\"])):\n            max_mean = cur_mean\n            best_window = {\n                \"start\": start,\n                \"end\": window.end,\n                \"mean\": cur_mean,\n            }\n    return best_window\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1576,
+     "completion_tokens": 348,
+     "total_tokens": 1924,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 1.47,
+    "error": null,
+    "id": "code-api-meter"
+   },
+   {
+    "answer": "```python\ndef collect(cur, *, limit=None):\n    result = []\n    page = cur.page()\n    while True:\n        items = list(page.items)\n        if not items:\n            break\n        result.extend(items)\n        if limit is not None and len(result) >= limit:\n            return result[:limit]\n        if page.next is None:\n            break\n        page = cur.page(page.next)\n    return result\n\ndef resume(cur, token):\n    pages = []\n    try:\n        page = cur.page(token)\n    except BadCursor as exc:\n        raise RuntimeError(f\"Invalid cursor token: {exc}\") from exc\n    while True:\n        pages.append(page)\n        if page.next is None:\n            break\n        page = cur.page(page.next)\n    # собрать все непустые элементы в один список\n    return [item for p in pages if p.items for item in p.items]\n\ndef stats(cur):\n    total_items = 0\n    max_page_size = 0\n    pages_count = 0\n    page = cur.page()\n    while True:\n        items_len = len(page.items)\n        if items_len > 0:\n            total_items += items_len\n            max_page_size = max(max_page_size, items_len)\n            pages_count += 1\n        if page.next is None:\n            break\n        page = cur.page(page.next)\n    return {\n        \"pages\": pages_count,\n        \"items\": total_items,\n        \"max_page\": max_page_size,\n    }\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1409,
+     "completion_tokens": 313,
+     "total_tokens": 1722,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 1.36,
+    "error": null,
+    "id": "code-api-pager"
+   },
+   {
+    "answer": "```python\ndef dry_run(policy, *, max_wait=None, max_attempts=None):\n    attempts = policy.attempts\n    pauses = []\n    total = 0.0\n\n    if max_attempts is not None:\n        attempts = min(attempts, max_attempts)\n\n    for attempt in range(1, attempts + 1):\n        pause = policy.pause_for(attempt)\n        # не добавляем паузу, если она превысит лимит по времени\n        if max_wait is not None and total + pause > max_wait:\n            break\n        pauses.append(pause)\n        total += pause\n\n    return {\n        \"attempts\": len(pauses),\n        \"pauses\": pauses,\n        \"total\": total,\n    }\n\n\ndef run_safe(fn, policy, *, clock=None):\n    result = {\"ok\": False, \"value\": None, \"error\": None, \"attempts\": 0, \"waited\": 0.0}\n    last_exc = None\n\n    clock = Clock() if clock is None else clock\n\n    try:\n        for attempt in range(1, policy.attempts + 1):\n            result[\"attempts\"] += 1\n            if attempt > 1:\n                pause = policy.pause_for(attempt)\n                clock.sleep(pause)\n                result[\"waited\"] += pause\n            try:\n                val = fn()\n            except BaseException as exc:\n                result[\"error\"] = f\"{type(exc).__name__}: {exc}\"\n                last_exc = exc\n                if not policy.retryable(exc):\n                    raise\n            else:\n                result.update({\"ok\": True, \"value\": val})\n                break\n    except Exception:\n        pass\n\n    if result.get(\"error\"):\n        result[\"error\"] = f\"{result['error']}\"\n\n    return result\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1296,
+     "completion_tokens": 379,
+     "total_tokens": 1675,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 1.59,
+    "error": null,
+    "id": "code-api-throttle"
+   },
+   {
+    "answer": "```python\ndef moved_keys(before, after, keys):\n    return [k for k in keys if before.owner(k) != after.owner(k)]\n\n\ndef shares(ring, keys, top=None):\n    counts = {node: 0 for node in ring.nodes}\n    for key in keys:\n        owner = ring.owner(key)\n        counts[owner] += 1\n\n    items = sorted(counts.items(), key=lambda x: (-x[1], x[0]))\n    result = [(node, cnt / len(keys)) for node, cnt in items]\n    return result[:top] if top is not None else result\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1506,
+     "completion_tokens": 133,
+     "total_tokens": 1639,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.77,
+    "error": null,
+    "id": "code-api-shardring"
+   },
+   {
+    "answer": "Дефект в функции `push_batches` на строке 15: не обрабатывается случай, когда количество элементов меньше размера батча. В результате функция возвращает пустое число отправленных батчей и не выполняет отправку.\n\nИсправление: добавить проверку перед циклом — если batches пустой, вернуть 0 или логировать ошибку:\n```python\n    if not batches:\n        log.debug(\"размер батча больше чем размер данных\")\n        return 0\n\n    for number, batch in enumerate(batches, start=1):\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 311,
+     "completion_tokens": 109,
+     "total_tokens": 420,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 0.61,
+    "error": null,
+    "id": "code-defect-chunk"
+   },
+   {
+    "answer": "Дефект в функции `load_batch` — строка 25: `break`. После первой ошибки разбора строки цикл прерывается, хотя по описанию должен пропускать битые строки и продолжать обработку пачки. \n\nИсправление: заменить `break` на `continue`.\n```python\n        except ValueError as exc:\n            log.warning(\"строка %d пропущена: %s\", number, exc)\n            skipped += 1\n            continue\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 331,
+     "completion_tokens": 98,
+     "total_tokens": 429,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.58,
+    "error": null,
+    "id": "code-defect-batch"
+   },
+   {
+    "answer": "Дефект в функции `progress` на строке 15: при делении done / total возникает деление на ноль, если total <= 0. По условию функция должна возвращать 0.0, но вместо этого происходит ошибка.\n\nИсправление: оставить проверку total <= 0 и вернуть 0.0 без деления:\n```python\nif total <= 0:\n    return 0.0\nreturn clamp(done / total, 0.0, 1.0)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 376,
+     "completion_tokens": 104,
+     "total_tokens": 480,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.62,
+    "error": null,
+    "id": "code-defect-clamp"
+   },
+   {
+    "answer": "```python\n# store.py\nfrom models import Item, UnknownSku\n\n\nclass ItemStore:\n    def __init__(self) -> None:\n        self._items: dict[str, Item] = {}\n\n    def add(self, item: Item) -> None:\n        if item.sku in self._items:\n            raise ValueError(f\"Duplicate SKU {item.sku}\")\n        self._items[item.sku] = item\n\n    def get(self, sku: str) -> Item:\n        try:\n            return self._items[sku]\n        except KeyError as exc:\n            raise UnknownSku(sku) from exc\n\n    def all(self) -> list[Item]:\n        return sorted(self._items.values(), key=lambda x: x.sku)\n```\n\n```python\n# handler.py\nimport math\nfrom typing import Any, Dict, List\n\nfrom .models import (\n    InventoryError,\n    InsufficientStock,\n    Item,\n    UnknownSku,\n)\nfrom .store import ItemStore\n\n\nclass InventoryService:\n    def __init__(self, store: ItemStore | None = None) -> None:\n        self.store = store if store is not None else ItemStore()\n\n    # --- create_item ---\n    def create_item(self, sku: str, title: str, total: int) -> Item:\n        if total < 0:\n            raise ValueError(\"Total cannot be negative\")\n        try:\n            existing = self.store.get(sku)\n            raise ValueError(f\"SKU {sku} already exists\")\n        except UnknownSku:\n            pass\n        item = Item(sku=sku, title=title, total=total)\n        self.store.add(item)\n        return item\n\n    # --- reserve/release/restock ---\n    def _update(self, sku: str, qty: int, action: str) -> int:\n        if qty <= 0:\n            raise ValueError(f\"{action.capitalize()} quantity must be positive\")\n        try:\n            itm = self.store.get(sku)\n        except UnknownSku:\n            raise UnknownSku(sku)\n\n        if action == \"reserve\":\n            new_res = min(itm.available, itm.total - itm.reserved + qty)\n            if new_res > itm.total or new_res < itm.reserved:\n                raise InsufficientStock(sku)\n            itm.reserved += qty\n        elif action == \"release\":\n            if itm.reserved < qty:\n                raise ValueError(\"Release amount exceeds reserved\")\n            itm.reserved -= qty\n        elif action == \"restock\":\n            itm.total += qty\n        else:\n            raise ValueError(\"Unknown action\")\n        self.store.add(itm)\n        return itm.available\n\n    def reserve(self, sku: str, qty: int) -> int:\n        return self._update(sku, qty, \"reserve\")\n\n    def release(self, sku: str, qty: int) -> int:\n        return self._update(sku, qty, \"release\")\n\n    def restock(self, sku: str, qty: int) -> int:\n        return self._update(sku, qty, \"restock\")\n\n    # --- low_stock ---\n    def low_stock(self, threshold: int) -> List[str]:\n        items = [it for it in self.store.all() if it.available <= threshold]\n        return sorted([it.sku for it in items])\n\n    # --- report ---\n    def report(self) -> Dict[str, Any]:\n        data = {\"skus\": len(self.store.all()), \"total\": 0, \"reserved\": 0, \"available\": 0}\n        for it in self.store.all():\n            data[\"total\"] += it.total\n            data[\"reserved\"] += it.reserved\n            data[\"available\"] += it.available\n        return data\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 786,
+     "completion_tokens": 787,
+     "total_tokens": 1573,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 3.1,
+    "error": null,
+    "id": "code-multi-inventory"
+   },
+   {
+    "answer": "```python\n# models.py\n\nfrom dataclasses import dataclass\n\n\nclass BookingError(Exception):\n    \"\"\"Базовая ошибка бронирования.\"\"\"\n\n\nclass Conflict(BookingError):\n    \"\"\"Слот уже занят.\"\"\"\n\n\nclass BookingNotFound(BookingError):\n    \"\"\"Брони с таким номером нет.\"\"\"\n\n\n@dataclass(frozen=True)\nclass Slot:\n    date: str\n    hour: int\n\n    def __post_init__(self) -> None:\n        if not 9 <= self.hour <= 18:\n            raise ValueError(\"hour must be within 9..18\")\n        parts = self.date.split(\"-\")\n        if len(parts) != 3 or len(parts[1]) != 2 or len(parts[2]) != 2:\n            raise ValueError(\"date must be YYYY-MM-DD\")\n        if not all(part.isdigit() for part in parts):\n            raise ValueError(\"date must be YYYY-MM-DD\")\n\n\n@dataclass\nclass Booking:\n    id: int\n    room: str\n    slot: Slot\n    user: str\n```\n\n```python\n# store.py\n\nfrom models import Booking, Slot\n\n\nclass BookingStore:\n    def __init__(self) -> None:\n        self._by_id: dict[int, Booking] = {}\n        self._by_slot: dict[tuple[str, Slot], int] = {}\n        self._next_id = 1\n\n    def add(self, room: str, slot: Slot, user: str) -> Booking:\n        key = (room, slot)\n        if key in self._by_slot:\n            raise Conflict()\n        booking = Booking(id=self._next_id, room=room, slot=slot, user=user)\n        self._by_id[self._next_id] = booking\n        self._by_slot[key] = self._next_id\n        self._next_id += 1\n        return booking\n\n    def get(self, booking_id: int) -> Booking:\n        try:\n            return self._by_id[booking_id]\n        except KeyError:\n            raise BookingNotFound()\n\n    def remove(self, booking_id: int) -> Booking:\n        booking = self.get(booking_id)\n        del self._by_id[booking.id]\n        key = (booking.room, booking.slot)\n        del self._by_slot[key]\n        return booking\n\n    def by_date(self, date: str) -> list[Booking]:\n        result = []\n        for b in self._by_id.values():\n            if b.slot.date == date:\n                result.append(b)\n        # сортировка по комнате и часу\n        result.sort(key=lambda x: (x.room, x.slot.hour))\n        return result\n```\n\n```python\n# handler.py\n\nimport uuid\nfrom typing import List, Tuple\nfrom .models import Booking, Slot, Conflict, BookingNotFound\nfrom .store import BookingStore\n\n\nclass BookingService:\n    def __init__(self, store: BookingStore | None = None) -> None:\n        self.store = store if store is not None else BookingStore()\n\n    def book(self, room: str, date: str, hour: int, user: str) -> Booking:\n        room = room.strip()\n        user = user.strip()\n        if not room or not user:\n            raise ValueError(\"room and user cannot be empty after strip()\")\n        try:\n            slot = Slot(date=date, hour=hour)\n        except ValueError as e:\n            raise ValueError(str(e))\n        # проверка занятости слота через хранилище\n        if (room, slot) in self.store._by_slot:\n            raise Conflict()\n        return self.store.add(room, slot, user)\n\n    def cancel(self, booking_id: int) -> Slot:\n        try:\n            booking = self.store.remove(booking_id)\n        except BookingNotFound:\n            raise BookingNotFound()\n        return booking.slot\n\n    def hours(self, room: str, date: str) -> List[int]:\n        room = room.strip()\n        bookings = [b.slot.hour for b in self.store.by_date(date) if b.room == room]\n        bookings.sort()\n        return bookings\n\n    def agenda(self, date: str) -> List[Tuple[str, int, str]]:\n        date = date.strip()\n        items = [\n            (b.room, b.slot.hour, b.user)\n            for b in self.store.by_date(date)\n        ]\n        items.sort(key=lambda x: (x[0], x[1]))\n        return items\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 904,
+     "completion_tokens": 932,
+     "total_tokens": 1836,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 3.24,
+    "error": null,
+    "id": "code-multi-booking"
+   },
+   {
+    "answer": "# store.py\n```python\nfrom models import Account, Invoice, Plan, UnknownAccount, UnknownPlan\n\n\nclass Store:\n    def __init__(self) -> None:\n        self._plans: dict[str, Plan] = {}\n        self._accounts: dict[str, Account] = {}\n        self._usage: dict[tuple[str, str], int] = {}\n        self._invoices: dict[tuple[str, str], Invoice] = {}\n\n    def add_plan(self, plan: Plan) -> None:\n        if not isinstance(plan, Plan):\n            raise TypeError(\"plan must be a Plan instance\")\n        if plan.name in self._plans:\n            raise ValueError(f\"Plan {plan.name} already exists\")\n        self._plans[plan.name] = plan\n\n    def plan(self, name: str) -> Plan:\n        try:\n            return self._plans[name]\n        except KeyError:\n            raise UnknownPlan()\n\n    def add_account(self, account_id: str, plan_name: str) -> Account:\n        if account_id in self._accounts:\n            raise ValueError(f\"Account {account_id} already exists\")\n        try:\n            plan = self.plan(plan_name)\n        except UnknownPlan:\n            raise\n        account = Account(account_id=account_id, plan=plan)\n        self._accounts[account_id] = account\n        return account\n\n    def account(self, account_id: str) -> Account:\n        try:\n            return self._accounts[account_id]\n        except KeyError:\n            raise UnknownAccount()\n\n    def add_usage(self, account_id: str, month: str, units: int) -> int:\n        if month != month.strip() or len(month) != 7 or month.count('-') != 1:\n            raise ValueError(\"Invalid month format. Expected 'YYYY-MM'\")\n        if units <= 0:\n            raise ValueError(\"Units must be positive\")\n        \n        acc = self.account(account_id)\n        key = (account_id, month)\n        prev = self._usage.get(key, 0)\n        new_val = prev + units\n        self._usage[key] = new_val\n        return new_val\n\n    def usage(self, account_id: str, month: str) -> int:\n        if month != month.strip() or len(month) != 7 or month.count('-') != 1:\n            raise ValueError(\"Invalid month format. Expected 'YYYY-MM'\")\n        acc = self.account(account_id)\n        return self._usage.get((account_id, month), 0)\n\n    def invoices(self, account_id: str) -> list[Invoice]:\n        acc = self.account(account_id)\n        items = [(m, inv) for m, inv in self._invoices.items() if inv.account_id == account_id]\n        items.sort(key=lambda x: x[0])\n        return [inv for _, inv in items]\n```\n\n# handler.py\n```python\nfrom models import Invoice, Plan\nfrom store import Store\n\n\nclass BillingService:\n    def __init__(self, store: Store | None = None) -> None:\n        self.store = store if store is not None else Store()\n\n    def register_plan(self, name: str, monthly_fee: int, included_units: int, overage_price: int) -> Plan:\n        if monthly_fee < 0 or included_units < 0 or overage_price < 0:\n            raise ValueError(\"All fees and prices must be non-negative\")\n        if name in self.store._plans:\n            raise ValueError(f\"Plan {name} already registered\")\n        plan = Plan(name=name, monthly_fee=monthly_fee,\n                    included_units=included_units, overage_price=overage_price)\n        self.store.add_plan(plan)\n        return plan\n\n    def open_account(self, account_id: str, plan_name: str):\n        try:\n            plan = self.store.plan(plan_name)\n        except UnknownPlan:\n            raise\n        account = self.store.add_account(account_id, plan_name)\n        return account\n\n    def record_usage(self, account_id: str, month: str, units: int) -> int:\n        return self.store.add_usage(account_id, month, units)\n\n    def invoice(self, account_id: str, month: str) -> Invoice:\n        acc = self.store.account(account_id)\n        try:\n            return self.store._invoices[(account_id, month)]\n        except KeyError:\n            plan = acc.plan\n            units = self.store.usage(account_id, month)\n            fee = plan.monthly_fee\n            overage = max(0, units - plan.included_units) * plan.overage_price\n            inv = Invoice(\n                account_id=account_id,\n                month=month,\n                units=units,\n                fee=fee,\n                overage=overage\n            )\n            self.store._invoices[(account_id, month)] = inv\n            return inv\n\n    def pay(self, account_id: str, amount: int) -> int:\n        if amount <= 0:\n            raise ValueError(\"Payment amount must be positive\")\n        acc = self.store.account(account_id)\n        acc.paid += amount\n        outstanding = sum(inv.total for inv in self.store.invoices(account_id))\n        return outstanding - acc.paid\n\n    def outstanding(self, account_id: str) -> int:\n        acc = self.store.account(account_id)\n        total = sum(inv.total for inv in self.store.invoices(account_id))\n        paid = acc.paid\n        return total - paid\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1090,
+     "completion_tokens": 1147,
+     "total_tokens": 2237,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 3.91,
+    "error": null,
+    "id": "code-multi-billing"
+   },
+   {
+    "answer": "```python\nimport collections\n\ndef unique_keep_order(records):\n    seen = set()\n    result = []\n    for record in records:\n        key = record.strip().lower()\n        if key not in seen:\n            seen.add(key)\n            result.append(record)\n    return result\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 720,
+     "completion_tokens": 59,
+     "total_tokens": 779,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.48,
+    "error": null,
+    "id": "code-speed-dedupe"
+   },
+   {
+    "answer": "```python\nimport random\n\n\ndef make_values(n=9000, seed=13):\n    \"\"\"Случайное блуждание: суммы окон близки, «лучшее» окно неочевидно.\"\"\"\n    rnd = random.Random(seed)\n    values = []\n    current = 0\n    for _ in range(n):\n        current += rnd.randrange(-50, 51)\n        values.append(current)\n    return values\n\n\ndef best_window(values, w):\n    \"\"\"\n    (индекс, сумма) первого окна длины w с максимальной суммой.\n    Ошибки и поведение совпадают с оригиналом.\n    \"\"\"\n    if w <= 0:\n        raise ValueError(\"w must be positive\")\n    if w > len(values):\n        return (None, 0)\n\n    # Накапливаем сумму для первого окна\n    total = sum(values[:w])\n    best_index = 0\n    best_sum = total\n\n    # Сдвигаем окно по одному элементу вправо\n    for start in range(1, len(values) - w + 1):\n        # Вычитаем уходящий слева элемент, добавляем новый справа\n        total = total - values[start - 1] + values[start + w - 1]\n        if total > best_sum:\n            best_sum = total\n            best_index = start\n\n    return (best_index, best_sum)\n\n\ndef bench():\n    \"\"\"Замер: не менять.\"\"\"\n    return best_window(make_values(), 4500)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 903,
+     "completion_tokens": 316,
+     "total_tokens": 1219,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 1.29,
+    "error": null,
+    "id": "code-speed-window"
+   }
+  ]
+ },
+ "finished": "2026-11-27_212739"
+}

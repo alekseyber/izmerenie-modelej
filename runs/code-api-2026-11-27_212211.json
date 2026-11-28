@@ -1,0 +1,2221 @@
+{
+ "set": "set-code.json",
+ "kind": "main",
+ "started": "2026-11-27_212211",
+ "temperature": 0,
+ "max_tokens": 4096,
+ "results": {
+  "deepseek-flash": [
+   {
+    "answer": "```python\nclass Warehouse:\n    def __init__(self):\n        self._stock_by_name = {}\n\n    def receive(self, name, qty):\n        self._require_positive_quantity(qty)\n        self._stock_by_name[name] = self._stock_by_name.get(name, 0) + qty\n\n    def ship(self, name, qty):\n        self._require_positive_quantity(qty)\n\n        quantity_in_stock = self._stock_by_name[name]\n        if quantity_in_stock < qty:\n            raise ValueError(\"not enough stock\")\n\n        remaining_quantity = quantity_in_stock - qty\n        if remaining_quantity == 0:\n            del self._stock_by_name[name]\n        else:\n            self._stock_by_name[name] = remaining_quantity\n\n    def stock_of(self, name):\n        return self._stock_by_name.get(name, 0)\n\n    def low_stock(self, threshold):\n        return [\n            name\n            for name in sorted(self._stock_by_name)\n            if self._stock_by_name[name] <= threshold\n        ]\n\n    def total_units(self):\n        return sum(self._stock_by_name.values())\n\n    @staticmethod\n    def _require_positive_quantity(qty):\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 905,
+     "completion_tokens": 1076,
+     "total_tokens": 1981,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 798
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 905
+    },
+    "latency": 4.53,
+    "error": null,
+    "id": "code-refactor-warehouse-stock"
+   },
+   {
+    "answer": "```python\nimport re\nfrom collections import Counter\n\n\nLEVELS = (\"DEBUG\", \"INFO\", \"WARN\", \"ERROR\")\n\nLINE_RE = re.compile(\n    r\"^(?P<date>\\d{4}-\\d{2}-\\d{2}) \"\n    r\"(?P<time>\\d{2}:\\d{2}:\\d{2}) \"\n    r\"(?P<level>\\w+) \"\n    r\"(?P<message>.*)$\"\n)\n\n\ndef parse_log_line(line):\n    match = LINE_RE.match(line)\n    if match is None:\n        return None\n\n    level = match.group(\"level\")\n    if level not in LEVELS:\n        return None\n\n    return {\n        \"date\": match.group(\"date\"),\n        \"time\": match.group(\"time\"),\n        \"level\": level,\n        \"message\": match.group(\"message\"),\n    }\n\n\ndef _parse_lines(lines):\n    for line in lines:\n        parsed_line = parse_log_line(line)\n        if parsed_line is not None:\n            yield parsed_line\n\n\ndef count_by_level(lines):\n    level_counts = Counter(\n        parsed_line[\"level\"] for parsed_line in _parse_lines(lines)\n    )\n    return dict(level_counts)\n\n\ndef errors_only(lines):\n    return [\n        parsed_line[\"message\"]\n        for parsed_line in _parse_lines(lines)\n        if parsed_line[\"level\"] == \"ERROR\"\n    ]\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 928,
+     "completion_tokens": 1890,
+     "total_tokens": 2818,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 1598
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 928
+    },
+    "latency": 7.08,
+    "error": null,
+    "id": "code-refactor-log-parser"
+   },
+   {
+    "answer": "def _is_none_or_blank(value):\n    return value is None or value.strip() == \"\"\n\n\ndef _validate_name(data):\n    name = data.get(\"name\")\n    if _is_none_or_blank(name):\n        return [\"name: required\"]\n\n    if len(name.strip()) < 2:\n        return [\"name: too short\"]\n\n    return []\n\n\ndef _is_invalid_email(email):\n    return (\n        \"@\" not in email\n        or email.count(\"@\") != 1\n        or \".\" not in email.split(\"@\")[1]\n    )\n\n\ndef _validate_email(data):\n    email = data.get(\"email\")\n    if _is_none_or_blank(email):\n        return [\"email: required\"]\n\n    if _is_invalid_email(email):\n        return [\"email: invalid\"]\n\n    return []\n\n\ndef _validate_age(data):\n    age = data.get(\"age\")\n    if age is None:\n        return [\"age: required\"]\n\n    if not isinstance(age, int) or isinstance(age, bool):\n        return [\"age: must be integer\"]\n\n    if age < 18 or age > 120:\n        return [\"age: out of range\"]\n\n    return []\n\n\ndef validate_form(data):\n    return (\n        _validate_name(data)\n        + _validate_email(data)\n        + _validate_age(data)\n    )\n\n\ndef is_valid(data):\n    return not validate_form(data)",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 987,
+     "completion_tokens": 3685,
+     "total_tokens": 4672,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 3393
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 987
+    },
+    "latency": 16.31,
+    "error": null,
+    "id": "code-refactor-form-validation"
+   },
+   {
+    "answer": "from dataclasses import dataclass\n\n\n@dataclass\nclass _CartItem:\n    name: str\n    price: float\n    quantity: int\n\n\nclass Cart:\n    def __init__(self):\n        self._items = []\n        self._discount_percent = 0\n\n    @staticmethod\n    def _validate_quantity(qty):\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n\n    @staticmethod\n    def _validate_price(price):\n        if price < 0:\n            raise ValueError(\"price must be non-negative\")\n\n    @staticmethod\n    def _validate_discount(percent):\n        if percent < 0 or percent > 100:\n            raise ValueError(\"percent must be in 0..100\")\n\n    def _find_item(self, name):\n        for item in self._items:\n            if item.name == name:\n                return item\n        return None\n\n    def add(self, name, price, qty=1):\n        self._validate_quantity(qty)\n        self._validate_price(price)\n\n        item = self._find_item(name)\n        if item is not None:\n            item.price = price\n            item.quantity += qty\n            return\n\n        self._items.append(_CartItem(name=name, price=price, quantity=qty))\n\n    def remove(self, name, qty=1):\n        self._validate_quantity(qty)\n\n        item = self._find_item(name)\n        if item is None:\n            raise KeyError(name)\n\n        if item.quantity < qty:\n            raise ValueError(\"not enough items\")\n\n        item.quantity -= qty\n        if item.quantity == 0:\n            self._items.remove(item)\n\n    def total(self):\n        subtotal = sum(item.price * item.quantity for item in self._items)\n        discounted_total = subtotal - subtotal * self._discount_percent / 100.0\n        return round(discounted_total, 2)\n\n    def set_discount(self, percent):\n        self._validate_discount(percent)\n        self._discount_percent = percent",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1032,
+     "completion_tokens": 2498,
+     "total_tokens": 3530,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 2056
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1032
+    },
+    "latency": 9.71,
+    "error": null,
+    "id": "code-refactor-shopping-cart"
+   },
+   {
+    "answer": "def summarize(rows):\n    total = 0\n    by_region = {}\n    for row in rows:\n        amount = row[\"amount\"]\n        total += amount\n        region = row[\"region\"]\n        by_region[region] = by_region.get(region, 0) + amount\n    return {\"total\": total, \"by_region\": by_region}\n\n\ndef _format_money(value):\n    return \"%.2f\" % value\n\n\ndef build_report(rows):\n    summary = summarize(rows)\n    lines = [\n        \"ОТЧЁТ\",\n        \"всего: \" + _format_money(summary[\"total\"]),\n    ]\n    for region in sorted(summary[\"by_region\"]):\n        lines.append(region + \": \" + _format_money(summary[\"by_region\"][region]))\n    return \"\\n\".join(lines)",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 809,
+     "completion_tokens": 655,
+     "total_tokens": 1464,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 469,
+      "safety_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 809
+    },
+    "latency": 2.94,
+    "error": null,
+    "id": "code-refactor-report-format"
+   },
+   {
+    "answer": "```python\nfrom decimal import Decimal, ROUND_HALF_UP\n\n\ndef apply_discount(price: float, percent: float) -> float:\n    price_decimal = Decimal(str(price))\n    percent_decimal = Decimal(str(percent))\n    discounted = price_decimal * (Decimal(\"100\") - percent_decimal) / Decimal(\"100\")\n    rounded = discounted.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n    return float(rounded)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 441,
+     "completion_tokens": 551,
+     "total_tokens": 992,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 445
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 441
+    },
+    "latency": 2.98,
+    "error": null,
+    "id": "code-debug-discount-rounding"
+   },
+   {
+    "answer": "```python\ndef get_page(items, page, per_page):\n    start = (page - 1) * per_page\n    end = start + per_page\n    if end > len(items):\n        end = len(items)\n    return items[start:end]\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 507,
+     "completion_tokens": 224,
+     "total_tokens": 731,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 168
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 507
+    },
+    "latency": 1.58,
+    "error": null,
+    "id": "code-debug-pagination"
+   },
+   {
+    "answer": "```python\ndef add_item(name, items=None):\n    if items is None:\n        items = []\n    items.append(name)\n    return items\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 429,
+     "completion_tokens": 150,
+     "total_tokens": 579,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 118
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 429
+    },
+    "latency": 1.31,
+    "error": null,
+    "id": "code-debug-mutable-default"
+   },
+   {
+    "answer": "```python\ndef remove_negatives(numbers):\n    numbers[:] = [n for n in numbers if n >= 0]\n    return numbers\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 403,
+     "completion_tokens": 269,
+     "total_tokens": 672,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 236
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 403
+    },
+    "latency": 2.56,
+    "error": null,
+    "id": "code-debug-remove-during-iteration"
+   },
+   {
+    "answer": "```python\nfrom datetime import datetime\n\n\ndef time_left_seconds(expires_at: str, now: str) -> int:\n    exp = datetime.fromisoformat(expires_at)\n    cur = datetime.fromisoformat(now)\n    return int((exp - cur).total_seconds())\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 607,
+     "completion_tokens": 237,
+     "total_tokens": 844,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 174
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 607
+    },
+    "latency": 1.68,
+    "error": null,
+    "id": "code-debug-timezone"
+   },
+   {
+    "answer": "```python\nimport meter\n\n\ndef summarize(series, size, step=None):\n    result = []\n    for window in series.window(size, step, fill=True):\n        values = window.values()\n        count = window.count\n\n        if count:\n            total = float(sum(values))\n            mean = total / count\n            p95 = meter.quantile(values, 0.95)\n        else:\n            total = 0.0\n            mean = None\n            p95 = None\n\n        result.append({\n            \"start\": window.start,\n            \"end\": window.end,\n            \"count\": count,\n            \"total\": total,\n            \"mean\": mean,\n            \"p95\": p95,\n        })\n\n    return result\n\n\ndef peak(series, size, step=None):\n    best = None\n    best_mean = None\n\n    for window in series.window(size, step):\n        values = window.values()\n        if not values:\n            continue\n\n        mean = sum(values) / len(values)\n\n        if best_mean is None or mean > best_mean:\n            best_mean = mean\n            best = {\n                \"start\": window.start,\n                \"end\": window.end,\n                \"mean\": mean,\n            }\n\n    return best\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1728,
+     "completion_tokens": 1150,
+     "total_tokens": 2878,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 893
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1728
+    },
+    "latency": 5.3,
+    "error": null,
+    "id": "code-api-meter"
+   },
+   {
+    "answer": "```python\nimport pager\n\n\ndef collect(cur, limit=None):\n    if limit is not None and limit <= 0:\n        return []\n\n    result = []\n    for page in pager.walk(cur):\n        if limit is None:\n            result.extend(page.items)\n        else:\n            remaining = limit - len(result)\n            if remaining <= 0:\n                break\n            result.extend(page.items[:remaining])\n            if len(result) >= limit:\n                break\n\n    return result\n\n\ndef resume(cur, token):\n    result = []\n    for page in pager.walk(cur, token):\n        result.extend(page.items)\n    return result\n\n\ndef stats(cur):\n    pages = 0\n    items = 0\n    max_page = 0\n\n    for page in pager.walk(cur):\n        size = len(page.items)\n        items += size\n        if size:\n            pages += 1\n            if size > max_page:\n                max_page = size\n\n    return {\"pages\": pages, \"items\": items, \"max_page\": max_page}\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1583,
+     "completion_tokens": 1744,
+     "total_tokens": 3327,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 1524
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1583
+    },
+    "latency": 8.65,
+    "error": null,
+    "id": "code-api-pager"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1540,
+     "completion_tokens": 4096,
+     "total_tokens": 5636,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 4096
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1540
+    },
+    "latency": 19.13,
+    "error": null,
+    "id": "code-api-throttle"
+   },
+   {
+    "answer": "```python\ndef moved_keys(old_ring, new_ring, keys):\n    return [\n        key for key in keys\n        if old_ring.owner(key) != new_ring.owner(key)\n    ]\n\n\ndef shares(ring, keys, top=None):\n    keys = list(keys)\n    if not keys:\n        return []\n\n    counts = ring.load(keys)\n    total = len(keys)\n\n    ordered = sorted(counts.items(), key=lambda item: (-item[1], item[0]))\n    result = [(node, count / total) for node, count in ordered]\n\n    if top is not None:\n        if top <= 0:\n            return []\n        result = result[:top]\n\n    return result\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1733,
+     "completion_tokens": 1884,
+     "total_tokens": 3617,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 1730
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1733
+    },
+    "latency": 10.61,
+    "error": null,
+    "id": "code-api-shardring"
+   },
+   {
+    "answer": "Дефект в функции `chunk`, строка 19: `while start + size < len(items):`.\n\nУсловие требует, чтобы после текущего куска оставался ещё хотя бы один элемент сверх полного батча, поэтому последний батч всегда отбрасывается: например, для `len(items) == 4`, `size == 2` вернётся только первый кусок, а для `len(items) <= size` — пустой список. Исправление:\n\n```python\n    while start < len(items):\n        chunks.append(items[start:start + size])\n        start += size\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 386,
+     "completion_tokens": 997,
+     "total_tokens": 1383,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 861
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 386
+    },
+    "latency": 5.05,
+    "error": null,
+    "id": "code-defect-chunk"
+   },
+   {
+    "answer": "Функция: `load_batch`, дефект — строка 26 (`break`).\n\nВ обработчике `except ValueError` после логирования и увеличения `skipped` стоит `break`, поэтому разбор пачки прерывается на первой же битой строке, хотя по docstring и задумке нужно пропустить её и продолжить до конца. Это ломает поведение: все последующие корректные строки не попадут в `records`, а `skipped` перестанет отражать реальное число пропущенных строк.\n\nИсправление — убрать `break` (цикл и так перейдёт к следующей итерации):\n\n```python\n        except ValueError as exc:\n            log.warning(\"строка %d пропущена: %s\", number, exc)\n            skipped += 1\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 416,
+     "completion_tokens": 457,
+     "total_tokens": 873,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 272
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 416
+    },
+    "latency": 2.4,
+    "error": null,
+    "id": "code-defect-batch"
+   },
+   {
+    "answer": "Функция `clamp`, строка 11.\n\nДефект в выражении `max(high, min(low, value))`: при `low <= high` оно всегда возвращает `high`, потому что `min(low, value) <= low <= high`, а внешний `max(high, ...)` даёт `high`. Из-за этого `progress` при `total > 0` всегда возвращает `1.0`, `timeout_for` для любого заданного таймаута — `600.0`, а `bar` всегда полный.\n\nИсправление:\n\n```python\nreturn min(high, max(low, value))\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 452,
+     "completion_tokens": 936,
+     "total_tokens": 1388,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 793
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 452
+    },
+    "latency": 4.38,
+    "error": null,
+    "id": "code-defect-clamp"
+   },
+   {
+    "answer": "```python # models.py\nfrom dataclasses import dataclass\n\n\nclass InventoryError(Exception):\n    \"\"\"Базовая ошибка склада.\"\"\"\n\n\nclass UnknownSku(InventoryError):\n    \"\"\"Артикула нет в справочнике.\"\"\"\n\n\nclass InsufficientStock(InventoryError):\n    \"\"\"Свободного остатка не хватает.\"\"\"\n\n\n@dataclass\nclass Item:\n    sku: str\n    title: str\n    total: int\n    reserved: int = 0\n\n    @property\n    def available(self) -> int:\n        return self.total - self.reserved\n```\n\n```python # store.py\nfrom models import Item, UnknownSku\n\n\nclass ItemStore:\n    def __init__(self) -> None:\n        self._items: dict[str, Item] = {}\n\n    def add(self, item: Item) -> None:\n        if item.sku in self._items:\n            raise ValueError(f\"SKU already exists: {item.sku}\")\n        self._items[item.sku] = item\n\n    def get(self, sku: str) -> Item:\n        if sku not in self._items:\n            raise UnknownSku(sku)\n        return self._items[sku]\n\n    def all(self) -> list[Item]:\n        return [self._items[sku] for sku in sorted(self._items)]\n```\n\n```python # handler.py\nfrom models import InsufficientStock, Item\nfrom store import ItemStore\n\n\nclass InventoryService:\n    def __init__(self, store: ItemStore | None = None) -> None:\n        self.store = store if store is not None else ItemStore()\n\n    def create_item(self, sku: str, title: str, total: int) -> Item:\n        if total < 0:\n            raise ValueError(\"total must be non-negative\")\n        item = Item(sku=sku, title=title, total=total)\n        self.store.add(item)\n        return item\n\n    def reserve(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        item = self.store.get(sku)\n        if qty > item.available:\n            raise InsufficientStock(sku)\n        item.reserved += qty\n        return item.available\n\n    def release(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        item = self.store.get(sku)\n        if qty > item.reserved:\n            raise ValueError(\"cannot release more than reserved\")\n        item.reserved -= qty\n        return item.available\n\n    def restock(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        item = self.store.get(sku)\n        item.total += qty\n        return item.available\n\n    def low_stock(self, threshold: int) -> list[str]:\n        return [\n            item.sku\n            for item in self.store.all()\n            if item.available <= threshold\n        ]\n\n    def report(self) -> dict[str, int]:\n        items = self.store.all()\n        return {\n            \"skus\": len(items),\n            \"total\": sum(item.total for item in items),\n            \"reserved\": sum(item.reserved for item in items),\n            \"available\": sum(item.available for item in items),\n        }\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 892,
+     "completion_tokens": 2284,
+     "total_tokens": 3176,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 1547
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 892
+    },
+    "latency": 9.44,
+    "error": null,
+    "id": "code-multi-inventory"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 997,
+     "completion_tokens": 4096,
+     "total_tokens": 5093,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 4096
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 997
+    },
+    "latency": 20.22,
+    "error": null,
+    "id": "code-multi-booking"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1222,
+     "completion_tokens": 4096,
+     "total_tokens": 5318,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 4096
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1222
+    },
+    "latency": 18.7,
+    "error": null,
+    "id": "code-multi-billing"
+   },
+   {
+    "answer": "import random\n\nWORDS = (\"Alpha\", \"beta\", \"Gamma\", \"delta\", \"EPSILON\", \"zeta\", \"eta\", \"theta\")\n\n\ndef make_records(n=10000, seed=7):\n    \"\"\"Тестовая выборка: регистр и пробелы вразнобой, ключей больше, чем записей.\"\"\"\n    rnd = random.Random(seed)\n    records = []\n    for _ in range(n):\n        word = rnd.choice(WORDS)\n        style = rnd.randrange(3)\n        if style == 1:\n            word = word.lower()\n        elif style == 2:\n            word = \" \" + word.upper() + \" \"\n        records.append(f\"{word}-{rnd.randrange(12000)}\")\n    return records\n\n\ndef unique_keep_order(records):\n    \"\"\"Первые вхождения записей без учёта регистра и краевых пробелов, порядок исходный.\"\"\"\n    seen = set()\n    result = []\n    for record in records:\n        key = record.strip().lower()\n        if key not in seen:\n            seen.add(key)\n            result.append(record)\n    return result\n\n\ndef bench():\n    \"\"\"Замер: не менять.\"\"\"\n    return len(unique_keep_order(make_records()))",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 816,
+     "completion_tokens": 510,
+     "total_tokens": 1326,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 235
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 816
+    },
+    "latency": 2.38,
+    "error": null,
+    "id": "code-speed-dedupe"
+   },
+   {
+    "answer": "```python\nimport random\n\n\ndef make_values(n=9000, seed=13):\n    \"\"\"Случайное блуждание: суммы окон близки, «лучшее» окно неочевидно.\"\"\"\n    rnd = random.Random(seed)\n    values = []\n    current = 0\n    for _ in range(n):\n        current += rnd.randrange(-50, 51)\n        values.append(current)\n    return values\n\n\ndef best_window(values, w):\n    \"\"\"(индекс, сумма) первого окна длины w с максимальной суммой.\"\"\"\n    if w <= 0:\n        raise ValueError(\"w must be positive\")\n\n    n = len(values)\n    if w > n:\n        return (None, 0)\n\n    current_sum = sum(values[:w])\n    best_index = 0\n    best_sum = current_sum\n\n    for start in range(1, n - w + 1):\n        current_sum += values[start + w - 1] - values[start - 1]\n        if current_sum > best_sum:\n            best_sum = current_sum\n            best_index = start\n\n    return (best_index, best_sum)\n\n\ndef bench():\n    \"\"\"Замер: не менять.\"\"\"\n    return best_window(make_values(), 4500)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 961,
+     "completion_tokens": 644,
+     "total_tokens": 1605,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 375
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 961
+    },
+    "latency": 3.31,
+    "error": null,
+    "id": "code-speed-window"
+   }
+  ],
+  "deepseek-v4-pro": [
+   {
+    "answer": "```python\nclass Warehouse:\n    def __init__(self):\n        self._stock = {}\n\n    def receive(self, name, qty):\n        self._validate_positive_quantity(qty)\n        self._stock[name] = self._stock.get(name, 0) + qty\n\n    def ship(self, name, qty):\n        self._validate_positive_quantity(qty)\n        self._require_available_item(name)\n        current_amount = self._stock[name]\n        if current_amount < qty:\n            raise ValueError(\"not enough stock\")\n        remaining = current_amount - qty\n        if remaining:\n            self._stock[name] = remaining\n        else:\n            del self._stock[name]\n\n    def stock_of(self, name):\n        return self._stock.get(name, 0)\n\n    def low_stock(self, threshold):\n        return [\n            name\n            for name, amount in sorted(self._stock.items())\n            if amount <= threshold\n        ]\n\n    def total_units(self):\n        return sum(self._stock.values())\n\n    @staticmethod\n    def _validate_positive_quantity(qty):\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n\n    def _require_available_item(self, name):\n        if name not in self._stock:\n            raise KeyError(name)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 958,
+     "completion_tokens": 961,
+     "total_tokens": 1919,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 684
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 958
+    },
+    "latency": 9.22,
+    "error": null,
+    "id": "code-refactor-warehouse-stock"
+   },
+   {
+    "answer": "```python\nimport re\nfrom collections import Counter\n\nLEVELS = frozenset({\"DEBUG\", \"INFO\", \"WARN\", \"ERROR\"})\n\nLOG_PATTERN = re.compile(\n    r\"(?P<date>\\d{4}-\\d{2}-\\d{2}) \"\n    r\"(?P<time>\\d{2}:\\d{2}:\\d{2}) \"\n    r\"(?P<level>\\w+) \"\n    r\"(?P<message>.*)\"\n)\n\ndef parse_log_line(line):\n    parsed = LOG_PATTERN.fullmatch(line)\n    if parsed is None:\n        return None\n\n    level = parsed.group(\"level\")\n    if level not in LEVELS:\n        return None\n\n    return parsed.groupdict()\n\ndef count_by_level(lines):\n    levels = []\n    for line in lines:\n        parsed = parse_log_line(line)\n        if parsed is not None:\n            levels.append(parsed[\"level\"])\n    return dict(Counter(levels))\n\ndef errors_only(lines):\n    messages = []\n    for line in lines:\n        parsed = parse_log_line(line)\n        if parsed is not None and parsed[\"level\"] == \"ERROR\":\n            messages.append(parsed[\"message\"])\n    return messages\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 981,
+     "completion_tokens": 2215,
+     "total_tokens": 3196,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 1956
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 981
+    },
+    "latency": 19.24,
+    "error": null,
+    "id": "code-refactor-log-parser"
+   },
+   {
+    "answer": "```python\ndef _validate_name(data):\n    value = data.get(\"name\")\n    if value is None or value.strip() == \"\":\n        return \"name: required\"\n    if len(value.strip()) < 2:\n        return \"name: too short\"\n    return None\n\n\ndef _validate_email(data):\n    value = data.get(\"email\")\n    if value is None or value.strip() == \"\":\n        return \"email: required\"\n    if \"@\" not in value:\n        return \"email: invalid\"\n    if value.count(\"@\") != 1:\n        return \"email: invalid\"\n    if \".\" not in value.split(\"@\")[1]:\n        return \"email: invalid\"\n    return None\n\n\ndef _validate_age(data):\n    value = data.get(\"age\")\n    if value is None:\n        return \"age: required\"\n    if not isinstance(value, int) or isinstance(value, bool):\n        return \"age: must be integer\"\n    if value < 18 or value > 120:\n        return \"age: out of range\"\n    return None\n\n\ndef validate_form(data):\n    errors = []\n    error = _validate_name(data)\n    if error:\n        errors.append(error)\n    error = _validate_email(data)\n    if error:\n        errors.append(error)\n    error = _validate_age(data)\n    if error:\n        errors.append(error)\n    return errors\n\n\ndef is_valid(data):\n    return not validate_form(data)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1040,
+     "completion_tokens": 3125,
+     "total_tokens": 4165,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 2826
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1040
+    },
+    "latency": 27.07,
+    "error": null,
+    "id": "code-refactor-form-validation"
+   },
+   {
+    "answer": "```python\nclass CartItem:\n    def __init__(self, name, price, quantity):\n        self.name = name\n        self.price = price\n        self.quantity = quantity\n\n\nclass Cart:\n    def __init__(self):\n        self._items = []\n        self._discount_percent = 0\n\n    @staticmethod\n    def _validate_positive_quantity(qty):\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n\n    @staticmethod\n    def _validate_non_negative_price(price):\n        if price < 0:\n            raise ValueError(\"price must be non-negative\")\n\n    def add(self, name, price, qty=1):\n        self._validate_positive_quantity(qty)\n        self._validate_non_negative_price(price)\n        for item in self._items:\n            if item.name == name:\n                item.price = price\n                item.quantity += qty\n                return\n        self._items.append(CartItem(name, price, qty))\n\n    def remove(self, name, qty=1):\n        self._validate_positive_quantity(qty)\n        for item in self._items:\n            if item.name == name:\n                if item.quantity < qty:\n                    raise ValueError(\"not enough items\")\n                item.quantity -= qty\n                if item.quantity == 0:\n                    self._items.remove(item)\n                return\n        raise KeyError(name)\n\n    def total(self):\n        subtotal = sum(item.price * item.quantity for item in self._items)\n        discount_amount = subtotal * self._discount_percent / 100.0\n        return round(subtotal - discount_amount, 2)\n\n    def set_discount(self, percent):\n        if percent < 0 or percent > 100:\n            raise ValueError(\"percent must be in 0..100\")\n        self._discount_percent = percent\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1085,
+     "completion_tokens": 2945,
+     "total_tokens": 4030,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 2543
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1085
+    },
+    "latency": 28.4,
+    "error": null,
+    "id": "code-refactor-shopping-cart"
+   },
+   {
+    "answer": "```python\ndef summarize(rows):\n    total = 0\n    by_region = {}\n    for row in rows:\n        total += row[\"amount\"]\n        region = row[\"region\"]\n        if region in by_region:\n            by_region[region] += row[\"amount\"]\n        else:\n            by_region[region] = row[\"amount\"]\n    return {\"total\": total, \"by_region\": by_region}\n\n\ndef _format_money(amount):\n    return \"%.2f\" % amount\n\n\ndef build_report(rows):\n    summary = summarize(rows)\n    lines = [\"ОТЧЁТ\", \"всего: \" + _format_money(summary[\"total\"])]\n    for region in sorted(summary[\"by_region\"]):\n        lines.append(region + \": \" + _format_money(summary[\"by_region\"][region]))\n    return \"\\n\".join(lines)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 862,
+     "completion_tokens": 1546,
+     "total_tokens": 2408,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 1351
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 862
+    },
+    "latency": 13.88,
+    "error": null,
+    "id": "code-refactor-report-format"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 494,
+     "completion_tokens": 4096,
+     "total_tokens": 4590,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 4096
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 494
+    },
+    "latency": 44.18,
+    "error": null,
+    "id": "code-debug-discount-rounding"
+   },
+   {
+    "answer": "```python\ndef get_page(items, page, per_page):\n    start = (page - 1) * per_page\n    end = start + per_page\n    if end > len(items):\n        end = len(items)\n    return items[start:end]\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 560,
+     "completion_tokens": 637,
+     "total_tokens": 1197,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 581
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 560
+    },
+    "latency": 6.54,
+    "error": null,
+    "id": "code-debug-pagination"
+   },
+   {
+    "answer": "```python\ndef add_item(name, items=None):\n    if items is None:\n        items = []\n    items.append(name)\n    return items\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 482,
+     "completion_tokens": 246,
+     "total_tokens": 728,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 214
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 482
+    },
+    "latency": 3.7,
+    "error": null,
+    "id": "code-debug-mutable-default"
+   },
+   {
+    "answer": "```python\ndef remove_negatives(numbers):\n    for i in range(len(numbers) - 1, -1, -1):\n        if numbers[i] < 0:\n            del numbers[i]\n    return numbers\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 456,
+     "completion_tokens": 872,
+     "total_tokens": 1328,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 824
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 456
+    },
+    "latency": 9.17,
+    "error": null,
+    "id": "code-debug-remove-during-iteration"
+   },
+   {
+    "answer": "```python\nfrom datetime import datetime\n\n\ndef time_left_seconds(expires_at: str, now: str) -> int:\n    exp = datetime.fromisoformat(expires_at)\n    cur = datetime.fromisoformat(now)\n    return int((exp - cur).total_seconds())\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 660,
+     "completion_tokens": 509,
+     "total_tokens": 1169,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 446
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 660
+    },
+    "latency": 6.93,
+    "error": null,
+    "id": "code-debug-timezone"
+   },
+   {
+    "answer": "```python\nimport meter\n\n\ndef summarize(series, size, step=None):\n    if len(series) == 0:\n        return []\n    result = []\n    for w in series.window(size, step, fill=True):\n        if w.count == 0:\n            result.append({\n                'start': w.start,\n                'end': w.end,\n                'count': 0,\n                'total': 0.0,\n                'mean': None,\n                'p95': None,\n            })\n        else:\n            values = w.values()\n            total = sum(values)\n            count = w.count\n            mean = total / count\n            p95 = meter.quantile(values, 0.95)\n            result.append({\n                'start': w.start,\n                'end': w.end,\n                'count': count,\n                'total': total,\n                'mean': mean,\n                'p95': p95,\n            })\n    return result\n\n\ndef peak(series, size, step=None):\n    if len(series) == 0:\n        return None\n    best = None\n    for w in series.window(size, step, fill=False):\n        values = w.values()\n        mean = sum(values) / len(values)\n        if best is None or mean > best['mean'] or (mean == best['mean'] and w.start < best['start']):\n            best = {'start': w.start, 'end': w.end, 'mean': mean}\n    return best\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1781,
+     "completion_tokens": 2934,
+     "total_tokens": 4715,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 2623
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1781
+    },
+    "latency": 30.72,
+    "error": null,
+    "id": "code-api-meter"
+   },
+   {
+    "answer": "```python\ndef collect(cur, *, limit=None):\n    result = []\n    token = None\n\n    while True:\n        page = cur.page(token)\n\n        if limit is not None:\n            remaining = limit - len(result)\n            if remaining <= 0:\n                break\n            result.extend(page.items[:remaining])\n            if len(result) >= limit:\n                break\n        else:\n            result.extend(page.items)\n\n        if page.next is None:\n            break\n        token = page.next\n\n    return result if limit is None else result[:limit]\n\n\ndef resume(cur, token):\n    result = []\n    page = cur.page(token)\n\n    while True:\n        result.extend(page.items)\n        if page.next is None:\n            return result\n        page = cur.page(page.next)\n\n\ndef stats(cur):\n    pages = 0\n    items = 0\n    max_page = 0\n    token = None\n\n    while True:\n        page = cur.page(token)\n\n        if page.items:\n            pages += 1\n            n = len(page.items)\n            items += n\n            if n > max_page:\n                max_page = n\n\n        if page.next is None:\n            return {\n                \"pages\": pages,\n                \"items\": items,\n                \"max_page\": max_page,\n            }\n\n        token = page.next\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1636,
+     "completion_tokens": 1702,
+     "total_tokens": 3338,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 1429
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1636
+    },
+    "latency": 18.87,
+    "error": null,
+    "id": "code-api-pager"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1593,
+     "completion_tokens": 4096,
+     "total_tokens": 5689,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 4096
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1593
+    },
+    "latency": 43.63,
+    "error": null,
+    "id": "code-api-throttle"
+   },
+   {
+    "answer": "```python\ndef moved_keys(old_ring, new_ring, keys):\n    changed = []\n    for key in keys:\n        if old_ring.owner(key) != new_ring.owner(key):\n            changed.append(key)\n    return changed\n\n\ndef shares(ring, keys, top=None):\n    if not keys:\n        return []\n\n    counts = ring.load(keys)\n    total = len(keys)\n    pairs = [(node, count / total) for node, count in counts.items()]\n    pairs.sort(key=lambda item: (-item[1], item[0]))\n\n    if top is not None:\n        if top < 0:\n            return []\n        pairs = pairs[:top]\n\n    return pairs\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1786,
+     "completion_tokens": 2710,
+     "total_tokens": 4496,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 2561
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1786
+    },
+    "latency": 28.64,
+    "error": null,
+    "id": "code-api-shardring"
+   },
+   {
+    "answer": "**Функция `chunk`, строка 19 (`while start + size < len(items):`).**  \nДефект в том, что при длине последовательности, кратной `size`, последний полный батч не добавляется: условие `start + size < len(items)` ложно, когда `start + size == len(items)`, поэтому цикл завершается без добавления этого куска. Например, `chunk([1,2,3,4], 2)` вернёт только `[[1,2]]` вместо `[[1,2],[3,4]]`. Это ломает выгрузку — часть элементов не отправляется. Исправление: заменить условие на `while start < len(items):`, чтобы срез всегда добавлялся, даже если остался ровно один полный кусок.  \n\n```python\nwhile start < len(items):\n    chunks.append(items[start:start + size])\n    start += size\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 439,
+     "completion_tokens": 965,
+     "total_tokens": 1404,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 757
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 439
+    },
+    "latency": 10.54,
+    "error": null,
+    "id": "code-defect-chunk"
+   },
+   {
+    "answer": "**Функция:** `load_batch`, **строка 26** (последняя строка в `except ValueError`).\n\n**Дефект:** В обработчике `ValueError` стоит `break`, который прерывает весь цикл `for` после первой же битой строки. По документации и ожидаемому поведению нужно пропустить только эту строку и продолжить разбор остальных, поэтому `break` ломает логику.\n\n**Исправление:** заменить `break` на `continue` или просто убрать его (так как после обработчика нет других операций в теле цикла).\n\n```python\n        except ValueError as exc:\n            log.warning(\"строка %d пропущена: %s\", number, exc)\n            skipped += 1\n            continue\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 469,
+     "completion_tokens": 1366,
+     "total_tokens": 1835,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 1190
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 469
+    },
+    "latency": 11.99,
+    "error": null,
+    "id": "code-defect-batch"
+   },
+   {
+    "answer": "**Функция:** `clamp`  \n**Строка:** 10 (содержит `return max(high, min(low, value))`)\n\n**Дефект:** В `clamp` перепутан порядок `min` и `max`: при `low <= high` выражение `max(high, min(low, value))` всегда возвращает `high`, так как `min(low, value) <= low <= high`. Это приводит к тому, что `progress` всегда возвращает `1.0`, `timeout_for` — `600.0`, а `bar` полностью заполнен, независимо от реальных значений.\n\n**Исправление:** заменить строку на корректную реализацию зажима:\n\n```python\nreturn min(high, max(low, value))\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 505,
+     "completion_tokens": 1740,
+     "total_tokens": 2245,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 1563
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 505
+    },
+    "latency": 16.51,
+    "error": null,
+    "id": "code-defect-clamp"
+   },
+   {
+    "answer": "```python\n# models.py\nfrom dataclasses import dataclass\n\n\nclass InventoryError(Exception):\n    \"\"\"Базовая ошибка склада.\"\"\"\n\n\nclass UnknownSku(InventoryError):\n    \"\"\"Артикула нет в справочнике.\"\"\"\n\n\nclass InsufficientStock(InventoryError):\n    \"\"\"Свободного остатка не хватает.\"\"\"\n\n\n@dataclass\nclass Item:\n    sku: str\n    title: str\n    total: int\n    reserved: int = 0\n\n    @property\n    def available(self) -> int:\n        return self.total - self.reserved\n```\n\n```python\n# store.py\nfrom models import Item, UnknownSku\n\n\nclass ItemStore:\n    def __init__(self) -> None:\n        self._items: dict[str, Item] = {}\n\n    def add(self, item: Item) -> None:\n        if item.sku in self._items:\n            raise ValueError(f\"Item with SKU {item.sku} already exists\")\n        self._items[item.sku] = item\n\n    def get(self, sku: str) -> Item:\n        if sku not in self._items:\n            raise UnknownSku(f\"Unknown SKU: {sku}\")\n        return self._items[sku]\n\n    def all(self) -> list[Item]:\n        return [self._items[sku] for sku in sorted(self._items)]\n```\n\n```python\n# handler.py\nfrom models import Item, InsufficientStock, UnknownSku\nfrom store import ItemStore\n\n\nclass InventoryService:\n    def __init__(self, store: ItemStore | None = None) -> None:\n        self.store = store if store is not None else ItemStore()\n\n    def create_item(self, sku: str, title: str, total: int) -> Item:\n        if total < 0:\n            raise ValueError(\"total cannot be negative\")\n        item = Item(sku=sku, title=title, total=total)\n        self.store.add(item)  # raises ValueError if duplicate\n        return item\n\n    def reserve(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        item = self.store.get(sku)  # raises UnknownSku\n        if item.available < qty:\n            raise InsufficientStock(f\"Not enough available stock for {sku}\")\n        item.reserved += qty\n        return item.available\n\n    def release(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        item = self.store.get(sku)  # raises UnknownSku\n        if item.reserved < qty:\n            raise ValueError(f\"Cannot release more than reserved for {sku}\")\n        item.reserved -= qty\n        return item.available\n\n    def restock(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        item = self.store.get(sku)  # raises UnknownSku\n        item.total += qty\n        return item.available\n\n    def low_stock(self, threshold: int) -> list[str]:\n        return [item.sku for item in self.store.all() if item.available <= threshold]\n\n    def report(self) -> dict[str, int]:\n        items = self.store.all()\n        total = sum(item.total for item in items)\n        reserved = sum(item.reserved for item in items)\n        available = sum(item.available for item in items)\n        return {\n            \"skus\": len(items),\n            \"total\": total,\n            \"reserved\": reserved,\n            \"available\": available,\n        }\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 945,
+     "completion_tokens": 3066,
+     "total_tokens": 4011,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 2267
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 945
+    },
+    "latency": 24.2,
+    "error": null,
+    "id": "code-multi-inventory"
+   },
+   {
+    "answer": "```python\n# store.py\nfrom models import Booking, Slot, Conflict, BookingNotFound\n\n\nclass BookingStore:\n    def __init__(self) -> None:\n        self._by_id: dict[int, Booking] = {}\n        self._by_slot: dict[tuple[str, Slot], int] = {}\n        self._next_id = 1\n\n    def add(self, room: str, slot: Slot, user: str) -> Booking:\n        key = (room, slot)\n        if key in self._by_slot:\n            raise Conflict(\"slot already booked\")\n        booking = Booking(id=self._next_id, room=room, slot=slot, user=user)\n        self._next_id += 1\n        self._by_id[booking.id] = booking\n        self._by_slot[key] = booking.id\n        return booking\n\n    def get(self, booking_id: int) -> Booking:\n        if booking_id not in self._by_id:\n            raise BookingNotFound(f\"Booking {booking_id} not found\")\n        return self._by_id[booking_id]\n\n    def remove(self, booking_id: int) -> Booking:\n        booking = self.get(booking_id)\n        key = (booking.room, booking.slot)\n        del self._by_id[booking_id]\n        del self._by_slot[key]\n        return booking\n\n    def by_date(self, date: str) -> list[Booking]:\n        result = [b for b in self._by_id.values() if b.slot.date == date]\n        result.sort(key=lambda b: (b.room, b.slot.hour))\n        return result\n```\n\n```python\n# handler.py\nfrom models import Booking, Slot\nfrom store import BookingStore\n\n\nclass BookingService:\n    def __init__(self, store: BookingStore | None = None) -> None:\n        self.store = store if store is not None else BookingStore()\n\n    def book(self, room: str, date: str, hour: int, user: str) -> Booking:\n        room = room.strip()\n        user = user.strip()\n        if not room or not user:\n            raise ValueError(\"room and user must be non-empty\")\n        slot = Slot(date=date, hour=hour)\n        return self.store.add(room, slot,",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1050,
+     "completion_tokens": 4096,
+     "total_tokens": 5146,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 3617
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1050
+    },
+    "latency": 37.7,
+    "error": null,
+    "id": "code-multi-booking"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1275,
+     "completion_tokens": 4096,
+     "total_tokens": 5371,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 4096
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1275
+    },
+    "latency": 38.62,
+    "error": null,
+    "id": "code-multi-billing"
+   },
+   {
+    "answer": "```python\nimport random\n\nWORDS = (\"Alpha\", \"beta\", \"Gamma\", \"delta\", \"EPSILON\", \"zeta\", \"eta\", \"theta\")\n\n\ndef make_records(n=10000, seed=7):\n    \"\"\"Тестовая выборка: регистр и пробелы вразнобой, ключей больше, чем записей.\"\"\"\n    rnd = random.Random(seed)\n    records = []\n    for _ in range(n):\n        word = rnd.choice(WORDS)\n        style = rnd.randrange(3)\n        if style == 1:\n            word = word.lower()\n        elif style == 2:\n            word = \" \" + word.upper() + \" \"\n        records.append(f\"{word}-{rnd.randrange(12000)}\")\n    return records\n\n\ndef unique_keep_order(records):\n    \"\"\"Первые вхождения записей без учёта регистра и краевых пробелов, порядок исходный.\"\"\"\n    seen = set()\n    result = []\n    for record in records:\n        key = record.strip().lower()\n        if key not in seen:\n            seen.add(key)\n            result.append(record)\n    return result\n\n\ndef bench():\n    \"\"\"Замер: не менять.\"\"\"\n    return len(unique_keep_order(make_records()))\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 869,
+     "completion_tokens": 464,
+     "total_tokens": 1333,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 185
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 869
+    },
+    "latency": 4.24,
+    "error": null,
+    "id": "code-speed-dedupe"
+   },
+   {
+    "answer": "```python\nimport random\n\n\ndef make_values(n=9000, seed=13):\n    \"\"\"Случайное блуждание: суммы окон близки, «лучшее» окно неочевидно.\"\"\"\n    rnd = random.Random(seed)\n    values = []\n    current = 0\n    for _ in range(n):\n        current += rnd.randrange(-50, 51)\n        values.append(current)\n    return values\n\n\ndef best_window(values, w):\n    \"\"\"(индекс, сумма) первого окна длины w с максимальной суммой.\"\"\"\n    if w <= 0:\n        raise ValueError(\"w must be positive\")\n    if w > len(values):\n        return (None, 0)\n\n    total = sum(values[:w])\n    best_index = 0\n    best_sum = total\n\n    for start in range(1, len(values) - w + 1):\n        total += values[start + w - 1] - values[start - 1]\n        if total > best_sum:\n            best_index = start\n            best_sum = total\n\n    return (best_index, best_sum)\n\n\ndef bench():\n    \"\"\"Замер: не менять.\"\"\"\n    return best_window(make_values(), 4500)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1014,
+     "completion_tokens": 1575,
+     "total_tokens": 2589,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 1314
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1014
+    },
+    "latency": 16.63,
+    "error": null,
+    "id": "code-speed-window"
+   }
+  ],
+  "zai-org/GLM-5.3-Flash": [
+   {
+    "answer": "```python\n\"\"\"Складской учёт: приём товаров, отгрузка и просмотр остатков.\"\"\"\n\n\nclass Warehouse:\n    \"\"\"Хранит остатки по позициям и поддерживает приём и отгрузку товаров.\"\"\"\n\n    def __init__(self):\n        self._stock = {}\n\n    @staticmethod\n    def _require_positive_quantity(qty):\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n\n    def _require_existing_item(self, name):\n        if name not in self._stock:\n            raise KeyError(name)\n\n    def receive(self, name, qty):\n        \"\"\"Принимает qty единиц товара name на склад.\"\"\"\n        self._require_positive_quantity(qty)\n        self._stock[name] = self._stock.get(name, 0) + qty\n\n    def ship(self, name, qty):\n        \"\"\"Отгружает qty единиц товара name; опустевшая позиция удаляется.\"\"\"\n        self._require_positive_quantity(qty)\n        self._require_existing_item(name)\n        remaining = self._stock[name] - qty\n        if remaining < 0:\n            raise ValueError(\"not enough stock\")\n        if remaining == 0:\n            del self._stock[name]\n        else:\n            self._stock[name] = remaining\n\n    def stock_of(self, name):\n        \"\"\"Возвращает остаток по позиции или 0, если позиции нет.\"\"\"\n        return self._stock.get(name, 0)\n\n    def low_stock(self, threshold):\n        \"\"\"Возвращает отсортированный список позиций с остатком <= threshold.\"\"\"\n        return [\n            name\n            for name, qty in sorted(self._stock.items())\n            if qty <= threshold\n        ]\n\n    def total_units(self):\n        \"\"\"Возвращает суммарное количество единиц на складе.\"\"\"\n        return sum(self._stock.values())\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 800,
+     "completion_tokens": 1924,
+     "total_tokens": 2724,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1545
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 800
+    },
+    "latency": 26.28,
+    "error": null,
+    "id": "code-refactor-warehouse-stock"
+   },
+   {
+    "answer": "```python\nimport re\nfrom collections import Counter\n\nLEVELS = (\"DEBUG\", \"INFO\", \"WARN\", \"ERROR\")\n\nLINE_RE = re.compile(\n    r\"^(?P<date>\\d{4}-\\d{2}-\\d{2})\"\n    r\" (?P<time>\\d{2}:\\d{2}:\\d{2})\"\n    r\" (?P<level>\\w+)\"\n    r\" (?P<message>.*)$\"\n)\n\n\ndef parse_log_line(line):\n    \"\"\"Разбирает строку лога вида «дата время уровень сообщение».\n\n    Возвращает словарь с ключами date, time, level, message\n    или None, если строка не соответствует формату либо уровень неизвестен.\n    \"\"\"\n    match = LINE_RE.match(line)\n    if match is None:\n        return None\n\n    fields = match.groupdict()\n    if fields[\"level\"] not in LEVELS:\n        return None\n\n    return fields\n\n\ndef _valid_entries(lines):\n    \"\"\"Разбирает строки лога и отдаёт только корректные записи.\"\"\"\n    for line in lines:\n        entry = parse_log_line(line)\n        if entry is not None:\n            yield entry\n\n\ndef count_by_level(lines):\n    \"\"\"Считает записи по уровням; некорректные строки пропускаются.\"\"\"\n    return dict(Counter(entry[\"level\"] for entry in _valid_entries(lines)))\n\n\ndef errors_only(lines):\n    \"\"\"Возвращает сообщения уровня ERROR в исходном порядке.\"\"\"\n    return [\n        entry[\"message\"]\n        for entry in _valid_entries(lines)\n        if entry[\"level\"] == \"ERROR\"\n    ]\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 882,
+     "completion_tokens": 2097,
+     "total_tokens": 2979,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1756
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 882
+    },
+    "latency": 34.27,
+    "error": null,
+    "id": "code-refactor-log-parser"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 929,
+     "completion_tokens": 4096,
+     "total_tokens": 5025,
+     "completion_tokens_details": {
+      "reasoning_tokens": 4096
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 929
+    },
+    "latency": 64.1,
+    "error": null,
+    "id": "code-refactor-form-validation"
+   },
+   {
+    "answer": "```python\n\"\"\"Корзина покупок: позиции группируются по названию товара,\nповторное добавление обновляет цену всей позиции и увеличивает количество.\"\"\"\n\nfrom dataclasses import dataclass\n\n\n@dataclass\nclass _CartLine:\n    \"\"\"Одна позиция корзины: все единицы товара с одним названием имеют одну цену.\"\"\"\n\n    name: str\n    price: float\n    quantity: int\n\n\ndef _validate_quantity(quantity):\n    if quantity <= 0:\n        raise ValueError(\"qty must be positive\")\n\n\ndef _validate_price(price):\n    if price < 0:\n        raise ValueError(\"price must be non-negative\")\n\n\ndef _validate_discount_percent(percent):\n    if percent < 0 or percent > 100:\n        raise ValueError(\"percent must be in 0..100\")\n\n\nclass Cart:\n    \"\"\"Корзина с позициями по названиям товаров и процентной скидкой.\"\"\"\n\n    def __init__(self):\n        self._lines = []\n        self._discount_percent = 0\n\n    def _find_line(self, name):\n        return next((line for line in self._lines if line.name == name), None)\n\n    def add(self, name, price, qty=1):\n        _validate_quantity(qty)\n        _validate_price(price)\n        existing_line = self._find_line(name)\n        if existing_line is None:\n            self._lines.append(_CartLine(name=name, price=price, quantity=qty))\n            return\n        existing_line.price = price\n        existing_line.quantity += qty\n\n    def remove(self, name, qty=1):\n        _validate_quantity(qty)\n        line = self._find_line(name)\n        if line is None:\n            raise KeyError(name)\n        if line.quantity < qty:\n            raise ValueError(\"not enough items\")\n        line.quantity -= qty\n        if line.quantity == 0:\n            self._lines.remove(line)\n\n    def total(self):\n        subtotal = sum(line.price * line.quantity for line in self._lines)\n        discounted_total = subtotal - subtotal * self._discount_percent / 100.0\n        return round(discounted_total, 2)\n\n    def set_discount(self, percent):\n        _validate_discount_percent(percent)\n        self._discount_percent = percent\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 942,
+     "completion_tokens": 3021,
+     "total_tokens": 3963,
+     "completion_tokens_details": {
+      "reasoning_tokens": 2561
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 942
+    },
+    "latency": 48.73,
+    "error": null,
+    "id": "code-refactor-shopping-cart"
+   },
+   {
+    "answer": "```python\ndef _format_money(value):\n    return \"%.2f\" % value\n\n\ndef summarize(rows):\n    total = 0\n    by_region = {}\n    for row in rows:\n        amount = row[\"amount\"]\n        region = row[\"region\"]\n        total = total + amount\n        if region in by_region:\n            by_region[region] = by_region[region] + amount\n        else:\n            by_region[region] = amount\n    return {\"total\": total, \"by_region\": by_region}\n\n\ndef build_report(rows):\n    summary = summarize(rows)\n    lines = [\"ОТЧЁТ\", \"всего: \" + _format_money(summary[\"total\"])]\n    for region in sorted(summary[\"by_region\"]):\n        lines.append(region + \": \" + _format_money(summary[\"by_region\"][region]))\n    return \"\\n\".join(lines)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 758,
+     "completion_tokens": 682,
+     "total_tokens": 1440,
+     "completion_tokens_details": {
+      "reasoning_tokens": 500
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 758
+    },
+    "latency": 12.61,
+    "error": null,
+    "id": "code-refactor-report-format"
+   },
+   {
+    "answer": "```python\nfrom decimal import Decimal, ROUND_HALF_UP\n\n\ndef apply_discount(price: float, percent: float) -> float:\n    discounted = Decimal(str(price)) * (Decimal(\"100\") - Decimal(str(percent))) / Decimal(\"100\")\n    return float(discounted.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP))\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 394,
+     "completion_tokens": 482,
+     "total_tokens": 876,
+     "completion_tokens_details": {
+      "reasoning_tokens": 411
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 394
+    },
+    "latency": 8.62,
+    "error": null,
+    "id": "code-debug-discount-rounding"
+   },
+   {
+    "answer": "```python\ndef get_page(items, page, per_page):\n    start = (page - 1) * per_page\n    end = start + per_page\n    if end > len(items):\n        end = len(items)\n    return items[start:end]\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 470,
+     "completion_tokens": 219,
+     "total_tokens": 689,
+     "completion_tokens_details": {
+      "reasoning_tokens": 165
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 470
+    },
+    "latency": 4.65,
+    "error": null,
+    "id": "code-debug-pagination"
+   },
+   {
+    "answer": "```python\ndef add_item(name, items=None):\n    if items is None:\n        items = []\n    items.append(name)\n    return items\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 389,
+     "completion_tokens": 49,
+     "total_tokens": 438,
+     "completion_tokens_details": {
+      "reasoning_tokens": 18
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 389
+    },
+    "latency": 2.2,
+    "error": null,
+    "id": "code-debug-mutable-default"
+   },
+   {
+    "answer": "```python\ndef remove_negatives(numbers):\n    for n in numbers[:]:\n        if n < 0:\n            numbers.remove(n)\n    return numbers\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 351,
+     "completion_tokens": 178,
+     "total_tokens": 529,
+     "completion_tokens_details": {
+      "reasoning_tokens": 145
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 351
+    },
+    "latency": 4.67,
+    "error": null,
+    "id": "code-debug-remove-during-iteration"
+   },
+   {
+    "answer": "```python\nfrom datetime import datetime\n\n\ndef time_left_seconds(expires_at: str, now: str) -> int:\n    exp = datetime.fromisoformat(expires_at)\n    cur = datetime.fromisoformat(now)\n    return int((exp - cur).total_seconds())\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 550,
+     "completion_tokens": 265,
+     "total_tokens": 815,
+     "completion_tokens_details": {
+      "reasoning_tokens": 208
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 550
+    },
+    "latency": 5.83,
+    "error": null,
+    "id": "code-debug-timezone"
+   },
+   {
+    "answer": "```python\n\"\"\"answer — отчётные хелперы поверх библиотеки meter.\"\"\"\n\nimport meter\n\n\ndef summarize(series, size, step=None):\n    \"\"\"Список словарей по всем окнам подряд (включая пустые).\n\n    Ключи: start, end, count, total, mean, p95.\n    Пустое окно: count=0, total=0.0, mean=None, p95=None.\n    Пустой ряд -> пустой список.\n    \"\"\"\n    rows = []\n    for w in series.window(size, step, fill=True):\n        values = w.values()\n        count = w.count\n        if count:\n            total = float(sum(values))\n            rows.append({\n                \"start\": float(w.start),\n                \"end\": float(w.end),\n                \"count\": count,\n                \"total\": total,\n                \"mean\": total / count,\n                \"p95\": meter.quantile(values, 0.95),\n            })\n        else:\n            rows.append({\n                \"start\": float(w.start),\n                \"end\": float(w.end),\n                \"count\": 0,\n                \"total\": 0.0,\n                \"mean\": None,\n                \"p95\": None,\n            })\n    return rows\n\n\ndef peak(series, size, step=None):\n    \"\"\"Окно с наибольшим средним среди непустых.\n\n    При равных mean побеждает окно с меньшим start (окна идут по возрастанию\n    start, поэтому строгое '>' сохраняет первое). Пустой ряд или нет\n    непустых окон -> None.\n    \"\"\"\n    best = None\n    best_mean = None\n    for w in series.window(size, step):\n        values = w.values()\n        if not values:\n            continue\n        mean = sum(values) / len(values)\n        if best is None or mean > best_mean:\n            best = {\"start\": float(w.start), \"end\": float(w.end), \"mean\": mean}\n            best_mean = mean\n    return best\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1655,
+     "completion_tokens": 1895,
+     "total_tokens": 3550,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1470
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1655
+    },
+    "latency": 30.98,
+    "error": null,
+    "id": "code-api-meter"
+   },
+   {
+    "answer": "```python\n\"\"\"answer — обёртки над pager для постраничной выгрузки.\"\"\"\n\nimport pager\n\n\ndef collect(cur, *, limit=None):\n    \"\"\"Все элементы с первой страницы до конца.\n\n    При заданном limit результат обрезается ровно до limit элементов:\n    обход продолжается по страницам, пока limit не набран, а если limit\n    попадает в середину страницы — берётся только нужная часть страницы.\n    limit=0 (и вообще limit <= 0) даёт пустой список.\n    \"\"\"\n    if limit is not None and limit <= 0:\n        return []\n    out = []\n    for page in pager.walk(cur):\n        for item in page.items:\n            out.append(item)\n            if limit is not None and len(out) == limit:\n                return out\n    return out\n\n\ndef resume(cur, token):\n    \"\"\"Элементы начиная со страницы, на которую указывает token, до последней.\n\n    Ошибки библиотеки (pager.BadCursor и т.п.) не перехватываются.\n    \"\"\"\n    out = []\n    for page in pager.walk(cur, token):\n        out.extend(page.items)\n    return out\n\n\ndef stats(cur):\n    \"\"\"{\"pages\", \"items\", \"max_page\"} по полному обходу курсора.\n\n    Пустые страницы в pages не считаются, max_page считается только\n    по непустым страницам. Пустой набор даёт {\"pages\": 0, \"items\": 0,\n    \"max_page\": 0}, хотя библиотека возвращает одну пустую страницу.\n    \"\"\"\n    pages = 0\n    items = 0\n    max_page = 0\n    for page in pager.walk(cur):\n        size = len(page.items)\n        if size == 0:\n            continue\n        pages += 1\n        items += size\n        if size > max_page:\n            max_page = size\n    return {\"pages\": pages, \"items\": items, \"max_page\": max_page}\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1482,
+     "completion_tokens": 3209,
+     "total_tokens": 4691,
+     "completion_tokens_details": {
+      "reasoning_tokens": 2791
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1482
+    },
+    "latency": 55.31,
+    "error": null,
+    "id": "code-api-pager"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1401,
+     "completion_tokens": 4096,
+     "total_tokens": 5497,
+     "completion_tokens_details": {
+      "reasoning_tokens": 4096
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1401
+    },
+    "latency": 71.17,
+    "error": null,
+    "id": "code-api-throttle"
+   },
+   {
+    "answer": "```python\n\"\"\"Хелперы для плана миграции шардов поверх библиотеки shardring.\"\"\"\n\n\ndef moved_keys(before, after, keys):\n    \"\"\"Ключи, у которых владелец в after отличается от владельца в before.\n\n    Порядок результата совпадает с порядком обхода keys.\n    \"\"\"\n    return [key for key in keys if before.owner(key) != after.owner(key)]\n\n\ndef shares(ring, keys, top=None):\n    \"\"\"Пары (узел, доля) для всех узлов кольца, включая нулевые доли.\n\n    Доля = число ключей узла / общее число ключей.\n    Сортировка: по убыванию доли, при равных долях — по имени узла\n    по возрастанию. top ограничивает число пар. Пустой keys -> [].\n    \"\"\"\n    keys = list(keys)\n    if not keys:\n        return []\n    counts = ring.load(keys)\n    total = len(keys)\n    pairs = [(node, counts[node] / total) for node in ring.nodes]\n    pairs.sort(key=lambda pair: (-pair[1], pair[0]))\n    if top is not None:\n        pairs = pairs[:top]\n    return pairs\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1601,
+     "completion_tokens": 2678,
+     "total_tokens": 4279,
+     "completion_tokens_details": {
+      "reasoning_tokens": 2411
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1601
+    },
+    "latency": 48.02,
+    "error": null,
+    "id": "code-api-shardring"
+   },
+   {
+    "answer": "**Функция:** `chunk`, **строка 15** (`while start + size < len(items):`).\n\n**Дефект:** условие цикла требует, чтобы после текущего куска оставалось ещё хотя бы `size` элементов, поэтому хвостовой неполный кусок никогда не добавляется. Например, при `items` из 5 элементов и `size = 2` вернутся только `[items[0:2], items[2:4]]`, а пятый элемент молча теряется — он не входит ни в один кусок, что нарушает контракт докстринга «все элементы входят ровно в один кусок». Через `push_batches` это означает, что часть записей никогда не дойдёт до `send`, а возвращаемое число батчей будет занижено.\n\n**Исправление:**\n\n```python\n    while start < len(items):\n        chunks.append(items[start:start + size])\n        start += size\n```\n\nСрез `items[start:start + size]` и так корректно обрежется по концу списка, так что последний кусок получится короче `size`, как и заявлено.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 342,
+     "completion_tokens": 767,
+     "total_tokens": 1109,
+     "completion_tokens_details": {
+      "reasoning_tokens": 525
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 342
+    },
+    "latency": 13.06,
+    "error": null,
+    "id": "code-defect-chunk"
+   },
+   {
+    "answer": "**Функция:** `load_batch`, **строка 26** (`break` в блоке `except`).\n\nДефект: вместо перехода к следующей строке обработчик исключения завершает весь цикл через `break`. Из-за этого первая же неразбираемая строка обрывает разбор пачки: все последующие строки молча теряются (не попадают ни в `records`, ни в `skipped`), а возвращаемое число пропущенных перестаёт соответствовать реальности. Это прямо противоречит контракту из докстринга — «пишем в журнал и продолжаем разбор до конца пачки» — и смыслу «пачку не роняем»: вместо пропуска одной битой строки фактически пропускается весь остаток файла.\n\nИсправление:\n\n```python\n        except ValueError as exc:\n            log.warning(\"строка %d пропущена: %s\", number, exc)\n            skipped += 1\n            continue\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 380,
+     "completion_tokens": 1216,
+     "total_tokens": 1596,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1000
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 380
+    },
+    "latency": 18.93,
+    "error": null,
+    "id": "code-defect-batch"
+   },
+   {
+    "answer": "**Функция:** `clamp`, **строка 12** (`return max(high, min(low, value))`).\n\nДефект: в выражении перепутаны местами аргументы `min` и `max`. Из-за этого `min(low, value)` никогда не превышает `low`, а поскольку `low <= high`, внешний `max(high, …)` всегда возвращает `high` — функция при любом `value` выдаёт верхнюю границу. Это каскадом ломает всё, что построено на `clamp`: `progress` при `total > 0` всегда возвращает `1.0` (даже при `done = 0`), `timeout_for` для любого настроенного таймаута выдаёт `600.0`, а `bar` всегда рисует полностью заполненную полосу. Корректная зажимающая формула — сначала ограничить снизу, потом сверху (или наоборот, но с правильным порядком функций).\n\nИсправление (строка 12):\n\n```python\n    return max(low, min(high, value))\n```\n\nили эквивалентно:\n\n```python\n    return min(high, max(low, value))\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 415,
+     "completion_tokens": 963,
+     "total_tokens": 1378,
+     "completion_tokens_details": {
+      "reasoning_tokens": 707
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 415
+    },
+    "latency": 17.03,
+    "error": null,
+    "id": "code-defect-clamp"
+   },
+   {
+    "answer": "```python\n# store.py\nfrom models import Item, UnknownSku\n\n\nclass ItemStore:\n    def __init__(self) -> None:\n        self._items: dict[str, Item] = {}\n\n    def add(self, item: Item) -> None:\n        if item.sku in self._items:\n            raise ValueError(f\"sku already exists: {item.sku!r}\")\n        self._items[item.sku] = item\n\n    def get(self, sku: str) -> Item:\n        try:\n            return self._items[sku]\n        except KeyError:\n            raise UnknownSku(f\"unknown sku: {sku!r}\") from None\n\n    def all(self) -> list[Item]:\n        return [self._items[sku] for sku in sorted(self._items)]\n```\n\n```python\n# handler.py\nfrom models import InsufficientStock, Item, UnknownSku\nfrom store import ItemStore\n\n\nclass InventoryService:\n    def __init__(self, store: ItemStore | None = None) -> None:\n        self.store = store if store is not None else ItemStore()\n\n    def create_item(self, sku: str, title: str, total: int) -> Item:\n        if total < 0:\n            raise ValueError(\"total must be non-negative\")\n        item = Item(sku=sku, title=title, total=total)\n        self.store.add(item)\n        return item\n\n    def reserve(self, sku: str, qty: int) -> int:\n        item = self._require(sku)\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        if qty > item.available:\n            raise InsufficientStock(\n                f\"cannot reserve {qty} of {sku!r}: available {item.available}\"\n            )\n        item.reserved += qty\n        return item.available\n\n    def release(self, sku: str, qty: int) -> int:\n        item = self._require(sku)\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        if qty > item.reserved:\n            raise ValueError(\n                f\"cannot release {qty} of {sku!r}: reserved {item.reserved}\"\n            )\n        item.reserved -= qty\n        return item.available\n\n    def restock(self, sku: str, qty: int) -> int:\n        item = self._require(sku)\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        item.total += qty\n        return item.available\n\n    def low_stock(self, threshold: int) -> list[str]:\n        return [\n            item.sku\n            for item in self.store.all()\n            if item.available <= threshold\n        ]\n\n    def report(self) -> dict[str, int]:\n        items = self.store.all()\n        return {\n            \"skus\": len(items),\n            \"total\": sum(item.total for item in items),\n            \"reserved\": sum(item.reserved for item in items),\n            \"available\": sum(item.available for item in items),\n        }\n\n    def _require(self, sku: str) -> Item:\n        try:\n            return self.store.get(sku)\n        except UnknownSku:\n            raise\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 822,
+     "completion_tokens": 1997,
+     "total_tokens": 2819,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1337
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 822
+    },
+    "latency": 28.17,
+    "error": null,
+    "id": "code-multi-inventory"
+   },
+   {
+    "answer": "```python\n# models.py\nfrom dataclasses import dataclass\n\n\nclass BookingError(Exception):\n    \"\"\"Базовая ошибка бронирования.\"\"\"\n\n\nclass Conflict(BookingError):\n    \"\"\"Слот уже занят.\"\"\"\n\n\nclass BookingNotFound(BookingError):\n    \"\"\"Брони с таким номером нет.\"\"\"\n\n\n@dataclass(frozen=True)\nclass Slot:\n    date: str\n    hour: int\n\n    def __post_init__(self) -> None:\n        if not 9 <= self.hour <= 18:\n            raise ValueError(\"hour must be within 9..18\")\n        parts = self.date.split(\"-\")\n        if len(parts) != 3 or len(parts[1]) != 2 or len(parts[2]) != 2:\n            raise ValueError(\"date must be YYYY-MM-DD\")\n        if not all(part.isdigit() for part in parts):\n            raise ValueError(\"date must be YYYY-MM-DD\")\n\n\n@dataclass\nclass Booking:\n    id: int\n    room: str\n    slot: Slot\n    user: str\n```\n\n```python\n# store.py\nfrom models import Booking, BookingNotFound, Conflict, Slot\n\n\nclass BookingStore:\n    def __init__(self) -> None:\n        self._by_id: dict[int, Booking] = {}\n        self._by_slot: dict[tuple[str, Slot], int] = {}\n        self._next_id = 1\n\n    def add(self, room: str, slot: Slot, user: str) -> Booking:\n        if (room, slot) in self._by_slot:\n            raise Conflict(f\"{room} @ {slot.date} {slot.hour}:00 is already booked\")\n        booking = Booking(id=self._next_id, room=room, slot=slot, user=user)\n        self._by_id[booking.id] = booking\n        self._by_slot[(room, slot)] = booking.id\n        self._next_id += 1\n        return booking\n\n    def get(self, booking_id: int) -> Booking:\n        try:\n            return self._by_id[booking_id]\n        except KeyError:\n            raise BookingNotFound(f\"no booking with id {booking_id}\") from None\n\n    def remove(self, booking_id: int) -> Booking:\n        booking = self.get(booking_id)\n        del self._by_id[booking_id]\n        del self._by_slot[(booking.room, booking.slot)]\n        return booking\n\n    def by_date(self, date: str) -> list[Booking]:\n        day = [b for b in self._by_id.values() if b.slot.date == date]\n        day.sort(key=lambda b: (b.room, b.slot.hour))\n        return day\n```\n\n```python\n# handler.py\nfrom models import Booking, Slot\nfrom store import BookingStore\n\n\nclass BookingService:\n    def __init__(self, store: BookingStore | None = None) -> None:\n        self.store = store if store is not None else BookingStore()\n\n    def book(self, room: str, date: str, hour: int, user: str) -> Booking:\n        if not room.strip() or not user.strip():\n            raise ValueError(\"room and user must be non-empty\")\n        slot = Slot(date, hour)\n        return self.store.add(room, slot, user)\n\n    def cancel(self, booking_id: int) -> Slot:\n        booking = self.store.remove(booking_id)\n        return booking.slot\n\n    def hours(self, room: str, date: str) -> list[int]:\n        return sorted(b.slot.hour for b in self.store.by_date(date) if b.room == room)\n\n    def agenda(self, date: str) -> list[tuple[str, int, str]]:\n        return [(b.room, b.slot.hour, b.user) for b in self.store.by_date(date)]\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 936,
+     "completion_tokens": 3915,
+     "total_tokens": 4851,
+     "completion_tokens_details": {
+      "reasoning_tokens": 3127
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 936
+    },
+    "latency": 60.12,
+    "error": null,
+    "id": "code-multi-booking"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1130,
+     "completion_tokens": 4096,
+     "total_tokens": 5226,
+     "completion_tokens_details": {
+      "reasoning_tokens": 4096
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1130
+    },
+    "latency": 69.93,
+    "error": null,
+    "id": "code-multi-billing"
+   },
+   {
+    "answer": "```python\nimport random\n\nWORDS = (\"Alpha\", \"beta\", \"Gamma\", \"delta\", \"EPSILON\", \"zeta\", \"eta\", \"theta\")\n\n\ndef make_records(n=10000, seed=7):\n    \"\"\"Тестовая выборка: регистр и пробелы вразнобой, ключей больше, чем записей.\"\"\"\n    rnd = random.Random(seed)\n    records = []\n    for _ in range(n):\n        word = rnd.choice(WORDS)\n        style = rnd.randrange(3)\n        if style == 1:\n            word = word.lower()\n        elif style == 2:\n            word = \" \" + word.upper() + \" \"\n        records.append(f\"{word}-{rnd.randrange(12000)}\")\n    return records\n\n\ndef unique_keep_order(records):\n    \"\"\"Первые вхождения записей без учёта регистра и краевых пробелов, порядок исходный.\"\"\"\n    seen = set()\n    result = []\n    for record in records:\n        key = record.strip().lower()\n        if key not in seen:\n            seen.add(key)\n            result.append(record)\n    return result\n\n\ndef bench():\n    \"\"\"Замер: не менять.\"\"\"\n    return len(unique_keep_order(make_records()))\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 730,
+     "completion_tokens": 587,
+     "total_tokens": 1317,
+     "completion_tokens_details": {
+      "reasoning_tokens": 336
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 730
+    },
+    "latency": 9.14,
+    "error": null,
+    "id": "code-speed-dedupe"
+   },
+   {
+    "answer": "```python\nimport random\n\n\ndef make_values(n=9000, seed=13):\n    \"\"\"Случайное блуждание: суммы окон близки, «лучшее» окно неочевидно.\"\"\"\n    rnd = random.Random(seed)\n    values = []\n    current = 0\n    for _ in range(n):\n        current += rnd.randrange(-50, 51)\n        values.append(current)\n    return values\n\n\ndef best_window(values, w):\n    \"\"\"(индекс, сумма) первого окна длины w с максимальной суммой.\"\"\"\n    if w <= 0:\n        raise ValueError(\"w must be positive\")\n    n = len(values)\n    if w > n:\n        return (None, 0)\n    total = sum(values[:w])\n    best_index = 0\n    best_sum = total\n    for start in range(1, n - w + 1):\n        total += values[start + w - 1] - values[start - 1]\n        if total > best_sum:\n            best_index = start\n            best_sum = total\n    return (best_index, best_sum)\n\n\ndef bench():\n    \"\"\"Замер: не менять.\"\"\"\n    return best_window(make_values(), 4500)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 908,
+     "completion_tokens": 894,
+     "total_tokens": 1802,
+     "completion_tokens_details": {
+      "reasoning_tokens": 636
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 908
+    },
+    "latency": 14.46,
+    "error": null,
+    "id": "code-speed-window"
+   }
+  ],
+  "Qwen/Qwen3.6-35B-A3B": [
+   {
+    "answer": "\n\n```python\nclass Warehouse:\n    def __init__(self):\n        self._inventory = {}\n\n    def _validate_quantity(self, quantity):\n        if quantity <= 0:\n            raise ValueError(\"qty must be positive\")\n\n    def receive(self, name, qty):\n        self._validate_quantity(qty)\n        self._inventory[name] = self._inventory.get(name, 0) + qty\n\n    def ship(self, name, qty):\n        self._validate_quantity(qty)\n        if name not in self._inventory:\n            raise KeyError(name)\n        if self._inventory[name] < qty:\n            raise ValueError(\"not enough stock\")\n        self._inventory[name] -= qty\n        if self._inventory[name] == 0:\n            del self._inventory[name]\n\n    def stock_of(self, name):\n        return self._inventory.get(name, 0)\n\n    def low_stock(self, threshold):\n        return sorted(item for item, quantity in self._inventory.items() if quantity <= threshold)\n\n    def total_units(self):\n        return sum(self._inventory.values())\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 862,
+     "completion_tokens": 3999,
+     "total_tokens": 4861,
+     "completion_tokens_details": {
+      "reasoning_tokens": 3759
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 862
+    },
+    "latency": 46.72,
+    "error": null,
+    "id": "code-refactor-warehouse-stock"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1016,
+     "completion_tokens": 4096,
+     "total_tokens": 5112,
+     "completion_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1016
+    },
+    "latency": 53.28,
+    "error": null,
+    "id": "code-refactor-log-parser"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1013,
+     "completion_tokens": 4096,
+     "total_tokens": 5109,
+     "completion_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1013
+    },
+    "latency": 50.99,
+    "error": null,
+    "id": "code-refactor-form-validation"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1043,
+     "completion_tokens": 4096,
+     "total_tokens": 5139,
+     "completion_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1043
+    },
+    "latency": 57.08,
+    "error": null,
+    "id": "code-refactor-shopping-cart"
+   },
+   {
+    "answer": "\n\n```python\ndef summarize(rows):\n    t = 0\n    d = {}\n    for r in rows:\n        t = t + r[\"amount\"]\n        if r[\"region\"] in d:\n            d[r[\"region\"]] = d[r[\"region\"]] + r[\"amount\"]\n        else:\n            d[r[\"region\"]] = r[\"amount\"]\n    return {\"total\": t, \"by_region\": d}\n\ndef format_money(value):\n    return \"%.2f\" % value\n\ndef build_report(rows):\n    summary = summarize(rows)\n    out = \"ОТЧЁТ\"\n    out += \"\\nвсего: \" + format_money(summary[\"total\"])\n    for region in sorted(summary[\"by_region\"]):\n        out += \"\\n\" + region + \": \" + format_money(summary[\"by_region\"][region])\n    return out\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 832,
+     "completion_tokens": 2977,
+     "total_tokens": 3809,
+     "completion_tokens_details": {
+      "reasoning_tokens": 2786
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 832
+    },
+    "latency": 27.76,
+    "error": null,
+    "id": "code-refactor-report-format"
+   },
+   {
+    "answer": "\n\n```python\ndef apply_discount(price: float, percent: float) -> float:\n    discounted = price * (100 - percent) / 100\n    return round(discounted, 2)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 432,
+     "completion_tokens": 2604,
+     "total_tokens": 3036,
+     "completion_tokens_details": {
+      "reasoning_tokens": 2555
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 432
+    },
+    "latency": 26.51,
+    "error": null,
+    "id": "code-debug-discount-rounding"
+   },
+   {
+    "answer": "\n\n```python\ndef get_page(items, page, per_page):\n    start = (page - 1) * per_page\n    end = start + per_page\n    if end > len(items):\n        end = len(items)\n    return items[start:end]\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 493,
+     "completion_tokens": 1693,
+     "total_tokens": 2186,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1634
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 493
+    },
+    "latency": 20.9,
+    "error": null,
+    "id": "code-debug-pagination"
+   },
+   {
+    "answer": "\n\n```python\ndef add_item(name, items=None):\n    if items is None:\n        items = []\n    items.append(name)\n    return items\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 418,
+     "completion_tokens": 661,
+     "total_tokens": 1079,
+     "completion_tokens_details": {
+      "reasoning_tokens": 625
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 418
+    },
+    "latency": 11.94,
+    "error": null,
+    "id": "code-debug-mutable-default"
+   },
+   {
+    "answer": "\n\n```python\ndef remove_negatives(numbers):\n    return [n for n in numbers if n >= 0]\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 375,
+     "completion_tokens": 2313,
+     "total_tokens": 2688,
+     "completion_tokens_details": {
+      "reasoning_tokens": 2286
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 375
+    },
+    "latency": 34.52,
+    "error": null,
+    "id": "code-debug-remove-during-iteration"
+   },
+   {
+    "answer": "\n\n```python\nfrom datetime import datetime\n\n\ndef time_left_seconds(expires_at: str, now: str) -> int:\n    exp = datetime.fromisoformat(expires_at)\n    cur = datetime.fromisoformat(now)\n    return int((exp - cur).total_seconds())\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 674,
+     "completion_tokens": 1123,
+     "total_tokens": 1797,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1061
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 674
+    },
+    "latency": 12.69,
+    "error": null,
+    "id": "code-debug-timezone"
+   },
+   {
+    "answer": "\n\n```python\nimport meter\n\ndef summarize(series, size, step=None):\n    result = []\n    for w in series.window(size, step, fill=True):\n        vals = w.values()\n        cnt = w.count\n        if cnt == 0:\n            result.append({\n                \"start\": w.start,\n                \"end\": w.end,\n                \"count\": 0,\n                \"total\": 0.0,\n                \"mean\": None,\n                \"p95\": None\n            })\n        else",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1699,
+     "completion_tokens": 4096,
+     "total_tokens": 5795,
+     "completion_tokens_details": {
+      "reasoning_tokens": 3980
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1699
+    },
+    "latency": 44.24,
+    "error": null,
+    "id": "code-api-meter"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1528,
+     "completion_tokens": 4096,
+     "total_tokens": 5624,
+     "completion_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1528
+    },
+    "latency": 51.01,
+    "error": null,
+    "id": "code-api-pager"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1436,
+     "completion_tokens": 4096,
+     "total_tokens": 5532,
+     "completion_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1436
+    },
+    "latency": 56.25,
+    "error": null,
+    "id": "code-api-throttle"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1642,
+     "completion_tokens": 4096,
+     "total_tokens": 5738,
+     "completion_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1642
+    },
+    "latency": 49.43,
+    "error": null,
+    "id": "code-api-shardring"
+   },
+   {
+    "answer": "\n\nФункция: `chunk`, строка 19.\n\nДефект: Условие `while start + size < len(items)` заставляет цикл остановиться, когда до конца последовательности остаётся меньше `size` элементов. В результате последний, неполный батч просто отбрасывается, что нарушает контракт функции («Все элементы входят ровно в один кусок»). Нужно заменить условие на `start < len(items)`, чтобы цикл обрабатывал все оставшиеся элементы, включая остаток.\n\nИсправление:\n```python\nwhile start < len(items):\n    chunks.append(items[start:start",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 352,
+     "completion_tokens": 4096,
+     "total_tokens": 4448,
+     "completion_tokens_details": {
+      "reasoning_tokens": 3967
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 352
+    },
+    "latency": 51.68,
+    "error": null,
+    "id": "code-defect-chunk"
+   },
+   {
+    "answer": "\n\n**Функция и строка:** `load_batch`, строка 26.\n\n**Суть дефекта:** Ключевое слово `break` в блоке `except` прерывает цикл после первой невалидной строки. Это противоречит требованию из docstring «продолжаем разбор до конца пачки»: все строки после битой игнорируются, а счётчик `skipped` фиксирует только одну ошибку вместо реального количества пропущенных строк, что ломает логику обработки пачки.\n\n**Исправление:**\n```python\n        except ValueError as exc:\n            log.warning(\"строка %d пропущена: %s\", number, exc)\n            skipped += 1\n            continue  # вместо break\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 393,
+     "completion_tokens": 2644,
+     "total_tokens": 3037,
+     "completion_tokens_details": {
+      "reasoning_tokens": 2471
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 393
+    },
+    "latency": 29.78,
+    "error": null,
+    "id": "code-defect-batch"
+   },
+   {
+    "answer": "\n\n**Функция:** `clamp`\n**Строка:** 10\n\n**Объяснение:** В строке `return max(high, min(low, value))` перепутаны границы в вызовах `max` и `min`. Из-за этого `min(low, value)` всегда возвращает `low` (при `value >= low`), а `max(high, low)` — `high`, поэтому функция при любом валидном `value` из `[low, high]` возвращает `high`, а не само `value`. Это ломает логику ограничения, так как значения «залипают» на верхней границе даже при корректном входе, а нижняя граница вообще не учитывается.\n\n**Исправление:**\n```python\nreturn max(low, min(high, value))\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 434,
+     "completion_tokens": 2739,
+     "total_tokens": 3173,
+     "completion_tokens_details": {
+      "reasoning_tokens": 2562
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 434
+    },
+    "latency": 36.77,
+    "error": null,
+    "id": "code-defect-clamp"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 847,
+     "completion_tokens": 4096,
+     "total_tokens": 4943,
+     "completion_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 847
+    },
+    "latency": 44.88,
+    "error": null,
+    "id": "code-multi-inventory"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 970,
+     "completion_tokens": 4096,
+     "total_tokens": 5066,
+     "completion_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 970
+    },
+    "latency": 44.18,
+    "error": null,
+    "id": "code-multi-booking"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1156,
+     "completion_tokens": 4096,
+     "total_tokens": 5252,
+     "completion_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1156
+    },
+    "latency": 44.76,
+    "error": null,
+    "id": "code-multi-billing"
+   },
+   {
+    "answer": "\n\n```python\nimport random\n\nWORDS = (\"Alpha\", \"beta\", \"Gamma\", \"delta\", \"EPSILON\", \"zeta\", \"eta\", \"theta\")\n\n\ndef make_records(n=10000, seed=7):\n    \"\"\"Тестовая выборка: регистр и пробелы вразнобой, ключей больше, чем записей.\"\"\"\n    rnd = random.Random(seed)\n    records = []\n    for _ in range(n):\n        word = rnd.choice(WORDS)\n        style = rnd.randrange(3)\n        if style == 1:\n            word = word.lower()\n        elif style == 2:\n            word = \" \" + word.upper() + \" \"\n        records.append(f\"{word}-{rnd.randrange(12000)}\")\n    return records\n\n\ndef unique_keep_order(records):\n    \"\"\"Первые вхождения записей без учёта регистра и краевых пробелов, порядок исходный.\"\"\"\n    seen = set()\n    result = []\n    for record in records:\n        key = record.strip().lower()\n        if key not in seen:\n            seen.add(key)\n            result.append(record)\n    return result\n\n\ndef bench():\n    \"\"\"Замер: не менять.\"\"\"\n    return len(unique_keep_order(make_records()))\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 803,
+     "completion_tokens": 2757,
+     "total_tokens": 3560,
+     "completion_tokens_details": {
+      "reasoning_tokens": 2469
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 803
+    },
+    "latency": 32.67,
+    "error": null,
+    "id": "code-speed-dedupe"
+   },
+   {
+    "answer": "\n\n```python\nimport random\n\n\ndef make_values(n=9000, seed=13):\n    \"\"\"Случайное блуждание: суммы окон близки, «лучшее» окно неочевидно.\"\"\"\n    rnd = random.Random(seed)\n    values = []\n    current = 0\n    for _ in range(n):\n        current += rnd.randrange(-50, 51)\n        values.append(current)\n    return values\n\n\ndef best_window(values, w):\n    \"\"\"(индекс, сумма) первого окна длины w с максимальной суммой.\"\"\"\n    if w <= 0:\n        raise ValueError(\"w must be positive\")\n    n = len(values)\n    if w > n:\n        return (None, 0)\n\n    current_sum = sum(values[:w])\n    best_sum = current_sum\n    best_index = 0\n\n    for start in range(1, n - w + 1):\n        current_sum += values[start + w - 1] - values[start - 1]\n        if current_sum > best_sum:\n            best_sum = current_sum\n            best_index = start\n\n    return (best_index, best_sum)\n\n\ndef bench():\n    \"\"\"Замер: не менять.\"\"\"\n    return best_window(make_values(), 4500)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 962,
+     "completion_tokens": 3455,
+     "total_tokens": 4417,
+     "completion_tokens_details": {
+      "reasoning_tokens": 3167
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 962
+    },
+    "latency": 43.7,
+    "error": null,
+    "id": "code-speed-window"
+   }
+  ],
+  "Qwen/Qwen3.8-27B": [
+   {
+    "answer": "\n\nclass Warehouse:\n    def __init__(self):\n        self._stock = {}\n\n    @staticmethod\n    def _ensure_positive_quantity(quantity):\n        if quantity <= 0:\n            raise ValueError(\"qty must be positive\")\n\n    def _add_stock(self, name, quantity):\n        self._stock[name] = self._stock.get(name, 0) + quantity\n\n    def _remove_stock(self, name, quantity):\n        if name not in self._stock:\n            raise KeyError(name)\n\n        current = self._stock[name]\n        if current < quantity:\n            raise ValueError(\"not enough stock\")\n\n        remaining = current - quantity\n        if remaining:\n            self._stock[name] = remaining\n        else:\n            del self._stock[name]\n\n    def receive(self, name, qty):\n        self._ensure_positive_quantity(qty)\n        self._add_stock(name, qty)\n\n    def ship(self, name, qty):\n        self._ensure_positive_quantity(qty)\n        self._remove_stock(name, qty)\n\n    def stock_of(self, name):\n        return self._stock.get(name, 0)\n\n    def low_stock(self, threshold):\n        return [name for name in sorted(self._stock) if self._stock[name] <= threshold]\n\n    def total_units(self):\n        return sum(self._stock.values())",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 900,
+     "completion_tokens": 2853,
+     "total_tokens": 3753,
+     "completion_tokens_details": {
+      "reasoning_tokens": 2558
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 900
+    },
+    "latency": 122.47,
+    "error": null,
+    "id": "code-refactor-warehouse-stock"
+   },
+   {
+    "answer": "\n\nimport re\nfrom collections import Counter\n\nLEVELS = (\"DEBUG\", \"INFO\", \"WARN\", \"ERROR\")\n\nLINE_RE = re.compile(\n    r\"^(?P<date>\\d{4}-\\d{2}-\\d{2}) \"\n    r\"(?P<time>\\d{2}:\\d{2}:\\d{2}) \"\n    r\"(?P<level>\\w+) \"\n    r\"(?P<message>.*)$\"\n)\n\n\ndef parse_log_line(line):\n    match = LINE_RE.match(line)\n    if match is None or match[\"level\"] not in LEVELS:\n        return None\n    return match.groupdict()\n\n\ndef count_by_level(lines):\n    parsed_entries = (parse_log_line(line) for line in lines)\n    return dict(Counter(entry[\"level\"] for entry in parsed_entries if entry is not None))\n\n\ndef errors_only(lines):\n    parsed_entries = (parse_log_line(line) for line in lines)\n    return [\n        entry[\"message\"]\n        for entry in parsed_entries\n        if entry is not None and entry[\"level\"] == \"ERROR\"\n    ]",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1054,
+     "completion_tokens": 2720,
+     "total_tokens": 3774,
+     "completion_tokens_details": {
+      "reasoning_tokens": 2471
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1054
+    },
+    "latency": 133.71,
+    "error": null,
+    "id": "code-refactor-log-parser"
+   },
+   {
+    "answer": "\n\ndef validate_form(data):\n    errors = []\n    errors.extend(_validate_name(data.get(\"name\")))\n    errors.extend(_validate_email(data.get(\"email\")))\n    errors.extend(_validate_age(data.get(\"age\")))\n    return errors\n\n\ndef is_valid(data):\n    return not validate_form(data)\n\n\ndef _validate_name(name):\n    if _is_blank(name):\n        return [\"name: required\"]\n    if len(name.strip()) < 2:\n        return [\"name: too short\"]\n    return []\n\n\ndef _validate_email(email):\n    if _is_blank(email):\n        return [\"email: required\"]\n    if not _is_valid_email(email):\n        return [\"email: invalid\"]\n    return []\n\n\ndef _validate_age(age):\n    if age is None:\n        return [\"age: required\"]\n    if not _is_integer(age):\n        return [\"age: must be integer\"]\n    if not _is_age_in_range(age):\n        return [\"age: out of range\"]\n    return []\n\n\ndef _is_blank(value):\n    return value is None or value.strip() == \"\"\n\n\ndef _is_valid_email(email):\n    if email.count(\"@\") != 1:\n        return False\n    _, domain = email.split(\"@\")\n    return \".\" in domain\n\n\ndef _is_integer(value):\n    return isinstance(value, int) and not isinstance(value, bool)\n\n\ndef _is_age_in_range(age):\n    return 18 <= age <= 120",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1051,
+     "completion_tokens": 3384,
+     "total_tokens": 4435,
+     "completion_tokens_details": {
+      "reasoning_tokens": 3060
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1051
+    },
+    "latency": 212.79,
+    "error": null,
+    "id": "code-refactor-form-validation"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1081,
+     "completion_tokens": 4096,
+     "total_tokens": 5177,
+     "completion_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1081
+    },
+    "latency": 181.99,
+    "error": null,
+    "id": "code-refactor-shopping-cart"
+   },
+   {
+    "answer": "\n\n```python\ndef summarize(rows):\n    total = 0\n    by_region = {}\n\n    for row in rows:\n        amount = row[\"amount\"]\n        region = row[\"region\"]\n\n        total += amount\n        by_region[region] = by_region.get(region, 0) + amount\n\n    return {\"total\": total, \"by_region\": by_region}\n\n\ndef _format_money(value):\n    return \"%.2f\" % value\n\n\ndef build_report(rows):\n    summary = summarize(rows)\n\n    lines = [\n        \"ОТЧЁТ\",\n        \"всего: \" + _format_money(summary[\"total\"]),\n    ]\n\n    for region in sorted(summary[\"by_region\"]):\n        lines.append(region + \": \" + _format_money(summary[\"by_region\"][region]))\n\n    return \"\\n\".join(lines)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 870,
+     "completion_tokens": 779,
+     "total_tokens": 1649,
+     "completion_tokens_details": {
+      "reasoning_tokens": 594
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 870
+    },
+    "latency": 38.08,
+    "error": null,
+    "id": "code-refactor-report-format"
+   },
+   {
+    "answer": "\n\n```python\nfrom decimal import Decimal, ROUND_HALF_UP\n\n\ndef apply_discount(price: float, percent: float) -> float:\n    price_d = Decimal(str(price))\n    percent_d = Decimal(str(percent))\n    discounted = price_d * (Decimal(100) - percent_d) / Decimal(100)\n    return float(discounted.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP))\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 470,
+     "completion_tokens": 1252,
+     "total_tokens": 1722,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1157
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 470
+    },
+    "latency": 74.9,
+    "error": null,
+    "id": "code-debug-discount-rounding"
+   },
+   {
+    "answer": "\n\n```python\ndef get_page(items, page, per_page):\n    start = (page - 1) * per_page\n    end = min(start + per_page, len(items))\n    return items[start:end]\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 531,
+     "completion_tokens": 441,
+     "total_tokens": 972,
+     "completion_tokens_details": {
+      "reasoning_tokens": 392
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 531
+    },
+    "latency": 13.5,
+    "error": null,
+    "id": "code-debug-pagination"
+   },
+   {
+    "answer": "\n\n```python\ndef add_item(name, items=None):\n    if items is None:\n        items = []\n    items.append(name)\n    return items\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 456,
+     "completion_tokens": 136,
+     "total_tokens": 592,
+     "completion_tokens_details": {
+      "reasoning_tokens": 100
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 456
+    },
+    "latency": 9.68,
+    "error": null,
+    "id": "code-debug-mutable-default"
+   },
+   {
+    "answer": "\n\n```python\ndef remove_negatives(numbers):\n    for n in numbers[:]:\n        if n < 0:\n            numbers.remove(n)\n    return numbers\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 413,
+     "completion_tokens": 185,
+     "total_tokens": 598,
+     "completion_tokens_details": {
+      "reasoning_tokens": 147
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 413
+    },
+    "latency": 5.52,
+    "error": null,
+    "id": "code-debug-remove-during-iteration"
+   },
+   {
+    "answer": "\n\n```python\nfrom datetime import datetime, timezone\n\n\ndef time_left_seconds(expires_at: str, now: str) -> int:\n    def parse(value: str) -> datetime:\n        if value.endswith((\"Z\", \"z\")):\n            value = value[:-1] + \"+00:00\"\n\n        dt = datetime.fromisoformat(value)\n\n        if dt.tzinfo is None:\n            dt = dt.replace(tzinfo=timezone.utc)\n\n        return dt\n\n    exp = parse(expires_at)\n    cur = parse(now)\n\n    return int((exp - cur).total_seconds())\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 712,
+     "completion_tokens": 524,
+     "total_tokens": 1236,
+     "completion_tokens_details": {
+      "reasoning_tokens": 390
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 712
+    },
+    "latency": 20.89,
+    "error": null,
+    "id": "code-debug-timezone"
+   },
+   {
+    "answer": "\n\n```python\nimport meter\n\n\ndef summarize(series, size, step=None):\n    result = []\n    for window in series.window(size, step, fill=True):\n        values = window.values()\n        count = window.count\n\n        if count:\n            total = float(sum(values))\n            mean = total / count\n            p95 = meter.quantile(values, 0.95)\n        else:\n            total = 0.0\n            mean = None\n            p95 = None\n\n        result.append(\n            {\n                \"start\": float(window.start),\n                \"end\": float(window.end),\n                \"count\": count,\n                \"total\": total,\n                \"mean\": mean,\n                \"p95\": p95,\n            }\n        )\n\n    return result\n\n\ndef peak(series, size, step=None):\n    best = None\n    best_mean = None\n\n    for window in series.window(size, step, fill=True):\n        if window.count == 0:\n            continue\n\n        values = window.values()\n        mean = float(sum(values)) / window.count\n\n        if best_mean is None or mean > best_mean:\n            best_mean = mean\n            best = {\n                \"start\": float(window.start),\n                \"end\": float(window.end),\n                \"mean\": mean,\n            }\n\n    return best\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1737,
+     "completion_tokens": 1182,
+     "total_tokens": 2919,
+     "completion_tokens_details": {
+      "reasoning_tokens": 882
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1737
+    },
+    "latency": 56.68,
+    "error": null,
+    "id": "code-api-meter"
+   },
+   {
+    "answer": "\n\n```python\nimport pager\n\n\ndef collect(cur, limit=None):\n    if limit is not None and limit <= 0:\n        return []\n\n    result = []\n    for page in pager.walk(cur):\n        for item in page.items:\n            result.append(item)\n            if limit is not None and len(result) >= limit:\n                return result\n    return result\n\n\ndef resume(cur, token):\n    result = []\n    for page in pager.walk(cur, token):\n        result.extend(page.items)\n    return result\n\n\ndef stats(cur):\n    pages = 0\n    items = 0\n    max_page = 0\n\n    for page in pager.walk(cur):\n        if page.items:\n            pages += 1\n            items += len(page.items)\n            if len(page.items) > max_page:\n                max_page = len(page.items)\n\n    return {\"pages\": pages, \"items\": items, \"max_page\": max_page}\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1566,
+     "completion_tokens": 2573,
+     "total_tokens": 4139,
+     "completion_tokens_details": {
+      "reasoning_tokens": 2363
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1566
+    },
+    "latency": 103.52,
+    "error": null,
+    "id": "code-api-pager"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1474,
+     "completion_tokens": 4096,
+     "total_tokens": 5570,
+     "completion_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1474
+    },
+    "latency": 123.97,
+    "error": null,
+    "id": "code-api-throttle"
+   },
+   {
+    "answer": "\n\n```python\ndef moved_keys(old_ring, new_ring, keys):\n    return [key for key in keys if old_ring.owner(key) != new_ring.owner(key)]\n\n\ndef shares(ring, keys, top=None):\n    keys = list(keys)\n    if not keys:\n        return []\n\n    counts = ring.load(keys)\n    total = len(keys)\n    ordered = sorted(counts.items(), key=lambda item: (-item[1], item[0]))\n    result = [(node, count / total) for node, count in ordered]\n\n    if top is not None:\n        if top < 0:\n            return []\n        result = result[:top]\n\n    return result\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1680,
+     "completion_tokens": 2904,
+     "total_tokens": 4584,
+     "completion_tokens_details": {
+      "reasoning_tokens": 2751
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1680
+    },
+    "latency": 100.31,
+    "error": null,
+    "id": "code-api-shardring"
+   },
+   {
+    "answer": "\n\nФункция: `chunk`, строка 19.\n\nДефект в условии цикла `while start + size < len(items):`: оно останавливается слишком рано, когда на хвосте остаётся ровно `size` элементов или меньше, поэтому последний батч не попадает в результат и часть записей теряется. Исправление:\n\n```python\n    while start < len(items):\n        chunks.append(items[start:start + size])\n        start += size\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 390,
+     "completion_tokens": 930,
+     "total_tokens": 1320,
+     "completion_tokens_details": {
+      "reasoning_tokens": 829
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 390
+    },
+    "latency": 29.37,
+    "error": null,
+    "id": "code-defect-chunk"
+   },
+   {
+    "answer": "\n\n`load_batch`, строка 26.\n\nДефект в том, что после первой строки с `ValueError` выполняется `break`, поэтому разбор пачки останавливается, хотя по спецификации нужно пропустить битую строку и продолжить до конца; из-за этого теряются все последующие валидные записи, а `skipped` считает только первую ошибку.\n\nИсправление:\n\n```python\n        except ValueError as exc:\n            log.warning(\"строка %d пропущена: %s\", number, exc)\n            skipped += 1\n            continue\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 431,
+     "completion_tokens": 718,
+     "total_tokens": 1149,
+     "completion_tokens_details": {
+      "reasoning_tokens": 589
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 431
+    },
+    "latency": 33.09,
+    "error": null,
+    "id": "code-defect-batch"
+   },
+   {
+    "answer": "\n\nФункция: `clamp`, строка 12.\n\nДефект в том, что выражение `max(high, min(low, value))` всегда возвращает `high`, потому что `min(low, value) <= low <= high`, поэтому `max(high, ...)` выбирает верхнюю границу; из-за этого `progress` всегда даёт `1.0` при `total > 0`, а `timeout_for` всегда возвращает `600.0`, если задан `timeout`.\n\nИсправление:\n\n```python\nreturn min(high, max(low, value))\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 472,
+     "completion_tokens": 836,
+     "total_tokens": 1308,
+     "completion_tokens_details": {
+      "reasoning_tokens": 707
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 472
+    },
+    "latency": 33.94,
+    "error": null,
+    "id": "code-defect-clamp"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 885,
+     "completion_tokens": 4096,
+     "total_tokens": 4981,
+     "completion_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 885
+    },
+    "latency": 153.23,
+    "error": null,
+    "id": "code-multi-inventory"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1008,
+     "completion_tokens": 4096,
+     "total_tokens": 5104,
+     "completion_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1008
+    },
+    "latency": 166.95,
+    "error": null,
+    "id": "code-multi-booking"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1194,
+     "completion_tokens": 4096,
+     "total_tokens": 5290,
+     "completion_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1194
+    },
+    "latency": 114.8,
+    "error": null,
+    "id": "code-multi-billing"
+   },
+   {
+    "answer": "\n\nimport random\n\nWORDS = (\"Alpha\", \"beta\", \"Gamma\", \"delta\", \"EPSILON\", \"zeta\", \"eta\", \"theta\")\n\n\ndef make_records(n=10000, seed=7):\n    \"\"\"Тестовая выборка: регистр и пробелы вразнобой, ключей больше, чем записей.\"\"\"\n    rnd = random.Random(seed)\n    records = []\n    for _ in range(n):\n        word = rnd.choice(WORDS)\n        style = rnd.randrange(3)\n        if style == 1:\n            word = word.lower()\n        elif style == 2:\n            word = \" \" + word.upper() + \" \"\n        records.append(f\"{word}-{rnd.randrange(12000)}\")\n    return records\n\n\ndef unique_keep_order(records):\n    \"\"\"Первые вхождения записей без учёта регистра и краевых пробелов, порядок исходный.\"\"\"\n    seen = set()\n    result = []\n    for record in records:\n        key = record.strip().lower()\n        if key not in seen:\n            seen.add(key)\n            result.append(record)\n    return result\n\n\ndef bench():\n    \"\"\"Замер: не менять.\"\"\"\n    return len(unique_keep_order(make_records()))",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 841,
+     "completion_tokens": 1055,
+     "total_tokens": 1896,
+     "completion_tokens_details": {
+      "reasoning_tokens": 772
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 841
+    },
+    "latency": 26.12,
+    "error": null,
+    "id": "code-speed-dedupe"
+   },
+   {
+    "answer": "\n\nimport random\n\n\ndef make_values(n=9000, seed=13):\n    \"\"\"Случайное блуждание: суммы окон близки, «лучшее» окно неочевидно.\"\"\"\n    rnd = random.Random(seed)\n    values = []\n    current = 0\n    for _ in range(n):\n        current += rnd.randrange(-50, 51)\n        values.append(current)\n    return values\n\n\ndef best_window(values, w):\n    \"\"\"(индекс, сумма) первого окна длины w с максимальной суммой.\"\"\"\n    if w <= 0:\n        raise ValueError(\"w must be positive\")\n\n    n = len(values)\n    if w > n:\n        return (None, 0)\n\n    total = sum(values[:w])\n    best_index = 0\n    best_sum = total\n\n    vals = values\n    offset = w - 1\n    for start in range(1, n - w + 1):\n        total += vals[start + offset] - vals[start - 1]\n        if total > best_sum:\n            best_sum = total\n            best_index = start\n\n    return (best_index, best_sum)\n\n\ndef bench():\n    \"\"\"Замер: не менять.\"\"\"\n    return best_window(make_values(), 4500)",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1000,
+     "completion_tokens": 1843,
+     "total_tokens": 2843,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1555
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1000
+    },
+    "latency": 48.52,
+    "error": null,
+    "id": "code-speed-window"
+   }
+  ]
+ },
+ "finished": "2026-11-27_215215"
+}

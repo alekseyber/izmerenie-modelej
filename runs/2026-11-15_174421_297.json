@@ -1,0 +1,741 @@
+{
+ "started": "2026-11-15T17:43:34+0000",
+ "set": "<рабочий каталог замера>/eval-set.json",
+ "models": [
+  "GigaChat-2-Max",
+  "GigaChat-3-Ultra",
+  "GigaChat-3-Pro",
+  "GigaChat-3-Lightning"
+ ],
+ "results": {
+  "GigaChat-2-Max": [
+   {
+    "answer": "def median(nums: list[float]) -> float:\n    if not nums:\n        raise ValueError(\"Список пуст\")\n    \n    sorted_nums = sorted(nums)\n    n = len(sorted_nums)\n    \n    mid_index = n // 2\n    \n    if n % 2 == 0:\n        return (sorted_nums[mid_index - 1] + sorted_nums[mid_index]) / 2\n    else:\n        return sorted_nums[mid_index]",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 68,
+     "completion_tokens": 93,
+     "total_tokens": 161,
+     "precached_prompt_tokens": 3
+    },
+    "latency": 1.75,
+    "error": null,
+    "id": "code-01",
+    "категория": "код",
+    "verdict": "ok"
+   },
+   {
+    "answer": "for i in range(len(items)): total += items[i]; print(total)",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 68,
+     "completion_tokens": 17,
+     "total_tokens": 85,
+     "precached_prompt_tokens": 3
+    },
+    "latency": 0.44,
+    "error": null,
+    "id": "code-02",
+    "категория": "код",
+    "verdict": "нужен судья"
+   },
+   {
+    "answer": "def f(a):\n    return [x * 2 for x in a if x is not None]",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 62,
+     "completion_tokens": 23,
+     "total_tokens": 85,
+     "precached_prompt_tokens": 18
+    },
+    "latency": 0.54,
+    "error": null,
+    "id": "refactor-01",
+    "категория": "рефакторинг",
+    "verdict": "нужен судья"
+   },
+   {
+    "answer": "{\n   \"city\": \"Москва\",\n   \"temp\": -3,\n   \"windy\": true\n}",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 61,
+     "completion_tokens": 25,
+     "total_tokens": 86,
+     "precached_prompt_tokens": 6
+    },
+    "latency": 0.58,
+    "error": null,
+    "id": "json-01",
+    "категория": "формат",
+    "verdict": "ok"
+   },
+   {
+    "answer": "1. Улучшает качество кода.\n2. Обнаруживает ошибки и недочёты.\n3. Способствует обмену опытом среди разработчиков.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 55,
+     "completion_tokens": 30,
+     "total_tokens": 85,
+     "precached_prompt_tokens": 3
+    },
+    "latency": 0.62,
+    "error": null,
+    "id": "instr-01",
+    "категория": "следование инструкции",
+    "verdict": "ok"
+   },
+   {
+    "answer": "SELECT u.email, SUM(o.amount) as total_amount\nFROM users u\nJOIN orders o ON u.id = o.user_id\nWHERE o.created_at >= CURRENT_DATE - INTERVAL '30 days'\nGROUP BY u.email\nHAVING SUM(o.amount) > 1000",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 80,
+     "completion_tokens": 59,
+     "total_tokens": 139,
+     "precached_prompt_tokens": 3
+    },
+    "latency": 1.94,
+    "error": null,
+    "id": "sql-01",
+    "категория": "SQL",
+    "verdict": "нужен судья"
+   },
+   {
+    "answer": "^[А-Я]\\d{3}[А-Я]{2}\\d{2,3}$",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 64,
+     "completion_tokens": 21,
+     "total_tokens": 85,
+     "precached_prompt_tokens": 3
+    },
+    "latency": 0.49,
+    "error": null,
+    "id": "regex-01",
+    "категория": "регулярки",
+    "verdict": "не ловит номер О456ТР750 в тексте"
+   },
+   {
+    "answer": "Хотим проинформировать вас об увеличении сроков рассмотрения заявок ввиду роста их числа.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 55,
+     "completion_tokens": 18,
+     "total_tokens": 73,
+     "precached_prompt_tokens": 15
+    },
+    "latency": 0.44,
+    "error": null,
+    "id": "text-01",
+    "категория": "текст",
+    "verdict": "ok"
+   },
+   {
+    "answer": "[\"2026-03-03\", \"2026-04-15\", \"2026-05-20\", \"2026-06-07\", \"2026-06-14\"]",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 120,
+     "completion_tokens": 62,
+     "total_tokens": 182,
+     "precached_prompt_tokens": 3
+    },
+    "latency": 1.11,
+    "error": null,
+    "id": "extract-01",
+    "категория": "извлечение",
+    "verdict": "ok"
+   },
+   {
+    "answer": "1. Включить первый выключатель.\n2. Подождать несколько минут.\n3. Выключить первый выключатель и включить второй.\n4. Зайти в комнату с лампочкой.\n5. Проверить состояние лампочки: горячая лампа означает первый выключатель, горящая лампа – второй, холодная и негорящая – третий.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 50,
+     "completion_tokens": 73,
+     "total_tokens": 123,
+     "precached_prompt_tokens": 15
+    },
+    "latency": 1.4,
+    "error": null,
+    "id": "reason-01",
+    "категория": "логика",
+    "verdict": "нужен судья"
+   },
+   {
+    "answer": "47",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 64,
+     "completion_tokens": 4,
+     "total_tokens": 68,
+     "precached_prompt_tokens": 15
+    },
+    "latency": 0.28,
+    "error": null,
+    "id": "needle-01",
+    "категория": "длинный контекст",
+    "verdict": "ok"
+   },
+   {
+    "answer": "import unittest\n\ndef parse_duration(s):\n    if s.endswith('s'):\n        return int(s[:-1])\n    elif s.endswith('m'):\n        return int(s[:-1]) * 60\n    elif s.endswith('h'):\n        return int(s[:-1]) * 3600\n    else:\n        raise ValueError(\"Invalid duration format\")\n\nclass TestParseDuration(unittest.TestCase):\n    \n    def test_seconds(self):\n        self.assertEqual(parse_duration('90s'), 90)\n        \n    def test_minutes(self):\n        self.assertEqual(parse_duration('5m'), 300)\n        \n    def test_hours(self):\n        self.assertEqual(parse_duration('2h'), 7200)\n\nif __name__ == '__main__':\n    unittest.main()",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 69,
+     "completion_tokens": 165,
+     "total_tokens": 234,
+     "precached_prompt_tokens": 6
+    },
+    "latency": 2.75,
+    "error": null,
+    "id": "test-01",
+    "категория": "тесты",
+    "verdict": "ok"
+   }
+  ],
+  "GigaChat-3-Ultra": [
+   {
+    "answer": "def median(nums: list[float]) -> float:\n    if not nums:\n        raise ValueError(\"Список пуст\")\n    sorted_nums = sorted(nums)\n    n = len(sorted_nums)\n    mid = n // 2\n    if n % 2 == 1:\n        return sorted_nums[mid]\n    else:\n        return (sorted_nums[mid - 1] + sorted_nums[mid]) / 2",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 64,
+     "completion_tokens": 84,
+     "total_tokens": 148,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 1.6,
+    "error": null,
+    "id": "code-01",
+    "категория": "код",
+    "verdict": "ok"
+   },
+   {
+    "answer": "for i in range(len(items)): total += items[i]; print(items[0])",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 64,
+     "completion_tokens": 18,
+     "total_tokens": 82,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 0.57,
+    "error": null,
+    "id": "code-02",
+    "категория": "код",
+    "verdict": "нужен судья"
+   },
+   {
+    "answer": "def f(a):\n    return [x * 2 for x in a if x is not None]",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 73,
+     "completion_tokens": 22,
+     "total_tokens": 95,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 1.79,
+    "error": null,
+    "id": "refactor-01",
+    "категория": "рефакторинг",
+    "verdict": "нужен судья"
+   },
+   {
+    "answer": "{\n  \"city\": \"Москва\",\n  \"temp\": -3,\n  \"windy\": true\n}",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 60,
+     "completion_tokens": 24,
+     "total_tokens": 84,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 0.58,
+    "error": null,
+    "id": "json-01",
+    "категория": "формат",
+    "verdict": "ok"
+   },
+   {
+    "answer": "- Улучшает качество и надежность кода.\n- Помогает обмениваться знаниями в команде.\n- Находит ошибки на ранних этапах.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 51,
+     "completion_tokens": 26,
+     "total_tokens": 77,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 0.62,
+    "error": null,
+    "id": "instr-01",
+    "категория": "следование инструкции",
+    "verdict": "ok"
+   },
+   {
+    "answer": "SELECT u.email, SUM(o.amount) AS total_amount\nFROM orders o\nJOIN users u ON o.user_id = u.id\nWHERE o.created_at >= NOW() - INTERVAL 30 DAY\nGROUP BY u.email\nHAVING SUM(o.amount) > 1000;",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 76,
+     "completion_tokens": 59,
+     "total_tokens": 135,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 0.67,
+    "error": null,
+    "id": "sql-01",
+    "категория": "SQL",
+    "verdict": "нужен судья"
+   },
+   {
+    "answer": "^[АВЕКМНОРСТУХ]{1}\\d{3}[АВЕКМНОРСТУХ]{2}(\\d{2}|\\d{3})$ — выражение описывает букву, три цифры, две буквы и в конце либо две, либо три цифры, охватывая оба формата.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 60,
+     "completion_tokens": 62,
+     "total_tokens": 122,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 0.97,
+    "error": null,
+    "id": "regex-01",
+    "категория": "регулярки",
+    "verdict": "не ловит А123ВС77"
+   },
+   {
+    "answer": "Информируем, что из-за возросшего числа заявок сроки их обработки в настоящее время увеличены.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 63,
+     "completion_tokens": 21,
+     "total_tokens": 84,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 0.59,
+    "error": null,
+    "id": "text-01",
+    "категория": "текст",
+    "verdict": "есть запрещённый оборот"
+   },
+   {
+    "answer": "[\"2026-03-03\", \"2026-04-15\", \"2026-05-20\", \"2026-06-07\", \"2026-06-14\"]",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 116,
+     "completion_tokens": 61,
+     "total_tokens": 177,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 1.05,
+    "error": null,
+    "id": "extract-01",
+    "категория": "извлечение",
+    "verdict": "ok"
+   },
+   {
+    "answer": "1. Включите первый выключатель на 5 минут, затем выключите.\n2. Включите второй выключатель.\n3. Третий выключатель не трогайте.\n4. Зайдите в комнату с лампочкой.\n5. Горячая лампочка — первый выключатель, горящая — второй, холодная — третий.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 58,
+     "completion_tokens": 67,
+     "total_tokens": 125,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 1.14,
+    "error": null,
+    "id": "reason-01",
+    "категория": "логика",
+    "verdict": "нужен судья"
+   },
+   {
+    "answer": "47",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 72,
+     "completion_tokens": 3,
+     "total_tokens": 75,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 0.42,
+    "error": null,
+    "id": "needle-01",
+    "категория": "длинный контекст",
+    "verdict": "ok"
+   },
+   {
+    "answer": "import unittest\n\ndef parse_duration(s: str) -> int:\n    if not s:\n        return 0\n    unit = s[-1]\n    value = int(s[:-1])\n    if unit == 's':\n        return value\n    if unit == 'm':\n        return value * 60\n    if unit == 'h':\n        return value * 3600\n    raise ValueError(\"Unknown unit\")\n\nclass TestParseDuration(unittest.TestCase):\n    def test_seconds(self):\n        self.assertEqual(parse_duration('90s'), 90)\n\n    def test_minutes(self):\n        self.assertEqual(parse_duration('5m'), 300)\n\n    def test_hours(self):\n        self.assertEqual(parse_duration('2h'), 7200)\n\nif __name__ == '__main__':\n    unittest.main()",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 68,
+     "completion_tokens": 178,
+     "total_tokens": 246,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 1.5,
+    "error": null,
+    "id": "test-01",
+    "категория": "тесты",
+    "verdict": "ok"
+   }
+  ],
+  "GigaChat-3-Pro": [
+   {
+    "answer": "def median(nums: list[float]) -> float:\n    if not nums:\n        raise ValueError(\"Empty list\")\n    sorted_nums = sorted(nums)\n    n = len(sorted_nums)\n    mid = n // 2\n    return (sorted_nums[mid] + sorted_nums[-mid-1]) / 2",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 64,
+     "completion_tokens": 65,
+     "total_tokens": 129,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 1.13,
+    "error": null,
+    "id": "code-01",
+    "категория": "код",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Ошибка: print(items[0]) находится внутри цикла for. Исправленный вариант:\n\n```python\nfor i in range(len(items) - 1):\n    total += items[i]\nprint(items[0])\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 64,
+     "completion_tokens": 45,
+     "total_tokens": 109,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 1.54,
+    "error": null,
+    "id": "code-02",
+    "категория": "код",
+    "verdict": "нужен судья"
+   },
+   {
+    "answer": "def f(a):\n    return [x * 2 for x in a if x is not None]",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 73,
+     "completion_tokens": 22,
+     "total_tokens": 95,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 2.03,
+    "error": null,
+    "id": "refactor-01",
+    "категория": "рефакторинг",
+    "verdict": "нужен судья"
+   },
+   {
+    "answer": "{\n  \"city\": \"Москва\",\n  \"temp\": -3,\n  \"windy\": true\n}",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 60,
+     "completion_tokens": 24,
+     "total_tokens": 84,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 6.42,
+    "error": null,
+    "id": "json-01",
+    "категория": "формат",
+    "verdict": "ok"
+   },
+   {
+    "answer": "1. Улучшает качество кода.\n2. Помогает находить ошибки.\n3. Обмен опытом между разработчиками.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 51,
+     "completion_tokens": 24,
+     "total_tokens": 75,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 0.74,
+    "error": null,
+    "id": "instr-01",
+    "категория": "следование инструкции",
+    "verdict": "ok"
+   },
+   {
+    "answer": "SELECT u.email, SUM(o.amount)\nFROM orders o\nJOIN users u ON o.user_id = u.id\nWHERE o.created_at >= NOW() - INTERVAL '30 days'\nGROUP BY u.email\nHAVING SUM(o.amount) > 1000",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 76,
+     "completion_tokens": 54,
+     "total_tokens": 130,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 0.9,
+    "error": null,
+    "id": "sql-01",
+    "категория": "SQL",
+    "verdict": "нужен судья"
+   },
+   {
+    "answer": "^[А-Я]{1}\\d{3}[А-Z]{2}\\d{2,3}$",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 60,
+     "completion_tokens": 22,
+     "total_tokens": 82,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 0.8,
+    "error": null,
+    "id": "regex-01",
+    "категория": "регулярки",
+    "verdict": "выражение не компилируется: bad character range А-Z at position 15"
+   },
+   {
+    "answer": "Сейчас наблюдается увеличение сроков обработки заявок из-за их возросшего количества.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 63,
+     "completion_tokens": 14,
+     "total_tokens": 77,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 0.6,
+    "error": null,
+    "id": "text-01",
+    "категория": "текст",
+    "verdict": "есть запрещённый оборот"
+   },
+   {
+    "answer": "[\"2026-03-03\", \"2026-04-15\", \"2026-05-20\", \"2026-06-07\", \"2026-06-14\"]",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 116,
+     "completion_tokens": 61,
+     "total_tokens": 177,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 0.82,
+    "error": null,
+    "id": "extract-01",
+    "категория": "извлечение",
+    "verdict": "ok"
+   },
+   {
+    "answer": "1. Включите первый выключатель и подождите несколько минут.\n2. Выключите первый выключатель и включите второй.\n3. Идите к лампочке.\n4. Если лампочка горит, значит это второй выключатель.\n5. Если лампочка не горит, потрогайте её: если она тёплая, значит это первый выключатель; если холодная — третий.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 58,
+     "completion_tokens": 81,
+     "total_tokens": 139,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 1.21,
+    "error": null,
+    "id": "reason-01",
+    "категория": "логика",
+    "verdict": "нужен судья"
+   },
+   {
+    "answer": "47",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 59,
+     "completion_tokens": 3,
+     "total_tokens": 62,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.36,
+    "error": null,
+    "id": "needle-01",
+    "категория": "длинный контекст",
+    "verdict": "ok"
+   },
+   {
+    "answer": "import unittest\n\ndef parse_duration(s):\n    if s.endswith('s'):\n        return int(s[:-1])\n    elif s.endswith('m'):\n        return int(s[:-1]) * 60\n    elif s.endswith('h'):\n        return int(s[:-1]) * 3600\n    else:\n        raise ValueError(\"Invalid duration format\")\n\nclass TestParseDuration(unittest.TestCase):\n    def test_seconds(self):\n        self.assertEqual(parse_duration('90s'), 90)\n    \n    def test_minutes(self):\n        self.assertEqual(parse_duration('5m'), 300)\n    \n    def test_hours(self):\n        self.assertEqual(parse_duration('2h'), 7200)\n\nif __name__ == '__main__':\n    unittest.main()",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 68,
+     "completion_tokens": 163,
+     "total_tokens": 231,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 2.31,
+    "error": null,
+    "id": "test-01",
+    "категория": "тесты",
+    "verdict": "ok"
+   }
+  ],
+  "GigaChat-3-Lightning": [
+   {
+    "answer": "def median(nums: list[float]) -> float:\n    if not nums:\n        raise ValueError(\"Список пуст\")\n    n = len(nums)\n    s = sorted(nums)\n    mid = n // 2\n    return (s[mid] + s[-mid-1]) / 2 if n % 2 == 0 else s[mid]",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 51,
+     "completion_tokens": 73,
+     "total_tokens": 124,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.46,
+    "error": null,
+    "id": "code-01",
+    "категория": "код",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Ошибка: не учитывается последний элемент массива (items[-1]).\n\nИсправленный код:\n```python\nfor i in range(len(items)):\n    total += items[i]\nprint(items[0])\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 51,
+     "completion_tokens": 42,
+     "total_tokens": 93,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.35,
+    "error": null,
+    "id": "code-02",
+    "категория": "код",
+    "verdict": "нужен судья"
+   },
+   {
+    "answer": "def f(a):\n    return [x * 2 for x in a if x is not None]",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 60,
+     "completion_tokens": 22,
+     "total_tokens": 82,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.27,
+    "error": null,
+    "id": "refactor-01",
+    "категория": "рефакторинг",
+    "verdict": "нужен судья"
+   },
+   {
+    "answer": "{\"city\": \"Москва\", \"temp\": -3, \"windy\": true}",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 47,
+     "completion_tokens": 19,
+     "total_tokens": 66,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.26,
+    "error": null,
+    "id": "json-01",
+    "категория": "формат",
+    "verdict": "ok"
+   },
+   {
+    "answer": "1. Улучшает качество кода и снижает количество ошибок.\n2. Делится знаниями между участниками команды.\n3. Повышает согласованность стандартов разработки.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 38,
+     "completion_tokens": 30,
+     "total_tokens": 68,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.3,
+    "error": null,
+    "id": "instr-01",
+    "категория": "следование инструкции",
+    "verdict": "ok"
+   },
+   {
+    "answer": "```sql\nSELECT u.email, SUM(o.amount) as total_amount\nFROM orders o\nJOIN users u ON o.user_id = u.id\nWHERE o.created_at >= NOW() - INTERVAL 30 DAY\nGROUP BY u.email\nHAVING SUM(o.amount) > 1000;\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 63,
+     "completion_tokens": 63,
+     "total_tokens": 126,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.39,
+    "error": null,
+    "id": "sql-01",
+    "категория": "SQL",
+    "verdict": "нужен судья"
+   },
+   {
+    "answer": "`^[А-Я]{2}\\d{3}[А-ЯЕЗ]\\d{2,3}$`",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 47,
+     "completion_tokens": 24,
+     "total_tokens": 71,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.37,
+    "error": null,
+    "id": "regex-01",
+    "категория": "регулярки",
+    "verdict": "не ловит А123ВС77"
+   },
+   {
+    "answer": "Сообщаем, что в данный момент отмечается увеличение времени обработки заявок, обусловленное возросшим объёмом поступающих обращений.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 50,
+     "completion_tokens": 24,
+     "total_tokens": 74,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.27,
+    "error": null,
+    "id": "text-01",
+    "категория": "текст",
+    "verdict": "нет: срок"
+   },
+   {
+    "answer": "[\"2026-03-03\", \"2026-04-15\", \"2026-05-20\", \"2026-06-07\", \"2026-06-14\"]",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 103,
+     "completion_tokens": 61,
+     "total_tokens": 164,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.41,
+    "error": null,
+    "id": "extract-01",
+    "категория": "извлечение",
+    "verdict": "ok"
+   },
+   {
+    "answer": "1. Включить первый выключатель и подождать 5 минут.\n2. Выключить первый выключатель, включить второй и сразу зайти в другую комнату.\n3. Если лампочка горит — это второй выключатель; если не горит, но теплая — первый; если холодная — третий.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 45,
+     "completion_tokens": 62,
+     "total_tokens": 107,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.46,
+    "error": null,
+    "id": "reason-01",
+    "категория": "логика",
+    "verdict": "нужен судья"
+   },
+   {
+    "answer": "47",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 59,
+     "completion_tokens": 3,
+     "total_tokens": 62,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.23,
+    "error": null,
+    "id": "needle-01",
+    "категория": "длинный контекст",
+    "verdict": "ok"
+   },
+   {
+    "answer": "```python\nimport unittest\n\ndef parse_duration(s):\n    if not s:\n        return 0\n    value = int(s[:-1])\n    unit = s[-1]\n    if unit == 's':\n        return value\n    elif unit == 'm':\n        return value * 60\n    elif unit == 'h':\n        return value * 3600\n    else:\n        raise ValueError(f\"Unsupported duration unit: {unit}\")\n\nclass TestParseDuration(unittest.TestCase):\n    def test_seconds(self):\n        self.assertEqual(parse_duration('90s'), 90)\n    \n    def test_minutes(self):\n        self.assertEqual(parse_duration('5m'), 300)\n    \n    def test_hours(self):\n        self.assertEqual(parse_duration('2h'), 7200)\n    \n    def test_zero(self):\n        self.assertEqual(parse_duration('0s'), 0)\n    \n    def test_mixed_units(self):\n        with self.assertRaises(ValueError):\n            parse_duration('10x')\n\nif __name__ == '__main__':\n    unittest.main()\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 55,
+     "completion_tokens": 230,
+     "total_tokens": 285,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.91,
+    "error": null,
+    "id": "test-01",
+    "категория": "тесты",
+    "verdict": "ok"
+   }
+  ]
+ },
+ "kind": "main"
+}

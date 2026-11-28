@@ -1,0 +1,472 @@
+{
+ "started": "2026-11-15T23:31:58+0300",
+ "set": "set-instruction.json",
+ "provider": "deepseek",
+ "results": {
+  "deepseek:deepseek-flash": [
+   {
+    "answer": "Возврат велосипеда.  \nНомер договора — R-1057.  \nДата возврата — 18 сентября.  \nВремя возврата — 18:00.  \nПрошу принять велосипед и закрыть договор.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 126,
+     "completion_tokens": 661,
+     "total_tokens": 787,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 603
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 126
+    },
+    "reasoning_tokens": 603,
+    "latency": 3.57,
+    "error": null,
+    "id": "if-facts-03",
+    "категория": "следование: факты 3",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Прошу принять возврат велосипеда по договору № R-1057 18 сентября в 18:00. При возврате зафиксирован дефект: восьмёрка заднего колеса. Сумма ущерба составляет 1 200 рублей.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 160,
+     "completion_tokens": 394,
+     "total_tokens": 554,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 330
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 160
+    },
+    "reasoning_tokens": 330,
+    "latency": 2.06,
+    "error": null,
+    "id": "if-facts-05",
+    "категория": "следование: факты 5",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Возврат велосипеда по договору № R-1057.  \nДата возврата — 18 сентября, время возврата — 18:00.  \nОписание дефекта — восьмёрка заднего колеса.  \nСумма ущерба — 1 200 рублей.  \nАдрес пункта приёма — Складская 14.  \nДобавочный телефон — доб. 214.  \nСумма залога — 4 500 рублей.  \n\nПрошу принять велосипед и оформить возврат с удержанием суммы ущерба из залога.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 200,
+     "completion_tokens": 785,
+     "total_tokens": 985,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 644
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 200
+    },
+    "reasoning_tokens": 644,
+    "latency": 4.07,
+    "error": null,
+    "id": "if-facts-08",
+    "категория": "следование: факты 8",
+    "verdict": "ok"
+   },
+   {
+    "answer": "В пункт приёма по адресу: Складская 14  \nДобавочный телефон: доб. 214\n\nО возврате велосипеда\n\nНомер договора: R-1057.  \nДата возврата: 18 сентября.  \nВремя возврата: 18:00.  \nОписание дефекта: восьмёрка заднего колеса.  \nСумма ущерба в рублях: 1 200.  \nАдрес пункта приёма: Складская 14.  \nДобавочный телефон: доб. 214.  \nСумма залога: 4 500.  \nСрок возврата залога: 10 дней.  \nПросьба ответить письменно: письменн.  \nФотографии дефекта: фотографии.  \nСпособ оплаты ущерба: картой.\n\nВозвращаю велосипед по договору R-1057 18 сентября в 18:00.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 251,
+     "completion_tokens": 1772,
+     "total_tokens": 2023,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 1553
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 251
+    },
+    "reasoning_tokens": 1553,
+    "latency": 8.05,
+    "error": null,
+    "id": "if-facts-12",
+    "категория": "следование: факты 12",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Велосипед по договору № R-1057 возвращён 18 сентября в 18:00. При приёмке выявлен дефект — восьмёрка заднего колеса. Сумма ущерба составляет 1 200 рублей.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 129,
+     "completion_tokens": 224,
+     "total_tokens": 353,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 163
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 129
+    },
+    "reasoning_tokens": 163,
+    "latency": 1.33,
+    "error": null,
+    "id": "if-sentences-3",
+    "категория": "следование: 3 предложений",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Возврат велосипеда по договору R-1057 назначен на 18 сентября на 18:00. Пункт приёма находится по адресу Складская 14, связаться можно по добавочному телефону доб. 214. При осмотре выявлен дефект — восьмёрка заднего колеса. Сумма ущерба составляет 1 200 рублей. Залог по договору — 4 500 рублей.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 166,
+     "completion_tokens": 476,
+     "total_tokens": 642,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 368
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 166
+    },
+    "reasoning_tokens": 368,
+    "latency": 2.73,
+    "error": null,
+    "id": "if-sentences-5",
+    "категория": "следование: 5 предложений",
+    "verdict": "ok"
+   },
+   {
+    "answer": "1. Сделайте фотографии дефекта велосипеда.\n2. Укажите номер договора.\n3. Уточните сумму залога.\n4. Подпишите акт приема-передачи.\n5. Получите копию документов.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 93,
+     "completion_tokens": 566,
+     "total_tokens": 659,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 506
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 93
+    },
+    "reasoning_tokens": 506,
+    "latency": 3.18,
+    "error": null,
+    "id": "if-bullets-05",
+    "категория": "следование: 5 пунктов",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Сообщаю о возврате велосипеда. Возврат назначен на август. Сумма ущерба составляет пятьсот рублей.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 111,
+     "completion_tokens": 407,
+     "total_tokens": 518,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 372
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 111
+    },
+    "reasoning_tokens": 372,
+    "latency": 3.09,
+    "error": null,
+    "id": "if-forbidden-01",
+    "категория": "следование: запреты",
+    "verdict": "факты: потеряно 2 из 2: сентябр, тысяч"
+   },
+   {
+    "answer": "1. Осмотр велосипеда — проверить общее состояние, узлы и выявленные повреждения.\n2. Фотофиксация дефекта — сфотографировать каждый дефект крупно и в общем виде.\n3. Заявление на возврат — оформить письменное заявление с указанием велосипеда и обстоятельств возврата.\n4. Расчёт ущерба — определить стоимость устранения выявленных повреждений.\n5. Возврат залога — вернуть залог после завершения расчёта ущерба.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 109,
+     "completion_tokens": 226,
+     "total_tokens": 335,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 95
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 109
+    },
+    "reasoning_tokens": 95,
+    "latency": 2.34,
+    "error": null,
+    "id": "if-order-01",
+    "категория": "следование: порядок",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Сообщаю о возврате велосипеда 18 сентября по договору R-1057. Ущерб — 1 200 рублей, залог — 4 500 рублей. Залог вернуть в течение 10 дней по адресу: Складская, 14.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 123,
+     "completion_tokens": 352,
+     "total_tokens": 475,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 286
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 123
+    },
+    "reasoning_tokens": 286,
+    "latency": 2.15,
+    "error": null,
+    "id": "if-tight-01",
+    "категория": "следование: жёсткий лимит",
+    "verdict": "факты: потеряно 1 из 6: Складская 14"
+   }
+  ],
+  "deepseek:deepseek-v4-pro": [
+   {
+    "answer": "В пункт проката.\n\nСообщаю о возврате велосипеда.\n\nНомер договора: R-1057  \nДата возврата: 18 сентября  \nВремя возврата: 18:00  \n\nПрошу зафиксировать возврат и закрыть договор.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 179,
+     "completion_tokens": 749,
+     "total_tokens": 928,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 685
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 179
+    },
+    "reasoning_tokens": 685,
+    "latency": 5.24,
+    "error": null,
+    "id": "if-facts-03",
+    "категория": "следование: факты 3",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Возврат велосипеда по договору R-1057. Дата возврата: 18 сентября, 18:00. Дефект: восьмёрка заднего колеса. Сумма ущерба: 1 200 рублей.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 213,
+     "completion_tokens": 399,
+     "total_tokens": 612,
+     "prompt_tokens_details": {
+      "cached_tokens": 128
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 341
+     },
+     "prompt_cache_hit_tokens": 128,
+     "prompt_cache_miss_tokens": 85
+    },
+    "reasoning_tokens": 341,
+    "latency": 3.32,
+    "error": null,
+    "id": "if-facts-05",
+    "категория": "следование: факты 5",
+    "verdict": "ok"
+   },
+   {
+    "answer": "В пункт проката\n\nСообщаю о возврате велосипеда по договору № R-1057.\n\nДата возврата: 18 сентября  \nВремя возврата: 18:00  \nАдрес пункта приёма: Складская 14  \nДобавочный телефон: доб. 214  \n\nПри возврате зафиксирован дефект: восьмёрка заднего колеса.  \nСумма ущерба: 1 200 руб.  \nСумма залога: 4 500 руб.  \n\nПрошу учесть указанные суммы при закрытии договора.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 253,
+     "completion_tokens": 526,
+     "total_tokens": 779,
+     "prompt_tokens_details": {
+      "cached_tokens": 128
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 389
+     },
+     "prompt_cache_hit_tokens": 128,
+     "prompt_cache_miss_tokens": 125
+    },
+    "reasoning_tokens": 389,
+    "latency": 4.92,
+    "error": null,
+    "id": "if-facts-08",
+    "категория": "следование: факты 8",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Возврат велосипеда по договору R-1057.  \nДата возврата: 18 сентября, время 18:00.  \nАдрес пункта приёма: Складская 14, добавочный телефон: доб. 214.  \nПри возврате обнаружен дефект: восьмёрка заднего колеса. Фотографии дефекта прилагаются.  \nСумма ущерба: 1 200 руб. Оплата ущерба — картой.  \nСумма залога: 4 500 руб. Срок возврата залога: 10 дней.  \nПросьба ответить письменн.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 304,
+     "completion_tokens": 1454,
+     "total_tokens": 1758,
+     "prompt_tokens_details": {
+      "cached_tokens": 128
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 1304
+     },
+     "prompt_cache_hit_tokens": 128,
+     "prompt_cache_miss_tokens": 176
+    },
+    "reasoning_tokens": 1304,
+    "latency": 10.22,
+    "error": null,
+    "id": "if-facts-12",
+    "категория": "следование: факты 12",
+    "verdict": "факты: потеряно 1 из 12: письменно"
+   },
+   {
+    "answer": "По договору № R-1057 велосипед возвращён 18 сентября в 18:00. При осмотре выявлен дефект — восьмёрка заднего колеса. Сумма ущерба составила 1 200 рублей.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 182,
+     "completion_tokens": 291,
+     "total_tokens": 473,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 229
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 182
+    },
+    "reasoning_tokens": 229,
+    "latency": 2.79,
+    "error": null,
+    "id": "if-sentences-3",
+    "категория": "следование: 3 предложений",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Возврат велосипеда по договору R-1057 назначен на 18 сентября в 18:00. При осмотре выявлен дефект — восьмёрка заднего колеса, ущерб оценён в 1 200 рублей. Пункт приёма находится по адресу Складская 14, для связи используйте добавочный телефон 214. Сумма залога по договору составляет 4 500 рублей. Просим учесть вычет суммы ущерба из залога при возврате.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 219,
+     "completion_tokens": 482,
+     "total_tokens": 701,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 356
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 219
+    },
+    "reasoning_tokens": 356,
+    "latency": 3.5,
+    "error": null,
+    "id": "if-sentences-5",
+    "категория": "следование: 5 предложений",
+    "verdict": "факты: потеряно 1 из 8: доб. 214"
+   },
+   {
+    "answer": "1. Проверьте велосипед на повреждения.\n2. Сфотографируйте каждый дефект крупно.\n3. Сверьте номер договора аренды.\n4. Укажите номер договора в акте.\n5. Верните залог после осмотра.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 146,
+     "completion_tokens": 586,
+     "total_tokens": 732,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 521
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 146
+    },
+    "reasoning_tokens": 521,
+    "latency": 4.68,
+    "error": null,
+    "id": "if-bullets-05",
+    "категория": "следование: 5 пунктов",
+    "verdict": "contains_all: нет: фотографии"
+   },
+   {
+    "answer": "Возвращаю велосипед восемнадцатого сентября. Повреждения рамы оценены в пять тысяч двести рублей.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 164,
+     "completion_tokens": 752,
+     "total_tokens": 916,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 722
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 164
+    },
+    "reasoning_tokens": 722,
+    "latency": 7.03,
+    "error": null,
+    "id": "if-forbidden-01",
+    "категория": "следование: запреты",
+    "verdict": "ok"
+   },
+   {
+    "answer": "1. Осмотр велосипеда  \n2. Фотофиксация дефекта  \n3. Заявление на возврат  \n4. Расчёт ущерба  \n5. Возврат залога",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 162,
+     "completion_tokens": 162,
+     "total_tokens": 324,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 114
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 162
+    },
+    "reasoning_tokens": 114,
+    "latency": 1.91,
+    "error": null,
+    "id": "if-order-01",
+    "категория": "следование: порядок",
+    "verdict": "ok"
+   },
+   {
+    "answer": "По договору R-1057 от 18 сентября возврат велосипеда. Ущерб 1 200 рублей, залог 4 500 рублей возврат в течение 10 дней по адресу Складская 14.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 176,
+     "completion_tokens": 816,
+     "total_tokens": 992,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 762
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 176
+    },
+    "reasoning_tokens": 762,
+    "latency": 5.67,
+    "error": null,
+    "id": "if-tight-01",
+    "категория": "следование: жёсткий лимит",
+    "verdict": "ok"
+   }
+  ]
+ },
+ "kind": "main"
+}

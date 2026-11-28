@@ -1,0 +1,192 @@
+{
+ "started": "2026-11-15T18:02:18+0000",
+ "set": "<рабочий каталог замера>/eval-set.json",
+ "models": [
+  "GigaChat-3-Lightning"
+ ],
+ "results": {
+  "GigaChat-3-Lightning": [
+   {
+    "answer": "def median(nums: list[float]) -> float:\n    if not nums:\n        raise ValueError(\"Список пуст\")\n    n = len(nums)\n    s = sorted(nums)\n    mid = n // 2\n    return (s[mid] + s[-mid-1]) / 2 if n % 2 == 0 else s[mid]",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 51,
+     "completion_tokens": 73,
+     "total_tokens": 124,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.55,
+    "error": null,
+    "id": "code-01",
+    "категория": "код",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Ошибка: не учитывается последний элемент массива (items[-1]).\n\nИсправленный код:\n```python\nfor i in range(len(items)):\n    total += items[i]\nprint(items[0])\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 51,
+     "completion_tokens": 42,
+     "total_tokens": 93,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.35,
+    "error": null,
+    "id": "code-02",
+    "категория": "код",
+    "verdict": "нужен судья"
+   },
+   {
+    "answer": "def f(a):\n    return [x * 2 for x in a if x is not None]",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 60,
+     "completion_tokens": 22,
+     "total_tokens": 82,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.27,
+    "error": null,
+    "id": "refactor-01",
+    "категория": "рефакторинг",
+    "verdict": "нужен судья"
+   },
+   {
+    "answer": "{\"city\": \"Москва\", \"temp\": -3, \"windy\": true}",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 47,
+     "completion_tokens": 19,
+     "total_tokens": 66,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.3,
+    "error": null,
+    "id": "json-01",
+    "категория": "формат",
+    "verdict": "ok"
+   },
+   {
+    "answer": "1. Улучшает качество кода и снижает количество ошибок.\n2. Делится знаниями между участниками команды.\n3. Повышает согласованность стандартов разработки.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 38,
+     "completion_tokens": 30,
+     "total_tokens": 68,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.42,
+    "error": null,
+    "id": "instr-01",
+    "категория": "следование инструкции",
+    "verdict": "ok"
+   },
+   {
+    "answer": "```sql\nSELECT u.email, SUM(o.amount) as total_amount\nFROM orders o\nJOIN users u ON o.user_id = u.id\nWHERE o.created_at >= NOW() - INTERVAL 30 DAY\nGROUP BY u.email\nHAVING SUM(o.amount) > 1000;\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 63,
+     "completion_tokens": 63,
+     "total_tokens": 126,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.39,
+    "error": null,
+    "id": "sql-01",
+    "категория": "SQL",
+    "verdict": "нужен судья"
+   },
+   {
+    "answer": "`^[А-Я]{2}\\d{3}[А-ЯЕЗ]\\d{2,3}$`",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 47,
+     "completion_tokens": 24,
+     "total_tokens": 71,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.29,
+    "error": null,
+    "id": "regex-01",
+    "категория": "регулярки",
+    "verdict": "не ловит А123ВС77"
+   },
+   {
+    "answer": "Сообщаем, что в данный момент отмечается увеличение времени обработки заявок, обусловленное возросшим объёмом поступающих обращений.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 50,
+     "completion_tokens": 24,
+     "total_tokens": 74,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.43,
+    "error": null,
+    "id": "text-01",
+    "категория": "текст",
+    "verdict": "нет: срок"
+   },
+   {
+    "answer": "[\"2026-03-03\", \"2026-04-15\", \"2026-05-20\", \"2026-06-07\", \"2026-06-14\"]",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 39,
+     "completion_tokens": 61,
+     "total_tokens": 100,
+     "precached_prompt_tokens": 77
+    },
+    "latency": 0.38,
+    "error": null,
+    "id": "extract-01",
+    "категория": "извлечение",
+    "verdict": "ok"
+   },
+   {
+    "answer": "1. Включить первый выключатель и подождать 5 минут.\n2. Выключить первый выключатель, включить второй и сразу зайти в другую комнату.\n3. Если лампочка горит — это второй выключатель; если не горит, но теплая — первый; если холодная — третий.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 45,
+     "completion_tokens": 62,
+     "total_tokens": 107,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.4,
+    "error": null,
+    "id": "reason-01",
+    "категория": "логика",
+    "verdict": "нужен судья"
+   },
+   {
+    "answer": "47",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 59,
+     "completion_tokens": 3,
+     "total_tokens": 62,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.22,
+    "error": null,
+    "id": "needle-01",
+    "категория": "длинный контекст",
+    "verdict": "ok"
+   },
+   {
+    "answer": "```python\nimport unittest\n\ndef parse_duration(s):\n    if not s:\n        return 0\n    value = int(s[:-1])\n    unit = s[-1]\n    if unit == 's':\n        return value\n    elif unit == 'm':\n        return value * 60\n    elif unit == 'h':\n        return value * 3600\n    else:\n        raise ValueError(f\"Unsupported duration unit: {unit}\")\n\nclass TestParseDuration(unittest.TestCase):\n    def test_seconds(self):\n        self.assertEqual(parse_duration('90s'), 90)\n    \n    def test_minutes(self):\n        self.assertEqual(parse_duration('5m'), 300)\n    \n    def test_hours(self):\n        self.assertEqual(parse_duration('2h'), 7200)\n    \n    def test_zero(self):\n        self.assertEqual(parse_duration('0s'), 0)\n    \n    def test_mixed_units(self):\n        with self.assertRaises(ValueError):\n            parse_duration('10x')\n\nif __name__ == '__main__':\n    unittest.main()\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 55,
+     "completion_tokens": 230,
+     "total_tokens": 285,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.93,
+    "error": null,
+    "id": "test-01",
+    "категория": "тесты",
+    "verdict": "ok"
+   }
+  ]
+ },
+ "kind": "main"
+}

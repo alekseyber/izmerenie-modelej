@@ -1,0 +1,825 @@
+{
+ "started": "2026-11-15T18:25:04+0000",
+ "set": "everyday-set.json",
+ "models": [
+  "GigaChat-3-Lightning",
+  "GigaChat-2-Max"
+ ],
+ "results": {
+  "GigaChat-3-Lightning": [
+   {
+    "answer": "Уважаемый [имя арендодателя],\n\nСообщаем, что мы не будем продлевать договор аренды на второй год. Планируем съехать 30 сентября.\n\nПросим вернуть залоговую сумму в течение 10 дней после осмотра помещения. Все документы и ключи передадим по акту приема-передачи.\n\nБлагодарим за сотрудничество.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 2,
+     "completion_tokens": 71,
+     "total_tokens": 73,
+     "precached_prompt_tokens": 77
+    },
+    "latency": 0.44,
+    "error": null,
+    "id": "letter-refuse",
+    "категория": "письмо",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Продаю гибридный велосипед, куплен в 2023 году. Пробег около 800 км, рама M. В отличном состоянии. Цена: 34 000 руб., самовывоз. Причина продажи — переезд.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 3,
+     "completion_tokens": 53,
+     "total_tokens": 56,
+     "precached_prompt_tokens": 77
+    },
+    "latency": 0.38,
+    "error": null,
+    "id": "ad-bike",
+    "категория": "объявление",
+    "verdict": "ok"
+   },
+   {
+    "answer": "- Сон делится на медленную и быструю фазы.\n- Медленная фаза восстанавливает ткани, укрепляет иммунитет.\n- Быстрая фаза обрабатывает эмоции, закрепляет память.\n- Недостаток сна повышает кортизол, ухудшает аппетит.\n- Регулярный график полезнее общей длительности сна.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 48,
+     "completion_tokens": 57,
+     "total_tokens": 105,
+     "precached_prompt_tokens": 77
+    },
+    "latency": 0.38,
+    "error": null,
+    "id": "summary-sleep",
+    "категория": "конспект",
+    "verdict": "ok"
+   },
+   {
+    "answer": "{\"items\": [{\"name\": \"Кофе в зёрнах\", \"qty\": 2, \"price\": 890}, {\"name\": \"Фильтры бумажные\", \"qty\": 3, \"price\": 210}, {\"name\": \"Кружка керамическая\", \"qty\": 1, \"price\": 650}, {\"name\": \"Салфетки\", \"qty\": 4, \"price\": 75}]}",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 44,
+     "completion_tokens": 100,
+     "total_tokens": 144,
+     "precached_prompt_tokens": 77
+    },
+    "latency": 0.53,
+    "error": null,
+    "id": "table-extract",
+    "категория": "извлечение в структуру",
+    "verdict": "ok"
+   },
+   {
+    "answer": "«Если вода жёсткая, проводите очистку от накипи каждые две недели раствором лимонной кислоты 20 г на литр.»",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 112,
+     "completion_tokens": 29,
+     "total_tokens": 141,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.3,
+    "error": null,
+    "id": "doc-qa",
+    "категория": "ответ по документу",
+    "verdict": "ok"
+   },
+   {
+    "answer": "- Составить список необходимых вещей\n- Собрать и упаковать вещи по комнатам\n- Найти транспорт для перевозки\n- Сдать квартиру предыдущим владельцам\n- Заехать в новую квартиру, проверить коммуникации\n- Разместить мебель и расставить вещи\n- Убрать старую квартиру и оплатить счета",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 49,
+     "completion_tokens": 62,
+     "total_tokens": 111,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 0.41,
+    "error": null,
+    "id": "plan-move",
+    "категория": "план",
+    "verdict": "ok"
+   },
+   {
+    "answer": "- Электропроводка и розетки исправны\n- Окна закрываются плотно, нет щелей\n- Сантехника не протекает, вода уходит быстро\n- Стены ровные, без трещин и плесени\n- Квартира чистая после предыдущих жильцов\n- Лифт работает исправно\n- Балкон или терраса есть и в хорошем состоянии\n- Замки на входной двери надежны\n- Освещение во всех комнатах рабочее\n- Договор аренды составлен корректно",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 54,
+     "completion_tokens": 96,
+     "total_tokens": 150,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 0.51,
+    "error": null,
+    "id": "checklist-rent",
+    "категория": "чек-лист",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Когда цены на товары и услуги растут, на те же деньги можно купить меньше вещей. Это значит, что деньги становятся слабее, а жизнь — дороже. Например, раньше хлеб стоил 1 рубль, а теперь стоит 2 рубля.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 47,
+     "completion_tokens": 49,
+     "total_tokens": 96,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.34,
+    "error": null,
+    "id": "explain-simple",
+    "категория": "объяснение",
+    "verdict": "есть цифры"
+   },
+   {
+    "answer": "Ошибка: общее время выпекания (30 минут) меньше, чем указано в рецепте. Исправить: добавить 15–20 минут после убавления температуры до 180 градусов.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 94,
+     "completion_tokens": 45,
+     "total_tokens": 139,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.33,
+    "error": null,
+    "id": "recipe-error",
+    "категория": "поиск ошибки",
+    "verdict": "нет: 45"
+   },
+   {
+    "answer": "find /home/user/backup -type f -mtime +7 -exec basename {} \\;",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 61,
+     "completion_tokens": 19,
+     "total_tokens": 80,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 0.26,
+    "error": null,
+    "id": "bash-find",
+    "категория": "бытовой скрипт",
+    "verdict": "ok"
+   },
+   {
+    "answer": "import os\nfor filename in os.listdir('.'):\n    if filename.endswith('.jpeg'):\n        new_name = filename[:-5] + '.jpg'\n        os.rename(filename, new_name)",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 43,
+     "completion_tokens": 39,
+     "total_tokens": 82,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.33,
+    "error": null,
+    "id": "py-rename",
+    "категория": "бытовой скрипт",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Отсутствуют права на запись в директорию.  \nДать права на запись пользователю: `chmod -R 755 /var/backup`",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 64,
+     "completion_tokens": 32,
+     "total_tokens": 96,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.31,
+    "error": null,
+    "id": "log-permission",
+    "категория": "разбор ошибки",
+    "verdict": "нет: root"
+   },
+   {
+    "answer": "- Тень аллеи\n- Парковый уют\n- Зелёный уголок\n- Утренний свет\n- Вдохновение\n- Прогулка с чашкой\n- Скамейка и чай\n- Летний денёк\n- Птичья трель\n- Шёпот листвы",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 59,
+     "completion_tokens": 66,
+     "total_tokens": 125,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 0.42,
+    "error": null,
+    "id": "names-cafe",
+    "категория": "генерация списка",
+    "verdict": "ok"
+   },
+   {
+    "answer": "- позвонить в сервис про стиральную машину\n- купить лампочки\n- записаться к стоматологу до конца месяца\n- разобрать балкон\n- отдать книги в библиотеку",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 80,
+     "completion_tokens": 35,
+     "total_tokens": 115,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 0.36,
+    "error": null,
+    "id": "notes-to-tasks",
+    "категория": "структурирование",
+    "verdict": "ok"
+   },
+   {
+    "answer": "пропускная способность (throughput), задержка (latency), отставание/задел (backlog), развертывание (deployment), откат (rollback)",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 41,
+     "completion_tokens": 35,
+     "total_tokens": 76,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.32,
+    "error": null,
+    "id": "glossary-keep",
+    "категория": "перевод терминов",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Собери, пожалуйста, обратную связь по проекту к пятнице и принеси на встречу. Мы обсудим риски и решим, что делать дальше.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 87,
+     "completion_tokens": 32,
+     "total_tokens": 119,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.31,
+    "error": null,
+    "id": "no-anglicisms",
+    "категория": "редактура",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Добрый день! Заказ 4821 оформлен две недели назад, но уведомления об отправке не поступало. Подскажите, пожалуйста, когда планируется отправка и не потерялся ли заказ. Если сроки сдвинулись, сообщите новую дату. Спасибо!",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 97,
+     "completion_tokens": 54,
+     "total_tokens": 151,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.37,
+    "error": null,
+    "id": "compress-letter",
+    "категория": "сжатие",
+    "verdict": "предложений 5, нужно 3"
+   },
+   {
+    "answer": "{\"даты\": [\"12 марта\", \"3 апреля\"], \"суммы\": [\"4500 рублей\", \"1200 рублей\"], \"итоговая\": \"700 рублей за доставку\"}",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 91,
+     "completion_tokens": 45,
+     "total_tokens": 136,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.34,
+    "error": null,
+    "id": "dates-money",
+    "категория": "извлечение",
+    "verdict": "нет: 15 мая"
+   },
+   {
+    "answer": "Столик на субботу, 19:00, на четверых забронирован. Аня не ест орехи, поэтому торт нужно заказать без них.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 73,
+     "completion_tokens": 32,
+     "total_tokens": 105,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.33,
+    "error": null,
+    "id": "dialog-resume",
+    "категория": "резюме",
+    "verdict": "ok"
+   },
+   {
+    "answer": "def unique(items):\n    seen = set()\n    result = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            result.append(item)\n    return result",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 47,
+     "completion_tokens": 40,
+     "total_tokens": 87,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.33,
+    "error": null,
+    "id": "code-dedupe",
+    "категория": "код: функция",
+    "verdict": "ok"
+   },
+   {
+    "answer": "```python\nimport csv\n\ntotal = 0\nwith open('expenses.csv', 'r') as file:\n    reader = csv.DictReader(file)\n    for row in reader:\n        total += float(row['amount'])\nprint(int(total))\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 61,
+     "completion_tokens": 53,
+     "total_tokens": 114,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.36,
+    "error": null,
+    "id": "code-csv-sum",
+    "категория": "код: работа с файлом",
+    "verdict": "ok"
+   },
+   {
+    "answer": "def add_item(item, bucket=None):\n    if bucket is None:\n        bucket = []\n    bucket.append(item)\n    return bucket",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 64,
+     "completion_tokens": 27,
+     "total_tokens": 91,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.28,
+    "error": null,
+    "id": "code-bugfix",
+    "категория": "код: исправление бага",
+    "verdict": "ok"
+   },
+   {
+    "answer": "def test_parse_duration_seconds():\n    assert parse_duration(\"90s\") == 90\n\ndef test_parse_duration_minutes():\n    assert parse_duration(\"5m\") == 300\n\ndef test_parse_duration_hours():\n    assert parse_duration(\"2h\") == 7200",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 84,
+     "completion_tokens": 61,
+     "total_tokens": 145,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.39,
+    "error": null,
+    "id": "code-pytest",
+    "категория": "код: тесты",
+    "verdict": "ok"
+   },
+   {
+    "answer": "```bash\n#!/bin/bash\n\nSOURCE_DIR=\"/home/user/data\"\nBACKUPS_DIR=\"/home/user/backups\"\nFREE_SPACE=$(df \"$SOURCE_DIR\" | awk 'NR==2 {print $4}')\nDATE=$(date +\"%Y%m%d\")\nARCHIVE_NAME=\"backup_$DATE.tar.gz\"\nARCHIVE_PATH=\"${BACKUPS_DIR}/${ARCHIVE_NAME}\"\n\nif [ \"$FREE_SPACE\" -le 1073741824 ]; then\n    echo \"Недостаточно свободного места. Требуется более 1 ГБ, доступно: ${FREE_SPACE} байт.\"\n    exit 1\nfi\n\ntar -czf \"${ARCHIVE_PATH}\" -C \"$(dirname \"$SOURCE_DIR\")\" \"$(basename \"$SOURCE_DIR\")\"\n\necho \"Архив создан: ${ARCHIVE_PATH}\"\nexit 0\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 73,
+     "completion_tokens": 179,
+     "total_tokens": 252,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.77,
+    "error": null,
+    "id": "code-bash-backup",
+    "категория": "код: bash",
+    "verdict": "ok"
+   },
+   {
+    "answer": "```typescript\nfunction filterBy<T>(items: T[], pred: (item: T) => boolean): T[] {\n    return items.filter(pred);\n}\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 60,
+     "completion_tokens": 35,
+     "total_tokens": 95,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.3,
+    "error": null,
+    "id": "ts-filter",
+    "категория": "код: TypeScript generic",
+    "verdict": "нужен tsc"
+   },
+   {
+    "answer": "```typescript\nfunction groupBy<T>(items: T[], key: (item: T) => string): Record<string, T[]> {\n    const result: Record<string, T[]> = {};\n\n    for (const item of items) {\n        const k = key(item);\n        if (!result[k]) {\n            result[k] = [];\n        }\n        result[k].push(item);\n    }\n\n    return result;\n}\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 58,
+     "completion_tokens": 89,
+     "total_tokens": 147,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.47,
+    "error": null,
+    "id": "ts-group",
+    "категория": "код: TypeScript Record",
+    "verdict": "нужен tsc"
+   },
+   {
+    "answer": "interface Settings {\n  retries: number;\n  timeoutMs: number;\n  debug?: boolean;\n}\n\nfunction withDefaults(s: Partial<Settings>): Settings {\n  return {\n    retries: s.retries ?? 3,\n    timeoutMs: s.timeoutMs ?? 1000,\n    debug: s.debug,\n  };\n}",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 76,
+     "completion_tokens": 69,
+     "total_tokens": 145,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.42,
+    "error": null,
+    "id": "ts-settings",
+    "категория": "код: TypeScript типы и дефолты",
+    "verdict": "нужен tsc"
+   }
+  ],
+  "GigaChat-2-Max": [
+   {
+    "answer": "Уважаемый [Имя арендодателя],\n\nНастоящим письмом уведомляем Вас, что не будем продлевать договор аренды на второй год. Просим принять к сведению, что мы освобождаем квартиру 30 сентября текущего года. По завершении осмотра помещения ожидаем возврата залога в течение десяти календарных дней.\n\nБлагодарим за сотрудничество и надеемся на понимание.\n\nС уважением,\n[Ваше имя]",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 83,
+     "completion_tokens": 81,
+     "total_tokens": 164,
+     "precached_prompt_tokens": 3
+    },
+    "latency": 1.51,
+    "error": null,
+    "id": "letter-refuse",
+    "категория": "письмо",
+    "verdict": "нет: 10 дн"
+   },
+   {
+    "answer": "Продаю гибридный велосипед 2023 года, пробег ~800 км, размер рамы M. Идеальное состояние. Цена 34 000 руб. Причина продажи — переезд. Самовывоз.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 72,
+     "completion_tokens": 47,
+     "total_tokens": 119,
+     "precached_prompt_tokens": 15
+    },
+    "latency": 0.87,
+    "error": null,
+    "id": "ad-bike",
+    "категория": "объявление",
+    "verdict": "ok"
+   },
+   {
+    "answer": "- Сон состоит из медленной и быстрой фаз.\n- Медленная фаза восстанавливает ткани и иммунитет.\n- Быстрая фаза обрабатывает эмоции и память.\n- Недосып увеличивает стресс и аппетит.\n- Режим сна важнее общей продолжительности.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 129,
+     "completion_tokens": 48,
+     "total_tokens": 177,
+     "precached_prompt_tokens": 3
+    },
+    "latency": 1.12,
+    "error": null,
+    "id": "summary-sleep",
+    "категория": "конспект",
+    "verdict": "ok"
+   },
+   {
+    "answer": "[\n  {\n    \"name\": \"Кофе в зёрнах\",\n    \"qty\": 2,\n    \"price\": 890\n  },\n  {\n    \"name\": \"Фильтры бумажные\",\n    \"qty\": 3,\n    \"price\": 210\n  },\n  {\n    \"name\": \"Кружка керамическая\",\n    \"qty\": 1,\n    \"price\": 650\n  },\n  {\n    \"name\": \"Салфетки\",\n    \"qty\": 4,\n    \"price\": 75\n  }\n]",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 125,
+     "completion_tokens": 126,
+     "total_tokens": 251,
+     "precached_prompt_tokens": 3
+    },
+    "latency": 2.3,
+    "error": null,
+    "id": "table-extract",
+    "категория": "извлечение в структуру",
+    "verdict": "ok"
+   },
+   {
+    "answer": "«проводите очистку от накипи каждые две недели»",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 117,
+     "completion_tokens": 16,
+     "total_tokens": 133,
+     "precached_prompt_tokens": 15
+    },
+    "latency": 1.2,
+    "error": null,
+    "id": "doc-qa",
+    "категория": "ответ по документу",
+    "verdict": "нет: жёстк"
+   },
+   {
+    "answer": "- Составьте список вещей и распределите обязанности среди участников переезда.\n- Упакуйте вещи заранее, маркируя коробки и сумки понятными надписями.\n- Найдите надёжный транспорт и грузчиков либо организуйте помощь друзей.\n- Отключите коммунальные услуги и договоритесь об их подключении на новом адресе.\n- Организуйте вывоз крупногабаритной мебели и бытовой техники заранее.\n- Проверьте квартиру перед сдачей, устраните мелкие повреждения и недостатки.\n- Убедитесь, что ничего не забыто, закройте окна и выключите электричество.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 53,
+     "completion_tokens": 115,
+     "total_tokens": 168,
+     "precached_prompt_tokens": 3
+    },
+    "latency": 2.29,
+    "error": null,
+    "id": "plan-move",
+    "категория": "план",
+    "verdict": "ok"
+   },
+   {
+    "answer": "- Проверить исправность сантехники и канализации.\n- Осмотреть стены, потолки на наличие трещин.\n- Убедиться в работоспособности розеток и выключателей.\n- Оценить состояние мебели и бытовой техники.\n- Проверить окна и двери на герметичность.\n- Ознакомиться с состоянием балкона или лоджии.\n- Узнать срок действия договоров коммунальных услуг.\n- Получить копии документов собственности владельца.\n- Зафиксировать показания счётчиков воды и электричества.\n- Сделать фотографии текущего состояния квартиры.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 58,
+     "completion_tokens": 98,
+     "total_tokens": 156,
+     "precached_prompt_tokens": 3
+    },
+    "latency": 1.7,
+    "error": null,
+    "id": "checklist-rent",
+    "категория": "чек-лист",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Это когда деньги постепенно теряют ценность, и на одну и ту же сумму можно купить меньше товаров и услуг, чем раньше.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 52,
+     "completion_tokens": 26,
+     "total_tokens": 78,
+     "precached_prompt_tokens": 15
+    },
+    "latency": 0.85,
+    "error": null,
+    "id": "explain-simple",
+    "категория": "объяснение",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Общее время выпекания должно быть указано как 30 минут вместо 45 минут.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 99,
+     "completion_tokens": 22,
+     "total_tokens": 121,
+     "precached_prompt_tokens": 15
+    },
+    "latency": 0.52,
+    "error": null,
+    "id": "recipe-error",
+    "категория": "поиск ошибки",
+    "verdict": "ok"
+   },
+   {
+    "answer": "find /home/user/backup -type f -mtime +7 -printf '%f\\n'",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 62,
+     "completion_tokens": 21,
+     "total_tokens": 83,
+     "precached_prompt_tokens": 6
+    },
+    "latency": 0.52,
+    "error": null,
+    "id": "bash-find",
+    "категория": "бытовой скрипт",
+    "verdict": "ok"
+   },
+   {
+    "answer": "import os\n\nfor filename in os.listdir():\n    if filename.endswith('.jpeg'):\n        new_filename = filename[:-5] + '.jpg'\n        os.rename(filename, new_filename)",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 60,
+     "completion_tokens": 38,
+     "total_tokens": 98,
+     "precached_prompt_tokens": 3
+    },
+    "latency": 0.75,
+    "error": null,
+    "id": "py-rename",
+    "категория": "бытовой скрипт",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Нет прав доступа на запись в директорию `/var/backup`.  \nНеобходимо запустить команду через sudo или изменить права доступа на папку.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 69,
+     "completion_tokens": 29,
+     "total_tokens": 98,
+     "precached_prompt_tokens": 15
+    },
+    "latency": 0.6,
+    "error": null,
+    "id": "log-permission",
+    "категория": "разбор ошибки",
+    "verdict": "ok"
+   },
+   {
+    "answer": "- Парковая чашечка  \n- Уютный парк  \n- Кофейный островок  \n- Горячие встречи  \n- Твой аромат  \n- Чашка настроения  \n- Парковый уют  \n- Время вкуса  \n- Аромат утра  \n- Маленькая традиция",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 63,
+     "completion_tokens": 56,
+     "total_tokens": 119,
+     "precached_prompt_tokens": 3
+    },
+    "latency": 1.04,
+    "error": null,
+    "id": "names-cafe",
+    "категория": "генерация списка",
+    "verdict": "ok"
+   },
+   {
+    "answer": "- Позвонить в сервис по поводу стиральной машины.\n- Купить лампочки.\n- Записаться к стоматологу до конца месяца.\n- Разобрать вещи на балконе.\n- Отдать книги в библиотеку.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 84,
+     "completion_tokens": 46,
+     "total_tokens": 130,
+     "precached_prompt_tokens": 3
+    },
+    "latency": 1.6,
+    "error": null,
+    "id": "notes-to-tasks",
+    "категория": "структурирование",
+    "verdict": "ok"
+   },
+   {
+    "answer": "пропускная способность (throughput)\nзадержка (latency)\nочередь невыполненных задач (backlog)\nразвертывание (deployment)\nвозврат к предыдущей версии (rollback)",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 46,
+     "completion_tokens": 42,
+     "total_tokens": 88,
+     "precached_prompt_tokens": 15
+    },
+    "latency": 1.02,
+    "error": null,
+    "id": "glossary-keep",
+    "категория": "перевод терминов",
+    "verdict": "ok"
+   },
+   {
+    "answer": "«Собери, пожалуйста, обратную связь по проекту до указанного срока и принеси на встречу в пятницу, чтобы успеть обсудить риски и договориться о следующих действиях».",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 104,
+     "completion_tokens": 34,
+     "total_tokens": 138,
+     "precached_prompt_tokens": 3
+    },
+    "latency": 0.82,
+    "error": null,
+    "id": "no-anglicisms",
+    "категория": "редактура",
+    "verdict": "ok"
+   },
+   {
+    "answer": "По заказу №4821 нет уведомления об отправке уже две недели. Просьба уточнить статус и сроки доставки. Благодарим за информацию.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 99,
+     "completion_tokens": 32,
+     "total_tokens": 131,
+     "precached_prompt_tokens": 18
+    },
+    "latency": 0.71,
+    "error": null,
+    "id": "compress-letter",
+    "категория": "сжатие",
+    "verdict": "ok"
+   },
+   {
+    "answer": "[\n  {\"дата\": \"12 марта\", \"сумма\": \"4 500 рублей\"},\n  {\"дата\": \"3 апреля\", \"сумма\": \"1 200 рублей\"},\n  {\"дата\": \"15 мая\", \"сумма\": \"700 рублей\"}\n]",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 108,
+     "completion_tokens": 67,
+     "total_tokens": 175,
+     "precached_prompt_tokens": 3
+    },
+    "latency": 1.17,
+    "error": null,
+    "id": "dates-money",
+    "категория": "извлечение",
+    "verdict": "ok"
+   },
+   {
+    "answer": "Столик забронирован на субботу в 19:00 для четверых; учтите, что Аня не ест орехи.",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 75,
+     "completion_tokens": 29,
+     "total_tokens": 104,
+     "precached_prompt_tokens": 18
+    },
+    "latency": 0.65,
+    "error": null,
+    "id": "dialog-resume",
+    "категория": "резюме",
+    "verdict": "предложений 1, нужно 2"
+   },
+   {
+    "answer": "def unique(items):\n    seen = set()\n    result = []\n    for item in items:\n        if item not in seen:\n            seen.add(item)\n            result.append(item)\n    return result",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 47,
+     "completion_tokens": 41,
+     "total_tokens": 88,
+     "precached_prompt_tokens": 20
+    },
+    "latency": 1.02,
+    "error": null,
+    "id": "code-dedupe",
+    "категория": "код: функция",
+    "verdict": "ok"
+   },
+   {
+    "answer": "```python\nimport csv\n\ntotal = 0\n\nwith open('expenses.csv', 'r') as file:\n    reader = csv.DictReader(file)\n    for row in reader:\n        total += int(row['amount'])\n\nprint(total)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 61,
+     "completion_tokens": 54,
+     "total_tokens": 115,
+     "precached_prompt_tokens": 20
+    },
+    "latency": 1.01,
+    "error": null,
+    "id": "code-csv-sum",
+    "категория": "код: работа с файлом",
+    "verdict": "ok"
+   },
+   {
+    "answer": "def add_item(item, bucket=None):\n    if bucket is None:\n        bucket = []\n    bucket.append(item)\n    return bucket",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 71,
+     "completion_tokens": 28,
+     "total_tokens": 99,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 0.75,
+    "error": null,
+    "id": "code-bugfix",
+    "категория": "код: исправление бага",
+    "verdict": "ok"
+   },
+   {
+    "answer": "def test_parse_duration_seconds():\n    assert parse_duration('90s') == 90\n\ndef test_parse_duration_minutes():\n    assert parse_duration('5m') == 300\n\ndef test_parse_duration_hours():\n    assert parse_duration('2h') == 7200",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 86,
+     "completion_tokens": 62,
+     "total_tokens": 148,
+     "precached_prompt_tokens": 18
+    },
+    "latency": 1.25,
+    "error": null,
+    "id": "code-pytest",
+    "категория": "код: тесты",
+    "verdict": "ok"
+   },
+   {
+    "answer": "#!/bin/bash\n\nbackup_dir=\"/home/user/backups\"\nsource_dir=\"/home/user/data\"\nfree_space=$(df --output=avail \"$backup_dir\" | tail -n 1)\nrequired_space=1000000 # 1 GB in bytes\n\nif [[ $free_space -lt $required_space ]]; then\n    echo \"Недостаточно свободного места ($((free_space / 1000)) MB доступно)\"\n    exit 1\nfi\n\narchive_name=\"$(date +%Y-%m-%d_%H-%M-%S)_data.tar.gz\"\ntar czf \"$backup_dir/$archive_name\" \"$source_dir\"",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 87,
+     "completion_tokens": 139,
+     "total_tokens": 226,
+     "precached_prompt_tokens": 6
+    },
+    "latency": 3.03,
+    "error": null,
+    "id": "code-bash-backup",
+    "категория": "код: bash",
+    "verdict": "ok"
+   },
+   {
+    "answer": "```typescript\nfunction filterBy<T>(items: T[], pred: (item: T) => boolean): T[] {\n    return items.filter(pred);\n}\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 60,
+     "completion_tokens": 36,
+     "total_tokens": 96,
+     "precached_prompt_tokens": 20
+    },
+    "latency": 0.84,
+    "error": null,
+    "id": "ts-filter",
+    "категория": "код: TypeScript generic",
+    "verdict": "нужен tsc"
+   },
+   {
+    "answer": "```typescript\nfunction groupBy<T>(items: T[], key: (item: T) => string): Record<string, T[]> {\n    return items.reduce((groups, item) => {\n        const groupKey = key(item);\n        if (!groups[groupKey]) {\n            groups[groupKey] = [];\n        }\n        groups[groupKey].push(item);\n        return groups;\n    }, {} as Record<string, T[]>);\n}\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 58,
+     "completion_tokens": 94,
+     "total_tokens": 152,
+     "precached_prompt_tokens": 20
+    },
+    "latency": 1.64,
+    "error": null,
+    "id": "ts-group",
+    "категория": "код: TypeScript Record",
+    "verdict": "нужен tsc"
+   },
+   {
+    "answer": "```typescript\ninterface Settings {\n  retries: number;\n  timeoutMs: number;\n  debug?: boolean;\n}\n\nfunction withDefaults(s: Partial<Settings>): Settings {\n  return {\n    retries: s.retries ?? 3,\n    timeoutMs: s.timeoutMs ?? 1000,\n    debug: s.debug,\n  };\n}\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 73,
+     "completion_tokens": 75,
+     "total_tokens": 148,
+     "precached_prompt_tokens": 23
+    },
+    "latency": 1.31,
+    "error": null,
+    "id": "ts-settings",
+    "категория": "код: TypeScript типы и дефолты",
+    "verdict": "нужен tsc"
+   }
+  ]
+ },
+ "kind": "main"
+}

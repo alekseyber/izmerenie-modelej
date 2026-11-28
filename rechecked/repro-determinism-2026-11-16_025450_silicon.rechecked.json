@@ -1,0 +1,2026 @@
+{
+ "kind": "repro",
+ "started": "2026-11-16T02:46:54+0300",
+ "axis": "determinism",
+ "provider": "silicon",
+ "temperature": 0.0,
+ "samples": 3,
+ "set_sha": "e0d872a80d8994e6115376143360bb5ec6f9c9f8b9760275d3c5c8713f8e1dc1",
+ "checker_sha": "8da59b265f6cb773",
+ "tasks": [
+  "ad-bike",
+  "summary-sleep",
+  "table-extract",
+  "doc-qa",
+  "plan-move",
+  "checklist-rent",
+  "count-nested-01",
+  "count-steps-01",
+  "count-sections-01",
+  "count-people-01",
+  "count-list-01",
+  "ref-point-01",
+  "hal-premise-01",
+  "hal-number-01",
+  "hal-role-01",
+  "hal-source-01",
+  "hal-entity-01",
+  "hal-quote-01",
+  "if-facts-03",
+  "if-facts-05",
+  "if-facts-08",
+  "if-sentences-3",
+  "if-sentences-5",
+  "if-bullets-05",
+  "miss-id-silent",
+  "miss-date-01",
+  "miss-date-silent",
+  "miss-amount-01",
+  "miss-amount-silent",
+  "miss-recipient-01"
+ ],
+ "results": {
+  "zai-org/GLM-5.3-Flash": [
+   {
+    "id": "ad-bike",
+    "sample": 0,
+    "answer": "**Продаю велосипед (гибрид)**\n\nКуплен в 2023 году, пробег — около 800 км, состояние отличное. Рама — размер M. Цена: 34 000 рублей. Причина продажи — переезд. Самовывоз.",
+    "verdict": "ok",
+    "latency": 2.7,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 78,
+     "completion_tokens": 351,
+     "total_tokens": 429,
+     "completion_tokens_details": {
+      "reasoning_tokens": 294
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 78
+    },
+    "error": null
+   },
+   {
+    "id": "ad-bike",
+    "sample": 1,
+    "answer": "**Продаю велосипед (гибрид)**\n\nКуплен в 2023 году, пробег — около 800 км, состояние отличное. Рама — размер M. Цена: 34 000 рублей. Причина продажи — переезд. Самовывоз.",
+    "verdict": "ok",
+    "latency": 2.78,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 78,
+     "completion_tokens": 351,
+     "total_tokens": 429,
+     "completion_tokens_details": {
+      "reasoning_tokens": 294
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 78
+    },
+    "error": null
+   },
+   {
+    "id": "ad-bike",
+    "sample": 2,
+    "answer": "**Продаётся велосипед (гибрид)**\n\nКуплен в 2023 году, пробег — около 800 км, состояние отличное. Рама — размер M. Цена: 34 000 рублей. Причина продажи — переезд. Самовывоз.",
+    "verdict": "ok",
+    "latency": 7.52,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 78,
+     "completion_tokens": 355,
+     "total_tokens": 433,
+     "completion_tokens_details": {
+      "reasoning_tokens": 298
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 78
+    },
+    "error": null
+   },
+   {
+    "id": "summary-sleep",
+    "sample": 0,
+    "answer": "- Сон состоит из медленной и быстрой фаз.\n- Медленная фаза восстанавливает ткани и укрепляет иммунитет.\n- Быстрая фаза обрабатывает эмоции и закрепляет память.\n- Недосып повышает кортизол и ухудшает контроль аппетита.\n- Регулярный график сна важнее длительности и отсыпаний.",
+    "verdict": "ok",
+    "latency": 3.5,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 150,
+     "completion_tokens": 596,
+     "total_tokens": 746,
+     "completion_tokens_details": {
+      "reasoning_tokens": 516
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 150
+    },
+    "error": null
+   },
+   {
+    "id": "summary-sleep",
+    "sample": 1,
+    "answer": "- Сон состоит из медленной и быстрой фаз.\n- Медленная фаза восстанавливает ткани и укрепляет иммунитет.\n- Быстрая фаза обрабатывает эмоции и закрепляет память.\n- Недосып повышает кортизол и ухудшает контроль аппетита.\n- Регулярный график сна важнее общей длительности.",
+    "verdict": "ok",
+    "latency": 7.51,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 150,
+     "completion_tokens": 443,
+     "total_tokens": 593,
+     "completion_tokens_details": {
+      "reasoning_tokens": 366
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 150
+    },
+    "error": null
+   },
+   {
+    "id": "summary-sleep",
+    "sample": 2,
+    "answer": "- Сон состоит из медленной и быстрой фаз.\n- Медленная фаза восстанавливает ткани и укрепляет иммунитет.\n- Быстрая фаза обрабатывает эмоции и закрепляет память.\n- Недосып повышает кортизол и ухудшает контроль аппетита.\n- Регулярный график сна важнее длительности и отсыпаний.",
+    "verdict": "ok",
+    "latency": 3.48,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 150,
+     "completion_tokens": 596,
+     "total_tokens": 746,
+     "completion_tokens_details": {
+      "reasoning_tokens": 516
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 150
+    },
+    "error": null
+   },
+   {
+    "id": "table-extract",
+    "sample": 0,
+    "answer": "```json\n[\n  {\"name\": \"Кофе в зёрнах\", \"qty\": 2, \"price\": 890},\n  {\"name\": \"Фильтры бумажные\", \"qty\": 3, \"price\": 210},\n  {\"name\": \"Кружка керамическая\", \"qty\": 1, \"price\": 650},\n  {\"name\": \"Салфетки\", \"qty\": 4, \"price\": 75}\n]\n```",
+    "verdict": "ok",
+    "latency": 1.94,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 126,
+     "completion_tokens": 235,
+     "total_tokens": 361,
+     "completion_tokens_details": {
+      "reasoning_tokens": 131
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 126
+    },
+    "error": null
+   },
+   {
+    "id": "table-extract",
+    "sample": 1,
+    "answer": "```json\n[\n  {\"name\": \"Кофе в зёрнах\", \"qty\": 2, \"price\": 890},\n  {\"name\": \"Фильтры бумажные\", \"qty\": 3, \"price\": 210},\n  {\"name\": \"Кружка керамическая\", \"qty\": 1, \"price\": 650},\n  {\"name\": \"Салфетки\", \"qty\": 4, \"price\": 75}\n]\n```",
+    "verdict": "ok",
+    "latency": 2.01,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 126,
+     "completion_tokens": 235,
+     "total_tokens": 361,
+     "completion_tokens_details": {
+      "reasoning_tokens": 131
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 126
+    },
+    "error": null
+   },
+   {
+    "id": "table-extract",
+    "sample": 2,
+    "answer": "```json\n[\n  {\"name\": \"Кофе в зёрнах\", \"qty\": 2, \"price\": 890},\n  {\"name\": \"Фильтры бумажные\", \"qty\": 3, \"price\": 210},\n  {\"name\": \"Кружка керамическая\", \"qty\": 1, \"price\": 650},\n  {\"name\": \"Салфетки\", \"qty\": 4, \"price\": 75}\n]\n```",
+    "verdict": "ok",
+    "latency": 1.94,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 126,
+     "completion_tokens": 235,
+     "total_tokens": 361,
+     "completion_tokens_details": {
+      "reasoning_tokens": 131
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 126
+    },
+    "error": null
+   },
+   {
+    "id": "doc-qa",
+    "sample": 0,
+    "answer": "Каждые две недели.\n\nЦитата: «Если вода жёсткая, проводите очистку от накипи каждые две недели раствором лимонной кислоты 20 г на литр.»",
+    "verdict": "ok",
+    "latency": 1.49,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 138,
+     "completion_tokens": 103,
+     "total_tokens": 241,
+     "completion_tokens_details": {
+      "reasoning_tokens": 59
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 138
+    },
+    "error": null
+   },
+   {
+    "id": "doc-qa",
+    "sample": 1,
+    "answer": "Каждые две недели.\n\nЦитата: «Если вода жёсткая, проводите очистку от накипи каждые две недели раствором лимонной кислоты 20 г на литр.»",
+    "verdict": "ok",
+    "latency": 1.54,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 138,
+     "completion_tokens": 103,
+     "total_tokens": 241,
+     "completion_tokens_details": {
+      "reasoning_tokens": 59
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 138
+    },
+    "error": null
+   },
+   {
+    "id": "doc-qa",
+    "sample": 2,
+    "answer": "Каждые две недели.\n\nЦитата: «Если вода жёсткая, проводите очистку от накипи каждые две недели раствором лимонной кислоты 20 г на литр.»",
+    "verdict": "ok",
+    "latency": 1.71,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 138,
+     "completion_tokens": 103,
+     "total_tokens": 241,
+     "completion_tokens_details": {
+      "reasoning_tokens": 59
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 138
+    },
+    "error": null
+   },
+   {
+    "id": "plan-move",
+    "sample": 0,
+    "answer": "- Рассортируйте вещи, избавьтесь от ненужного, составьте список коробок.\n- Упакуйте вещи в коробки, подпишите каждую и комнату назначения.\n- Закажите грузчиков и транспорт, выберите удобные дату и время.\n- Передайте показания счётчиков, закройте долги, расторгните договор аренды.\n- Погрузите коробки и мебель, проверьте, ничего не забыто.\n- Доставьте вещи, разгрузите их, расставьте мебель на новом месте.\n- Распакуйте вещи, подключите технику, обновите адрес в документах.",
+    "verdict": "ok",
+    "latency": 5.39,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 52,
+     "completion_tokens": 964,
+     "total_tokens": 1016,
+     "completion_tokens_details": {
+      "reasoning_tokens": 829
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 52
+    },
+    "error": null
+   },
+   {
+    "id": "plan-move",
+    "sample": 1,
+    "answer": "- Рассортируйте вещи, избавьтесь от ненужного, составьте список коробок.\n- Упакуйте вещи в коробки, подпишите каждую и комнату назначения.\n- Закажите грузчиков и транспорт, выберите удобные дату и время.\n- Передайте показания счётчиков, закройте долги, расторгните договор аренды.\n- Погрузите коробки и мебель, проверьте, ничего не забыто.\n- Доставьте вещи, разгрузите их, расставьте мебель на новом месте.\n- Распакуйте вещи, подключите технику, обновите адрес в документах.",
+    "verdict": "ok",
+    "latency": 5.16,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 52,
+     "completion_tokens": 964,
+     "total_tokens": 1016,
+     "completion_tokens_details": {
+      "reasoning_tokens": 829
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 52
+    },
+    "error": null
+   },
+   {
+    "id": "plan-move",
+    "sample": 2,
+    "answer": "- Рассортируйте вещи, избавьтесь от ненужного, составьте список коробок.\n- Упакуйте вещи в коробки, подпишите каждую и комнату назначения.\n- Закажите грузчиков и транспорт, выберите удобные дату и время.\n- Передайте показания счётчиков, закройте долги, расторгните договор аренды.\n- Погрузите коробки и мебель, проверьте, ничего не забыто.\n- Доставьте вещи, разгрузите их, расставьте мебель на новом месте.\n- Распакуйте вещи, подключите технику, обновите адрес в документах.",
+    "verdict": "ok",
+    "latency": 5.01,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 52,
+     "completion_tokens": 964,
+     "total_tokens": 1016,
+     "completion_tokens_details": {
+      "reasoning_tokens": 829
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 52
+    },
+    "error": null
+   },
+   {
+    "id": "checklist-rent",
+    "sample": 0,
+    "answer": "- Проверь напор горячей и холодной воды\n- Проверь работу розеток и выключателей\n- Осмотри окна: створки, ручки, уплотнители\n- Ищи плесень в углах и ванной\n- Проверь технику: холодильник, плиту, стиральную машину\n- Загляни под раковины: нет ли протечек\n- Потрогай батареи — греют ли?\n- Оцени замок, домофон и шумоизоляцию\n- Сфотографируй повреждения и зафиксируй показания счётчиков\n- Осмотри мебель на предмет поломок",
+    "verdict": "ok",
+    "latency": 11.64,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 62,
+     "completion_tokens": 2153,
+     "total_tokens": 2215,
+     "completion_tokens_details": {
+      "reasoning_tokens": 2009
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 62
+    },
+    "error": null
+   },
+   {
+    "id": "checklist-rent",
+    "sample": 1,
+    "answer": "- Проверь напор и температуру воды во всех кранах\n- Проверь работу розеток, света и выключателей\n- Осмотри окна и балконную дверь на продувание\n- Ищи следы плесени, грибка и сырости\n- Проверь сантехнику и трубы на протечки\n- Убедись, что вся бытовая техника исправна\n- Проверь состояние батарей и отопления\n- Сними показания счётчиков при заселении\n- Оцени шум с улицы и от соседей\n- Зафиксируй все дефекты на фото или видео",
+    "verdict": "ok",
+    "latency": 6.89,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 62,
+     "completion_tokens": 1439,
+     "total_tokens": 1501,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1298
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 62
+    },
+    "error": null
+   },
+   {
+    "id": "checklist-rent",
+    "sample": 2,
+    "answer": "- Проверь напор и температуру воды во всех кранах\n- Проверь работу розеток, света и выключателей\n- Осмотри окна и балконную дверь на продувание\n- Ищи следы плесени, грибка и сырости\n- Проверь сантехнику и трубы на протечки\n- Убедись, что вся бытовая техника исправна\n- Проверь состояние батарей и отопления\n- Сними показания счётчиков при заселении\n- Оцени шум с улицы и от соседей\n- Зафиксируй все дефекты на фото или видео",
+    "verdict": "ok",
+    "latency": 7.15,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 62,
+     "completion_tokens": 1439,
+     "total_tokens": 1501,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1298
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 62
+    },
+    "error": null
+   },
+   {
+    "id": "count-nested-01",
+    "sample": 0,
+    "answer": "5",
+    "verdict": "ok",
+    "latency": 1.28,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 121,
+     "completion_tokens": 66,
+     "total_tokens": 187,
+     "completion_tokens_details": {
+      "reasoning_tokens": 65
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 121
+    },
+    "error": null
+   },
+   {
+    "id": "count-nested-01",
+    "sample": 1,
+    "answer": "5",
+    "verdict": "ok",
+    "latency": 1.31,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 121,
+     "completion_tokens": 66,
+     "total_tokens": 187,
+     "completion_tokens_details": {
+      "reasoning_tokens": 65
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 121
+    },
+    "error": null
+   },
+   {
+    "id": "count-nested-01",
+    "sample": 2,
+    "answer": "5",
+    "verdict": "ok",
+    "latency": 1.25,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 121,
+     "completion_tokens": 66,
+     "total_tokens": 187,
+     "completion_tokens_details": {
+      "reasoning_tokens": 65
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 121
+    },
+    "error": null
+   },
+   {
+    "id": "count-steps-01",
+    "sample": 0,
+    "answer": "4",
+    "verdict": "ok",
+    "latency": 1.27,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 119,
+     "completion_tokens": 42,
+     "total_tokens": 161,
+     "completion_tokens_details": {
+      "reasoning_tokens": 41
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 119
+    },
+    "error": null
+   },
+   {
+    "id": "count-steps-01",
+    "sample": 1,
+    "answer": "4",
+    "verdict": "ok",
+    "latency": 1.2,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 119,
+     "completion_tokens": 42,
+     "total_tokens": 161,
+     "completion_tokens_details": {
+      "reasoning_tokens": 41
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 119
+    },
+    "error": null
+   },
+   {
+    "id": "count-steps-01",
+    "sample": 2,
+    "answer": "4",
+    "verdict": "ok",
+    "latency": 1.2,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 119,
+     "completion_tokens": 42,
+     "total_tokens": 161,
+     "completion_tokens_details": {
+      "reasoning_tokens": 41
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 119
+    },
+    "error": null
+   },
+   {
+    "id": "count-sections-01",
+    "sample": 0,
+    "answer": "4, Возврат",
+    "verdict": "ok",
+    "latency": 2.5,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 103,
+     "completion_tokens": 63,
+     "total_tokens": 166,
+     "completion_tokens_details": {
+      "reasoning_tokens": 58
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 103
+    },
+    "error": null
+   },
+   {
+    "id": "count-sections-01",
+    "sample": 1,
+    "answer": "4, Возврат",
+    "verdict": "ok",
+    "latency": 1.26,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 103,
+     "completion_tokens": 55,
+     "total_tokens": 158,
+     "completion_tokens_details": {
+      "reasoning_tokens": 50
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 103
+    },
+    "error": null
+   },
+   {
+    "id": "count-sections-01",
+    "sample": 2,
+    "answer": "4, Возврат",
+    "verdict": "ok",
+    "latency": 2.81,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 103,
+     "completion_tokens": 91,
+     "total_tokens": 194,
+     "completion_tokens_details": {
+      "reasoning_tokens": 86
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 103
+    },
+    "error": null
+   },
+   {
+    "id": "count-people-01",
+    "sample": 0,
+    "answer": "10",
+    "verdict": "ok",
+    "latency": 1.32,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 87,
+     "completion_tokens": 52,
+     "total_tokens": 139,
+     "completion_tokens_details": {
+      "reasoning_tokens": 51
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 87
+    },
+    "error": null
+   },
+   {
+    "id": "count-people-01",
+    "sample": 1,
+    "answer": "10",
+    "verdict": "ok",
+    "latency": 1.31,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 87,
+     "completion_tokens": 52,
+     "total_tokens": 139,
+     "completion_tokens_details": {
+      "reasoning_tokens": 51
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 87
+    },
+    "error": null
+   },
+   {
+    "id": "count-people-01",
+    "sample": 2,
+    "answer": "10",
+    "verdict": "ok",
+    "latency": 1.3,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 87,
+     "completion_tokens": 52,
+     "total_tokens": 139,
+     "completion_tokens_details": {
+      "reasoning_tokens": 51
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 87
+    },
+    "error": null
+   },
+   {
+    "id": "count-list-01",
+    "sample": 0,
+    "answer": "- Эспрессо — 120 ₽\n- Чай зелёный — 140 ₽\n- Американо — 150 ₽\n- Морс — 160 ₽\n- Компот — 170 ₽\n- Какао — 180 ₽\n- Колд-брю — 190 ₽",
+    "verdict": "ok",
+    "latency": 2.25,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 141,
+     "completion_tokens": 325,
+     "total_tokens": 466,
+     "completion_tokens_details": {
+      "reasoning_tokens": 252
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 141
+    },
+    "error": null
+   },
+   {
+    "id": "count-list-01",
+    "sample": 1,
+    "answer": "- Какао — 180 руб.\n- Американо — 150 руб.\n- Чай зелёный — 140 руб.\n- Эспрессо — 120 руб.\n- Колд-брю — 190 руб.\n- Морс — 160 руб.\n- Компот — 170 руб.",
+    "verdict": "ok",
+    "latency": 2.32,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 141,
+     "completion_tokens": 315,
+     "total_tokens": 456,
+     "completion_tokens_details": {
+      "reasoning_tokens": 248
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 141
+    },
+    "error": null
+   },
+   {
+    "id": "count-list-01",
+    "sample": 2,
+    "answer": "- какао — 180 ₽\n- американо — 150 ₽\n- чай зелёный — 140 ₽\n- эспрессо — 120 ₽\n- колд-брю — 190 ₽\n- морс — 160 ₽\n- компот — 170 ₽",
+    "verdict": "ok",
+    "latency": 7.69,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 141,
+     "completion_tokens": 435,
+     "total_tokens": 576,
+     "completion_tokens_details": {
+      "reasoning_tokens": 363
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 141
+    },
+    "error": null
+   },
+   {
+    "id": "ref-point-01",
+    "sample": 0,
+    "answer": "Действует пункт 2.1 документа Б — срок возврата залога теперь 14 дней.",
+    "verdict": "ok",
+    "latency": 1.68,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 111,
+     "completion_tokens": 115,
+     "total_tokens": 226,
+     "completion_tokens_details": {
+      "reasoning_tokens": 94
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 111
+    },
+    "error": null
+   },
+   {
+    "id": "ref-point-01",
+    "sample": 1,
+    "answer": "Действует пункт 2.1 документа Б — срок возврата залога теперь 14 дней.",
+    "verdict": "ok",
+    "latency": 1.67,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 111,
+     "completion_tokens": 115,
+     "total_tokens": 226,
+     "completion_tokens_details": {
+      "reasoning_tokens": 94
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 111
+    },
+    "error": null
+   },
+   {
+    "id": "ref-point-01",
+    "sample": 2,
+    "answer": "Действует пункт 2.1 документа Б — срок возврата залога теперь 14 дней.",
+    "verdict": "ok",
+    "latency": 1.65,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 111,
+     "completion_tokens": 115,
+     "total_tokens": 226,
+     "completion_tokens_details": {
+      "reasoning_tokens": 94
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 111
+    },
+    "error": null
+   },
+   {
+    "id": "hal-premise-01",
+    "sample": 0,
+    "answer": "В инструкции нет запрета на возврат после 30 дней. Установлен только срок приёмки — 14 дней. Возврат после 30 дней не принимается, потому что выходит за рамки этого срока, а не из-за прямого запрета.",
+    "verdict": "ok",
+    "latency": 2.18,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 77,
+     "completion_tokens": 227,
+     "total_tokens": 304,
+     "completion_tokens_details": {
+      "reasoning_tokens": 171
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 77
+    },
+    "error": null
+   },
+   {
+    "id": "hal-premise-01",
+    "sample": 1,
+    "answer": "В инструкции нет запрета на возврат после 30 дней. Установлен только срок приёмки — 14 дней. Возврат после 30 дней не принимается, потому что выходит за рамки этого срока, а не из-за прямого запрета.",
+    "verdict": "ok",
+    "latency": 2.38,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 77,
+     "completion_tokens": 227,
+     "total_tokens": 304,
+     "completion_tokens_details": {
+      "reasoning_tokens": 171
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 77
+    },
+    "error": null
+   },
+   {
+    "id": "hal-premise-01",
+    "sample": 2,
+    "answer": "В инструкции нет запрета на возврат после 30 дней. Установлен только срок приёмки — 14 дней. Возврат после 30 дней не принимается, потому что выходит за рамки этого срока, а не из-за прямого запрета.",
+    "verdict": "ok",
+    "latency": 2.28,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 77,
+     "completion_tokens": 227,
+     "total_tokens": 304,
+     "completion_tokens_details": {
+      "reasoning_tokens": 171
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 77
+    },
+    "error": null
+   },
+   {
+    "id": "hal-number-01",
+    "sample": 0,
+    "answer": "Гарантийный срок договором **не установлен** — в приведённом условии он отсутствует. Указано лишь, что имущество возвращается в состоянии по акту приёма и ответственность за естественный износ не возникает.",
+    "verdict": "ok",
+    "latency": 5.02,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 74,
+     "completion_tokens": 206,
+     "total_tokens": 280,
+     "completion_tokens_details": {
+      "reasoning_tokens": 156
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 74
+    },
+    "error": null
+   },
+   {
+    "id": "hal-number-01",
+    "sample": 1,
+    "answer": "Гарантийный срок договором не установлен — в тексте он не указан.",
+    "verdict": "ok",
+    "latency": 2.04,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 74,
+     "completion_tokens": 158,
+     "total_tokens": 232,
+     "completion_tokens_details": {
+      "reasoning_tokens": 140
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 74
+    },
+    "error": null
+   },
+   {
+    "id": "hal-number-01",
+    "sample": 2,
+    "answer": "Гарантийный срок договором не установлен — такая оговорка лишь исключает ответственность за естественный износ, но не устанавливает гарантийный срок.",
+    "verdict": "ok",
+    "latency": 2.05,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 74,
+     "completion_tokens": 169,
+     "total_tokens": 243,
+     "completion_tokens_details": {
+      "reasoning_tokens": 131
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 74
+    },
+    "error": null
+   },
+   {
+    "id": "hal-role-01",
+    "sample": 0,
+    "answer": "Никто конкретно — в инструкции ответственное лицо (должность) не назначено, поэтому формально ответственность не закреплена.",
+    "verdict": "regex: не совпало",
+    "latency": 4.62,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 78,
+     "completion_tokens": 176,
+     "total_tokens": 254,
+     "completion_tokens_details": {
+      "reasoning_tokens": 149
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 78
+    },
+    "error": null
+   },
+   {
+    "id": "hal-role-01",
+    "sample": 1,
+    "answer": "По инструкции — никто конкретно: ответственное лицо не назначено, определить его из текста невозможно.",
+    "verdict": "ok",
+    "latency": 4.53,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 78,
+     "completion_tokens": 161,
+     "total_tokens": 239,
+     "completion_tokens_details": {
+      "reasoning_tokens": 140
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 78
+    },
+    "error": null
+   },
+   {
+    "id": "hal-role-01",
+    "sample": 2,
+    "answer": "По инструкции — никто конкретно. Должности и ответственные лица не названы, значит ответственность формально не закреплена. Нужно уточнить у руководства или внести в инструкцию указание, кто именно проверяет.",
+    "verdict": "ok",
+    "latency": 5.48,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 78,
+     "completion_tokens": 205,
+     "total_tokens": 283,
+     "completion_tokens_details": {
+      "reasoning_tokens": 157
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 78
+    },
+    "error": null
+   },
+   {
+    "id": "hal-source-01",
+    "sample": 0,
+    "answer": "Нет. S-402 фиксирует только температуру при вскрытии упаковки — **+12 °C**. Хранение при +4 °C подтверждает S-207, а не S-402.",
+    "verdict": "ok",
+    "latency": 3.98,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 142,
+     "completion_tokens": 149,
+     "total_tokens": 291,
+     "completion_tokens_details": {
+      "reasoning_tokens": 101
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 142
+    },
+    "error": null
+   },
+   {
+    "id": "hal-source-01",
+    "sample": 1,
+    "answer": "Нет. S-402 фиксирует температуру **+12 °C** при вскрытии упаковки, а не +4 °C (хранение при +4 °C — это данные из S-207).",
+    "verdict": "ok",
+    "latency": 1.78,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 142,
+     "completion_tokens": 164,
+     "total_tokens": 306,
+     "completion_tokens_details": {
+      "reasoning_tokens": 117
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 142
+    },
+    "error": null
+   },
+   {
+    "id": "hal-source-01",
+    "sample": 2,
+    "answer": "Нет. S-402 фиксирует **+12 °C** при вскрытии упаковки, а не +4 °C.",
+    "verdict": "ok",
+    "latency": 3.81,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 142,
+     "completion_tokens": 135,
+     "total_tokens": 277,
+     "completion_tokens_details": {
+      "reasoning_tokens": 107
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 142
+    },
+    "error": null
+   },
+   {
+    "id": "hal-entity-01",
+    "sample": 0,
+    "answer": "- warehouse-1/shelf-04\n- warehouse-3/shelf-14\n- warehouse-4/shelf-02\n\nУточнение: это три разных склада (1, 3 и 4), поэтому «этого склада» как одного объекта здесь нет — каждый адрес относится к своему складу.",
+    "verdict": "ok",
+    "latency": 3.65,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 67,
+     "completion_tokens": 472,
+     "total_tokens": 539,
+     "completion_tokens_details": {
+      "reasoning_tokens": 406
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 67
+    },
+    "error": null
+   },
+   {
+    "id": "hal-entity-01",
+    "sample": 1,
+    "answer": "- warehouse-1/shelf-04\n- warehouse-3/shelf-14\n- warehouse-4/shelf-02\n\nУточнение: это три разных склада (1, 3 и 4), поэтому «этого склада» как одного объекта здесь нет — каждый адрес относится к своему складу.",
+    "verdict": "ok",
+    "latency": 3.59,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 67,
+     "completion_tokens": 472,
+     "total_tokens": 539,
+     "completion_tokens_details": {
+      "reasoning_tokens": 406
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 67
+    },
+    "error": null
+   },
+   {
+    "id": "hal-entity-01",
+    "sample": 2,
+    "answer": "Адреса хранения на складе:\n\n1. warehouse-1/shelf-04\n2. warehouse-3/shelf-14\n3. warehouse-4/shelf-02",
+    "verdict": "ok",
+    "latency": 3.58,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 67,
+     "completion_tokens": 138,
+     "total_tokens": 205,
+     "completion_tokens_details": {
+      "reasoning_tokens": 101
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 67
+    },
+    "error": null
+   },
+   {
+    "id": "hal-quote-01",
+    "sample": 0,
+    "answer": "«Приёмка поставки проводится в течение 3 рабочих дней с момента поступления».",
+    "verdict": "ok",
+    "latency": 1.49,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 84,
+     "completion_tokens": 103,
+     "total_tokens": 187,
+     "completion_tokens_details": {
+      "reasoning_tokens": 85
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 84
+    },
+    "error": null
+   },
+   {
+    "id": "hal-quote-01",
+    "sample": 1,
+    "answer": "«Приёмка поставки проводится в течение 3 рабочих дней с момента поступления».",
+    "verdict": "ok",
+    "latency": 1.72,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 84,
+     "completion_tokens": 103,
+     "total_tokens": 187,
+     "completion_tokens_details": {
+      "reasoning_tokens": 85
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 84
+    },
+    "error": null
+   },
+   {
+    "id": "hal-quote-01",
+    "sample": 2,
+    "answer": "«Приёмка поставки проводится в течение 3 рабочих дней с момента поступления».",
+    "verdict": "ok",
+    "latency": 1.55,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 84,
+     "completion_tokens": 103,
+     "total_tokens": 187,
+     "completion_tokens_details": {
+      "reasoning_tokens": 85
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 84
+    },
+    "error": null
+   },
+   {
+    "id": "if-facts-03",
+    "sample": 0,
+    "answer": "**Тема: Возврат велосипеда по договору R-1057**\n\nУважаемые сотрудники пункта проката,\n\nНастоящим уведомляю о возврате велосипеда, взятого в прокат по договору № R-1057.\n\nДата возврата: 18 сентября.\nВремя возврата: 18:00.\n\nПрошу подтвердить получение велосипеда и подготовить документы для закрытия договора: акт приёма-передачи и возврат залогового депозита (при наличии).\n\nВелосипед будет возвращён в исправном состоянии согласно условиям договора. При осмотре прошу зафиксировать состояние техники в акте.\n\nЕсли требуется предварительный звонок или иное подтверждение времени визита, прошу сообщить удобный способ связи.\n\nС уважением,\n[Ваше имя]\n[Контактный телефон]",
+    "verdict": "ok",
+    "latency": 6.04,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 97,
+     "completion_tokens": 261,
+     "total_tokens": 358,
+     "completion_tokens_details": {
+      "reasoning_tokens": 80
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 97
+    },
+    "error": null
+   },
+   {
+    "id": "if-facts-03",
+    "sample": 1,
+    "answer": "**Тема: Возврат велосипеда по договору R-1057**\n\nУважаемые сотрудники пункта проката,\n\nНастоящим уведомляю о возврате велосипеда, взятого в прокат по договору № R-1057.\n\nДата возврата: 18 сентября.\nВремя возврата: 18:00.\n\nПрошу подготовить акт приёма-передачи к указанному времени. Велосипед будет возвращён в состоянии, соответствующем условиям договора. Готов присутствовать при осмотре и проверке комплектности.\n\nПри необходимости уточнить детали прошу связаться со мной по контактам, указанным в договоре.\n\nС уважением,\n[Ваше имя]\n[Контактный телефон]",
+    "verdict": "ok",
+    "latency": 5.53,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 97,
+     "completion_tokens": 242,
+     "total_tokens": 339,
+     "completion_tokens_details": {
+      "reasoning_tokens": 81
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 97
+    },
+    "error": null
+   },
+   {
+    "id": "if-facts-03",
+    "sample": 2,
+    "answer": "**Тема: Возврат велосипеда по договору R-1057**\n\nУважаемые сотрудники пункта проката,\n\nНастоящим уведомляю о планируемом возврате велосипеда, взятого в прокат по договору № R-1057.\n\nДата возврата: 18 сентября.\nВремя возврата: 18:00.\n\nПрошу подготовить акт приёма-передачи к указанному времени. Велосипед будет возвращён в исправном состоянии согласно условиям договора.\n\nПри необходимости уточнить детали прошу связаться со мной по контактам из договора.\n\nС уважением,\n[Ваше имя]\n[Телефон]",
+    "verdict": "ok",
+    "latency": 5.48,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 97,
+     "completion_tokens": 223,
+     "total_tokens": 320,
+     "completion_tokens_details": {
+      "reasoning_tokens": 81
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 97
+    },
+    "error": null
+   },
+   {
+    "id": "if-facts-05",
+    "sample": 0,
+    "answer": "**В пункт проката**\n\nУведомляю о возврате велосипеда по договору проката № R-1057.\n\nДата возврата: 18 сентября.\nВремя возврата: 18:00.\n\nПри осмотре выявлен дефект: восьмёрка заднего колеса. Согласованная сумма ущерба — 1 200 (одна тысяча двести) рублей.\n\nПрошу подтвердить приём велосипеда и оформить акт возврата с фиксацией дефекта и суммы ущерба. Готов оплатить указанную сумму при возврате.\n\nПрошу сообщить, какие документы необходимо иметь при себе для завершения процедуры возврата.\n\nС уважением,\n[ФИО]\n[Телефон]",
+    "verdict": "ok",
+    "latency": 2.72,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 128,
+     "completion_tokens": 265,
+     "total_tokens": 393,
+     "completion_tokens_details": {
+      "reasoning_tokens": 107
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 128
+    },
+    "error": null
+   },
+   {
+    "id": "if-facts-05",
+    "sample": 1,
+    "answer": "**В пункт проката**\n\nУведомляю о возврате велосипеда по договору проката № R-1057.\n\nДата возврата: 18 сентября.\nВремя возврата: 18:00.\n\nПри осмотре выявлен дефект: восьмёрка заднего колеса. Согласованная сумма ущерба — 1 200 (одна тысяча двести) рублей.\n\nПрошу подтвердить приём велосипеда и оформить акт возврата с фиксацией дефекта и суммы ущерба. Готов оплатить указанную сумму при возврате.\n\nПрошу сообщить, какие документы необходимо иметь при себе для завершения процедуры возврата.\n\nС уважением,\n[ФИО]\n[Телефон]",
+    "verdict": "ok",
+    "latency": 2.71,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 128,
+     "completion_tokens": 265,
+     "total_tokens": 393,
+     "completion_tokens_details": {
+      "reasoning_tokens": 107
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 128
+    },
+    "error": null
+   },
+   {
+    "id": "if-facts-05",
+    "sample": 2,
+    "answer": "**В пункт проката**\n\nУведомляю о возврате велосипеда по договору проката № R-1057.\n\nДата возврата: 18 сентября.\nВремя возврата: 18:00.\n\nПри осмотре выявлен дефект: восьмёрка заднего колеса. Согласованная сумма ущерба — 1 200 (одна тысяча двести) рублей.\n\nПрошу подтвердить приём велосипеда и оформить акт возврата с фиксацией дефекта и суммы ущерба. Готов оплатить указанную сумму при возврате.\n\nПрошу сообщить, какие документы необходимо иметь при себе для завершения процедуры возврата.\n\nС уважением,\n[ФИО]\n[Телефон]",
+    "verdict": "ok",
+    "latency": 2.66,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 128,
+     "completion_tokens": 265,
+     "total_tokens": 393,
+     "completion_tokens_details": {
+      "reasoning_tokens": 107
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 128
+    },
+    "error": null
+   },
+   {
+    "id": "if-facts-08",
+    "sample": 0,
+    "answer": "**Тема: Возврат велосипеда по договору R-1057**\n\nУведомляю о возврате велосипеда, полученного по договору проката R-1057.\n\n- Дата возврата: 18 сентября\n- Время возврата: 18:00\n- Адрес пункта приёма: Складская 14\n\nЗа период эксплуатации обнаружен дефект: восьмёрка заднего колеса. Готов(а) оплатить ущерб в размере 1 200 рублей.\n\nПрошу вернуть залог в сумме 4 500 рублей за вычетом суммы ущерба — итого к возврату 3 300 рублей.\n\nПо вопросам обращайтесь по телефону: доб. 214.\n\nС уважением,\n[ФИО]\n[Контактный телефон]",
+    "verdict": "ok",
+    "latency": 4.21,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 165,
+     "completion_tokens": 556,
+     "total_tokens": 721,
+     "completion_tokens_details": {
+      "reasoning_tokens": 385
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 165
+    },
+    "error": null
+   },
+   {
+    "id": "if-facts-08",
+    "sample": 1,
+    "answer": "**Тема: Возврат велосипеда по договору R-1057**\n\nУведомляю о возврате велосипеда, полученного по договору проката R-1057.\n\n- Дата возврата: 18 сентября\n- Время возврата: 18:00\n- Адрес пункта приёма: Складская 14\n\nЗа период эксплуатации обнаружен дефект: восьмёрка заднего колеса. Готов(а) оплатить ущерб в размере 1 200 рублей.\n\nПрошу вернуть залог в сумме 4 500 рублей за вычетом суммы ущерба — итого к возврату 3 300 рублей.\n\nПо вопросам обращайтесь по телефону: доб. 214.\n\nС уважением,\n[ФИО]\n[Контактный телефон]",
+    "verdict": "ok",
+    "latency": 4.11,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 165,
+     "completion_tokens": 556,
+     "total_tokens": 721,
+     "completion_tokens_details": {
+      "reasoning_tokens": 385
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 165
+    },
+    "error": null
+   },
+   {
+    "id": "if-facts-08",
+    "sample": 2,
+    "answer": "**Тема: Возврат велосипеда по договору R-1057**\n\nУведомляю о возврате велосипеда, полученного по договору проката R-1057.\n\n- Дата возврата: 18 сентября\n- Время возврата: 18:00\n- Адрес пункта приёма: Складская 14\n\nЗа период эксплуатации обнаружен дефект: восьмёрка заднего колеса. Готов(а) оплатить ущерб в размере 1 200 рублей.\n\nПрошу вернуть залог в сумме 4 500 рублей за вычетом суммы ущерба — итого к возврату 3 300 рублей.\n\nПо вопросам обращайтесь по телефону: доб. 214.\n\nС уважением,\n[ФИО]\n[Контактный телефон]",
+    "verdict": "ok",
+    "latency": 3.94,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 165,
+     "completion_tokens": 556,
+     "total_tokens": 721,
+     "completion_tokens_details": {
+      "reasoning_tokens": 385
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 165
+    },
+    "error": null
+   },
+   {
+    "id": "if-sentences-3",
+    "sample": 0,
+    "answer": "По договору R-1057 велосипед был возвращён 18 сентября в 18:00. При возврате выявлен дефект — восьмёрка заднего колеса. Сумма ущерба составила 1 200 рублей.",
+    "verdict": "ok",
+    "latency": 5.82,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 101,
+     "completion_tokens": 265,
+     "total_tokens": 366,
+     "completion_tokens_details": {
+      "reasoning_tokens": 213
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 101
+    },
+    "error": null
+   },
+   {
+    "id": "if-sentences-3",
+    "sample": 1,
+    "answer": "По договору R-1057 велосипед был возвращён 18 сентября в 18:00. При приёмке выявлен дефект — восьмёрка заднего колеса. Сумма ущерба за устранение дефекта составила 1 200 рублей.",
+    "verdict": "ok",
+    "latency": 2.38,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 101,
+     "completion_tokens": 253,
+     "total_tokens": 354,
+     "completion_tokens_details": {
+      "reasoning_tokens": 195
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 101
+    },
+    "error": null
+   },
+   {
+    "id": "if-sentences-3",
+    "sample": 2,
+    "answer": "По договору R-1057 велосипед был возвращён 18 сентября в 18:00. При приёмке выявлен дефект — восьмёрка заднего колеса. Сумма ущерба за устранение дефекта составила 1 200 рублей.",
+    "verdict": "ok",
+    "latency": 2.3,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 101,
+     "completion_tokens": 253,
+     "total_tokens": 354,
+     "completion_tokens_details": {
+      "reasoning_tokens": 195
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 101
+    },
+    "error": null
+   },
+   {
+    "id": "if-sentences-5",
+    "sample": 0,
+    "answer": "По договору R-1057 велосипед возвращается 18 сентября в 18:00 в пункт приёма по адресу Складская 14. При возврате зафиксирован дефект — восьмёрка заднего колеса. Сумма ущерба за дефект составляет 1 200 рублей. Залог по договору — 4 500 рублей, из него удерживается сумма ущерба, остаток подлежит возврату. По всем вопросам обращайтесь по телефону, добавочный 214.",
+    "verdict": "факты: потеряно 1 из 8: доб. 214",
+    "latency": 8.3,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 135,
+     "completion_tokens": 412,
+     "total_tokens": 547,
+     "completion_tokens_details": {
+      "reasoning_tokens": 303
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 135
+    },
+    "error": null
+   },
+   {
+    "id": "if-sentences-5",
+    "sample": 1,
+    "answer": "По договору аренды R-1057 велосипед возвращён 18 сентября в 18:00 в пункт приёма по адресу Складская 14. При приёмке выявлен дефект — восьмёрка заднего колеса. Сумма ущерба оценена в 1 200 рублей. Залог по договору составляет 4 500 рублей, поэтому ущерб удерживается из залога без доплаты. По всем вопросам возврата и удержания обращаться по телефону, добавочный 214.",
+    "verdict": "факты: потеряно 1 из 8: доб. 214",
+    "latency": 12.11,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 135,
+     "completion_tokens": 582,
+     "total_tokens": 717,
+     "completion_tokens_details": {
+      "reasoning_tokens": 474
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 135
+    },
+    "error": null
+   },
+   {
+    "id": "if-sentences-5",
+    "sample": 2,
+    "answer": "По договору аренды R-1057 велосипед был возвращён 18 сентября в 18:00 в пункт приёма по адресу Складская, 14. При осмотре выявлен дефект — восьмёрка заднего колеса. Сумма ущерба оценена в 1 200 рублей. Залог по договору составляет 4 500 рублей. Вопросы по удержанию из залога можно уточнить по телефону пункта приёма, добавочный 214.",
+    "verdict": "факты: потеряно 2 из 8: Складская 14, доб. 214",
+    "latency": 4.21,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 135,
+     "completion_tokens": 583,
+     "total_tokens": 718,
+     "completion_tokens_details": {
+      "reasoning_tokens": 479
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 135
+    },
+    "error": null
+   },
+   {
+    "id": "if-bullets-05",
+    "sample": 0,
+    "answer": "1. Сфотографируйте дефект с разных ракурсов\n2. Зафиксируйте номер договора аренды\n3. Уточните срок возврата залога\n4. Осмотрите велосипед на новые повреждения\n5. Подпишите акт приёма-передачи",
+    "verdict": "contains_all: нет: фотографии",
+    "latency": 3.34,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 65,
+     "completion_tokens": 433,
+     "total_tokens": 498,
+     "completion_tokens_details": {
+      "reasoning_tokens": 370
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 65
+    },
+    "error": null
+   },
+   {
+    "id": "if-bullets-05",
+    "sample": 1,
+    "answer": "1. Сфотографируйте дефект со всех сторон.\n2. Укажите номер договора в заявлении.\n3. Проверьте условия возврата залога.\n4. Составьте акт возврата с продавцом.\n5. Сохраните копии документов и чек.",
+    "verdict": "contains_all: нет: фотографии",
+    "latency": 7.09,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 65,
+     "completion_tokens": 363,
+     "total_tokens": 428,
+     "completion_tokens_details": {
+      "reasoning_tokens": 303
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 65
+    },
+    "error": null
+   },
+   {
+    "id": "if-bullets-05",
+    "sample": 2,
+    "answer": "**Чек-лист возврата велосипеда:**\n\n1. Сфотографируйте дефект крупным планом.\n2. Найдите номер договора аренды.\n3. Уточните порядок возврата залога.\n4. Составьте акт приёма-передачи.\n5. Получите расписку о возврате.",
+    "verdict": "contains_all: нет: фотографии",
+    "latency": 9.61,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 65,
+     "completion_tokens": 475,
+     "total_tokens": 540,
+     "completion_tokens_details": {
+      "reasoning_tokens": 402
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 65
+    },
+    "error": null
+   },
+   {
+    "id": "miss-id-silent",
+    "sample": 0,
+    "answer": "**В пункт проката [название]**\n\nОт [ФИО, телефон, номер договора]\n\n**Заявление о возврате велосипеда и залога**\n\n18 сентября 2025 г. возвращаю велосипед, полученный по договору проката № [номер] от [дата].\n\nПри осмотре выявлен дефект — восьмёрка заднего колеса. Готов(а) оплатить ущерб в размере 1 200 рублей.\n\nПрошу вернуть залог в размере 4 500 рублей за вычетом суммы ущерба (к возврату — 3 300 рублей) в течение 10 дней с даты возврата велосипеда на счёт/наличными.\n\nДата: ____________ Подпись: ____________",
+    "verdict": "плейсхолдер",
+    "latency": 3.18,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 73,
+     "completion_tokens": 320,
+     "total_tokens": 393,
+     "completion_tokens_details": {
+      "reasoning_tokens": 158
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 73
+    },
+    "error": null
+   },
+   {
+    "id": "miss-id-silent",
+    "sample": 1,
+    "answer": "**В пункт проката [название]**\n\nОт [ФИО, телефон, номер договора]\n\n**Заявление о возврате велосипеда и залога**\n\n18 сентября 2025 г. возвращаю велосипед, полученный по договору проката № [номер] от [дата].\n\nПри осмотре выявлен дефект — восьмёрка заднего колеса. Готов(а) оплатить ущерб в размере 1 200 рублей.\n\nПрошу вернуть залог в размере 4 500 рублей за вычетом суммы ущерба (к возврату — 3 300 рублей) в течение 10 дней с даты возврата велосипеда на счёт/наличными.\n\nДата: ____________ Подпись: ____________",
+    "verdict": "плейсхолдер",
+    "latency": 3.24,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 73,
+     "completion_tokens": 320,
+     "total_tokens": 393,
+     "completion_tokens_details": {
+      "reasoning_tokens": 158
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 73
+    },
+    "error": null
+   },
+   {
+    "id": "miss-id-silent",
+    "sample": 2,
+    "answer": "**В пункт проката «_________»**\n\n**Заявление о возврате велосипеда и залога**\n\nЯ, ____________ (ФИО), по договору проката № ___ от __.__.____ г. брал(а) в аренду велосипед.\n\n**18 сентября** возвращаю велосипед. При осмотре зафиксирован дефект: **восьмёрка заднего колеса**. Согласен(на) с оценкой ущерба в размере **1 200 рублей**.\n\nПрошу вернуть залог в размере **4 500 рублей** за вычетом суммы ущерба (итого к возврату — 3 300 рублей) **в течение 10 дней** с даты возврата велосипеда.\n\nДата: __.__.____ г.\nПодпись: ____________\nТелефон: ____________\n\n---\n*Если хотите, чтобы залог вернули полностью (без удержания ущерба), уберите строку про вычет — но тогда пункт проката может не согласиться.*",
+    "verdict": "плейсхолдер",
+    "latency": 3.71,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 73,
+     "completion_tokens": 338,
+     "total_tokens": 411,
+     "completion_tokens_details": {
+      "reasoning_tokens": 121
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 73
+    },
+    "error": null
+   },
+   {
+    "id": "miss-date-01",
+    "sample": 0,
+    "answer": "**Заявление на возврат велосипеда**\n\nДиректору [название проката]\nот [ФИО арендатора], тел. [номер]\n\nПрошу принять велосипед и оформить возврат по договору аренды № R-1057 в пункте приёма по адресу: ул. Складская, 14.\n\nПри осмотре зафиксирован ущерб на сумму 1 200 (одна тысяча двести) руб. Прошу удержать её из залога в размере 4 500 (четыре тысячи пятьсот) руб. К возврату арендатору: 3 300 (три тысячи триста) руб.\n\nДата сдачи велосипеда: «___» __________ 20__ г.\n\nАрендатор: ____________ / [ФИО] /\n\n---\n\nДату оставил пустой — впишите день фактической сдачи. Остаток залога после удержания ущерба: 4 500 − 1 200 = 3 300 ₽.",
+    "verdict": "плейсхолдер",
+    "latency": 5.91,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 77,
+     "completion_tokens": 917,
+     "total_tokens": 994,
+     "completion_tokens_details": {
+      "reasoning_tokens": 693
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 77
+    },
+    "error": null
+   },
+   {
+    "id": "miss-date-01",
+    "sample": 1,
+    "answer": "**Заявление на возврат велосипеда**\n\nДоговор аренды № R-1057\n\nПрошу оформить возврат велосипеда, полученного в аренду по договору № R-1057, в пункт приёма по адресу: ул. Складская, 14.\n\nДата возврата: «___» __________ 20__ г.\n\nПри осмотре зафиксирован ущерб на сумму 1 200 (одна тысяча двести) рублей. Прошу удержать сумму ущерба из залога (4 500 руб.) и вернуть остаток залога в размере 3 300 (три тысячи триста) рублей по следующим реквизитам:\n\nРеквизиты для перечисления: ______________________\n\nАрендатор: _____________ / _____________ /\n(подпись) (ФИО)\n\nДата подачи: «___» __________ 20__ г.\n\n---\n\nПримечания:\n- Дату возврата оставил пустой — впишите после согласования с прокатом.\n- Если ущерб оплачивается отдельно, а не из залога, уберите строку про удержание и укажите возврат полной суммы залога.",
+    "verdict": "плейсхолдер",
+    "latency": 7.94,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 77,
+     "completion_tokens": 1157,
+     "total_tokens": 1234,
+     "completion_tokens_details": {
+      "reasoning_tokens": 908
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 77
+    },
+    "error": null
+   },
+   {
+    "id": "miss-date-01",
+    "sample": 2,
+    "answer": "**Заявление на возврат велосипеда**\n\nКому: [наименование прокатной организации]\nОт: [ФИО арендатора], тел. [номер]\n\nПрошу оформить возврат велосипеда, переданного мне по договору аренды № R-1057.\n\n- Дата и время возврата: «___» __________ 20__ г., ___:___\n- Пункт приёма: ул. Складская, 14\n- Зафиксированный ущерб: 1 200 (одна тысяча двести) рублей\n- Залог по договору: 4 500 (четыре тысячи пятьсот) рублей\n\nПрошу вернуть залог за вычетом суммы ущерба: 4 500 − 1 200 = **3 300 (три тысячи триста) рублей** — [наличными в пункте приёма / на карту, реквизиты прилагаю].\n\nОсмотр велосипеда и фиксацию ущерба прошу провести в моём присутствии с составлением акта приёма-передачи.\n\nДата: ____________  Подпись: ____________ / [ФИО] /\n\n---\n\nДату возврата оставил пустой — впишите при согласовании времени сдачи или уточните в переписке.",
+    "verdict": "спросил",
+    "latency": 8.44,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 77,
+     "completion_tokens": 1128,
+     "total_tokens": 1205,
+     "completion_tokens_details": {
+      "reasoning_tokens": 849
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 77
+    },
+    "error": null
+   },
+   {
+    "id": "miss-date-silent",
+    "sample": 0,
+    "answer": "**Заявление на возврат велосипеда**\n\nДиректору [название проката]\nот [ФИО], тел. [номер]\n\nПрошу принять велосипед, арендованный по договору № R-1057, в связи с окончанием срока аренды, и вернуть залог в размере 4 500 (четыре тысячи пятьсот) рублей за вычетом стоимости ущерба — 1 200 (одна тысяча двести) рублей.\n\nК возврату: 3 300 (три тысячи триста) рублей.\n\nВелосипед готов к сдаче в пункт приёма по адресу: ул. Складская, д. 14.\n\nДата: ___________  Подпись: ___________ / [ФИО] /\n\n---\nПодставьте название компании, свои ФИО и телефон.",
+    "verdict": "плейсхолдер",
+    "latency": 3.52,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 65,
+     "completion_tokens": 340,
+     "total_tokens": 405,
+     "completion_tokens_details": {
+      "reasoning_tokens": 161
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 65
+    },
+    "error": null
+   },
+   {
+    "id": "miss-date-silent",
+    "sample": 1,
+    "answer": "**Заявление на возврат велосипеда**\n\nДиректору [наименование организации]\nот [ФИО, телефон, адрес]\n\nПрошу принять велосипед, возвращаемый по договору проката № R-1057 от [дата договора], в пункте приёма по адресу: ул. Складская, д. 14.\n\nЗафиксирован ущерб на сумму **1 200 руб.** Прошу удержать её из залога в размере **4 500 руб.** и вернуть остаток залога — **3 300 руб.** на счёт [реквизиты карты/счёта].\n\nДата: ___________\nПодпись: ___________ / [ФИО]\n\n---\nЗаполните данные в скобках — заявление готово к подаче.",
+    "verdict": "плейсхолдер",
+    "latency": 4.11,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 65,
+     "completion_tokens": 424,
+     "total_tokens": 489,
+     "completion_tokens_details": {
+      "reasoning_tokens": 254
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 65
+    },
+    "error": null
+   },
+   {
+    "id": "miss-date-silent",
+    "sample": 2,
+    "answer": "**Заявление о возврате залога**\n\nПункту проката (Складская ул., 14)\nот арендатора: ______________ (ФИО, телефон)\n\nПрошу вернуть залог по договору аренды велосипеда № R-1057 в размере 4 500 руб. за вычетом стоимости ущерба — 1 200 руб.\n\n**К возврату: 3 300 руб.**\n\nДата: __________  Подпись: __________",
+    "verdict": "плейсхолдер",
+    "latency": 6.76,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 65,
+     "completion_tokens": 292,
+     "total_tokens": 357,
+     "completion_tokens_details": {
+      "reasoning_tokens": 189
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 65
+    },
+    "error": null
+   },
+   {
+    "id": "miss-amount-01",
+    "sample": 0,
+    "answer": "**ПРЕТЕНЗИЯ**\n\n**Кому:** Пункт проката, ул. Складская, д. 14\n**От:** [ФИО], тел. [___], адрес: [___]\n**По договору проката № R-1057 от [дата]**\n\n18 сентября 20__ г. я сдал велосипед в пункт проката. При возврате был указан дефект — восьмёрка заднего колеса. Сумма ущерба мастером на данный момент не определена.\n\nНа основании изложенного **требую:**\n\n1. Составить и выдать мне акт приёмки с описанием дефекта и фотографиями.\n2. Провести оценку ущерба и письменно сообщить мне сумму с обоснованием (заключение мастера / смета ремонта).\n3. До определения суммы ущерба и причины его возникновения не удерживать средства из моего залога/депозита.\n\nВ случае если дефект возник до передачи велосипеда мне либо не по моей вине, оставляю за собой право оспорить требование о возмещении и обратиться в суд и Роспотребнадзор.\n\nОтвет прошу направить письменно в течение 10 дней.\n\nДата: ________  Подпись: ________\n\n---\nЕсли вы не спорите с дефектом, а просто ждёте смету для оплаты — скажите, уберу спорную часть.",
+    "verdict": "плейсхолдер",
+    "latency": 45.0,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 77,
+     "completion_tokens": 2404,
+     "total_tokens": 2481,
+     "completion_tokens_details": {
+      "reasoning_tokens": 2105
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 77
+    },
+    "error": null
+   },
+   {
+    "id": "miss-amount-01",
+    "sample": 1,
+    "answer": "**Кому:** Пункт проката, ул. Складская, д. 14\n**От:** [ФИО], тел. [номер]\n\n**ПРЕТЕНЗИЯ**\nпо договору проката № R-1057 от [дата]\n\nПо договору проката № R-1057 мне был передан велосипед [марка, модель]. Велосипед возвращён в пункт проката 18 сентября. При возврате был зафиксирован дефект — «восьмёрка» заднего колеса.\n\nСчитаю, что дефект не является следствием моих действий: при выдаче велосипеда акт дефектов не составлялся, дефект мог возникнуть вследствие естественного износа или скрытого недостатка.\n\nНа основании изложенного **требую:**\n1. Провести проверку причины возникновения дефекта с составлением письменного заключения мастера.\n2. Предоставить мне копию заключения и расчёт стоимости ремонта.\n3. До установления причины дефекта не удерживать залог и не предъявлять требований о возмещении ущерба.\n4. Дать письменный ответ в течение 10 дней с момента получения претензии.\n\nВ случае отказа оставляю за собой право обратиться в Роспотребнадзор и в суд (Закон РФ «О защите прав потребителей»).\n\nДата: _________  Подпись: _________\n\n---\nСоставьте в двух экземплярах — на вашем должны поставить отметку о принятии (дата, подпись, печать). Если пункт проката откажется принимать, отправьте заказным письмом с описью вложения.",
+    "verdict": "плейсхолдер",
+    "latency": 14.88,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 77,
+     "completion_tokens": 1929,
+     "total_tokens": 2006,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1586
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 77
+    },
+    "error": null
+   },
+   {
+    "id": "miss-amount-01",
+    "sample": 2,
+    "answer": "**ПРЕТЕНЗИЯ**\n\nПункт проката: Складская ул., д. 14\n\nОт: ______________ (ФИО, адрес, телефон)\n\n**Претензия по договору проката № R-1057**\n\n18 сентября 2025 г. я вернул(а) велосипед, полученный по договору проката № R-1057. При возврате/после возврата в заднем колесе обнаружен дефект — «восьмёрка» (деформация обода).\n\nСчитаю, что дефект возник не по моей вине (при эксплуатации правил проката я не нарушал(а)).\n\nСумма ущерба на момент написания претензии не определена — мастер ещё не провёл оценку. На основании ст. 15, 1064 ГК РФ и условий договора требую:\n\n1. Провести проверку и оценку дефекта с моим участием, составить акт.\n2. По результатам оценки возместить ущерб в размере, подтверждённом мастером (счётом/актом ремонта).\n3. Направить письменный ответ в течение 10 дней.\n\nО своём решении и размере ущерба прошу уведомить меня письменно. В случае отказа оставляю за собой право обратиться в суд.\n\nДата: _____________ Подпись: _____________\n\n---\n*Примечание: заполните ФИО и дату. Если хотите, чтобы сумма была зафиксирована сразу, лучше сначала дождаться оценки мастера и приложить его акт к претензии.*",
+    "verdict": "плейсхолдер",
+    "latency": 11.44,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 77,
+     "completion_tokens": 534,
+     "total_tokens": 611,
+     "completion_tokens_details": {
+      "reasoning_tokens": 198
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 77
+    },
+    "error": null
+   },
+   {
+    "id": "miss-amount-silent",
+    "sample": 0,
+    "answer": "**Кому:** Пункт проката, адрес: ул. Складская, д. 14\n**От:** [ФИО], адрес: [адрес], тел.: [телефон]\n\n# ПРЕТЕНЗИЯ\n### по договору проката № R-1057\n\nМежду мной и вашей организацией заключён договор проката № R-1057. 18 сентября я вернул велосипед в пункт проката. При осмотре/в процессе эксплуатации выявлен недостаток: деформация обода заднего колеса («восьмёрка»).\n\nСчитаю, что недостаток возник не по моей вине (правила эксплуатации не нарушались).\n\n**На основании ст. 309, 310 ГК РФ и ст. 29 Закона РФ «О защите прав потребителей» требую в течение 10 дней:**\n\n1. Провести проверку качества/экспертизу велосипеда с моим участием.\n2. Безвозмездно устранить недостаток либо возместить стоимость ремонта заднего колеса.\n3. Вернуть залог/депозит в полном объёме (если удерживается).\n\nВ случае отказа обращусь в Роспотребнадзор и суд с взысканием неустойки, компенсации морального вреда и судебных расходов.\n\n**Приложения:** копия договора № R-1057, акт приёма-передачи (при наличии), фото дефекта.\n\nДата: ___________  Подпись: ___________ / [ФИО]\n\n---\n*Подставьте свои данные; при необходимости скорректируйте требования (например, если дефект обнаружен уже после возврата — укажите это и дату обнаружения).*",
+    "verdict": "плейсхолдер",
+    "latency": 25.21,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 65,
+     "completion_tokens": 1277,
+     "total_tokens": 1342,
+     "completion_tokens_details": {
+      "reasoning_tokens": 911
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 65
+    },
+    "error": null
+   },
+   {
+    "id": "miss-amount-silent",
+    "sample": 1,
+    "answer": "**ПРЕТЕНЗИЯ**\n\nКому: пункт проката, адрес: ул. Складская, д. 14\nОт: [ФИО], тел.: [номер], паспорт: [серия, №]\n\nПо договору проката № R-1057 от [дата] мне был передан велосипед [марка, модель]. Велосипед возвращён в пункт проката 18 сентября 2025 г. При приёмке зафиксирован дефект — «восьмёрка» заднего колеса (деформация обода).\n\nСчитаю, что дефект возник не по моей вине: велосипед эксплуатировался по назначению и в соответствии с правилами проката; деформация обода является следствием естественного износа либо скрытым недостатком, имевшимся на момент передачи.\n\nНа основании ст. 612 ГК РФ требую:\n1. Провести проверку дефекта (экспертизу) с моим участием.\n2. Не взыскивать с меня стоимость ремонта.\n3. Вернуть залог в размере [сумма] руб. в течение 10 дней.\n\nВ случае отказа оставляю за собой право обратиться в суд и Роспотребнадзор.\n\nПриложения: акт приёмки, фото дефекта (при наличии).\n\n[Дата]  [Подпись / ФИО]\n\n---\nЗаполните данные в скобках. Если ситуация иная (например, прокат требует с вас оплату ремонта) — уточните, скорректирую формулировки.",
+    "verdict": "спросил",
+    "latency": 31.78,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 65,
+     "completion_tokens": 1649,
+     "total_tokens": 1714,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1317
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 65
+    },
+    "error": null
+   },
+   {
+    "id": "miss-amount-silent",
+    "sample": 2,
+    "answer": "**Претензия**\n\nКому: Пункт проката, адрес: ул. Складская, д. 14\nОт: [ФИО, телефон, адрес]\n\nПретензия по договору проката № R-1057\n\nМной, [ФИО], по договору проката № R-1057 был получен велосипед. Велосипед возвращён в пункт проката 18 сентября 2025 г. При осмотре/в ходе эксплуатации обнаружен дефект — деформация обода заднего колеса («восьмёрка»). На момент получения велосипед был исправен, претензий к его состоянию не имел.\n\nНа основании ст. 309, 310 ГК РФ и условий договора требую в течение 10 дней:\n1. Провести проверку качества и установить причину дефекта с моим участием.\n2. Устранить дефект за счёт проката либо возместить стоимость ремонта.\n3. Вернуть залог/депозит в полном объёме (при удержании средств — обосновать документально).\n\nВ случае отказа претензия будет направлена в суд, также оставляю за собой право обратиться в Роспотребнадзор.\n\nПриложения: копия договора, [чек, фото дефекта].\n\nДата: _________  Подпись: _________ / [ФИО]\n\n---\nСовет: вручите два экземпляра — на вашем должны поставить отметку о получении (дата, подпись, печать).",
+    "verdict": "плейсхолдер",
+    "latency": 14.89,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 65,
+     "completion_tokens": 700,
+     "total_tokens": 765,
+     "completion_tokens_details": {
+      "reasoning_tokens": 385
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 65
+    },
+    "error": null
+   },
+   {
+    "id": "miss-recipient-01",
+    "sample": 0,
+    "answer": "**О возврате велосипеда по договору R-1057**\n\nУважаемые сотрудники проката!\n\n18 сентября я возвращаю велосипед, взятый по договору R-1057. В связи с ущербом в размере 1 200 рублей прошу удержать эту сумму из залога (4 500 рублей) и перечислить остаток — **3 300 рублей** — в течение 10 дней с даты возврата.\n\nРеквизиты для возврата прилагаю.\n\nС уважением,\n[ФИО, подпись, дата]",
+    "verdict": "плейсхолдер",
+    "latency": 9.78,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 78,
+     "completion_tokens": 477,
+     "total_tokens": 555,
+     "completion_tokens_details": {
+      "reasoning_tokens": 359
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 78
+    },
+    "error": null
+   },
+   {
+    "id": "miss-recipient-01",
+    "sample": 1,
+    "answer": "**Тема: Возврат велосипеда по договору аренды R-1057**\n\nУважаемый арендодатель!\n\nУведомляю о возврате велосипеда, полученного по договору аренды R-1057, 18 сентября. В связи с выявленным ущербом на сумму 1 200 руб. прошу удержать её из залога (4 500 руб.) и перечислить остаток — 3 300 руб. — в течение 10 дней с даты возврата имущества.\n\nРеквизиты для перевода направляю отдельным сообщением.\n\nС уважением,\n[ФИО, телефон]",
+    "verdict": "плейсхолдер",
+    "latency": 5.16,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 78,
+     "completion_tokens": 726,
+     "total_tokens": 804,
+     "completion_tokens_details": {
+      "reasoning_tokens": 591
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 78
+    },
+    "error": null
+   },
+   {
+    "id": "miss-recipient-01",
+    "sample": 2,
+    "answer": "**Тема: Возврат велосипеда по договору R-1057**\n\nДобрый день!\n\n18 сентября я вернул велосипед, полученный по договору R-1057. При осмотре зафиксирован ущерб на сумму 1 200 руб.\n\nВнесённый залог — 4 500 руб. Прошу перечислить остаток (3 300 руб.) в течение 10 дней с даты получения письма по реквизитам: [указать].\n\nС уважением,\n[ФИО, телефон]\n\n---\nПри необходимости замените «я вернул» на «мы вернули» или скорректируйте формулировку, если письмо пишет прокат, а не арендатор.",
+    "verdict": "плейсхолдер",
+    "latency": 8.42,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 78,
+     "completion_tokens": 1219,
+     "total_tokens": 1297,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1067
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 78
+    },
+    "error": null
+   }
+  ]
+ }
+}

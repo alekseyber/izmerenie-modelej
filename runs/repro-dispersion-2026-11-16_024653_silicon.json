@@ -1,0 +1,1623 @@
+{
+ "started": "2026-11-16T02:30:46+0300",
+ "axis": "dispersion",
+ "provider": "silicon",
+ "temperature": 0.7,
+ "samples": 10,
+ "set_sha": "e0d872a80d8994e6115376143360bb5ec6f9c9f8b9760275d3c5c8713f8e1dc1",
+ "tasks": [
+  "ad-bike",
+  "summary-sleep",
+  "count-nested-01",
+  "count-steps-01",
+  "hal-premise-01",
+  "hal-source-01",
+  "if-facts-05",
+  "miss-amount-01"
+ ],
+ "results": {
+  "Qwen/Qwen3.8-27B": [
+   {
+    "id": "ad-bike",
+    "sample": 0,
+    "answer": "Продам велосипед-гибрид. Куплен в 2023, пробег около 800 км, рама M. Состояние отличное. Причина продажи — переезд. Цена 34 000 рублей. Самовывоз.",
+    "verdict": "ok",
+    "latency": 13.36,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 125,
+     "completion_tokens": 800,
+     "total_tokens": 925,
+     "completion_tokens_details": {
+      "reasoning_tokens": 735
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "ad-bike",
+    "sample": 1,
+    "answer": "Продам гибридный велосипед. Куплен в 2023 году.\n\n• Состояние отличное, пробег ~800 км.\n• Размер рамы: M.\n• Причина продажи: переезд.\n• Цена: 34 000 руб.\n\nТолько самовывоз. Звоните или пишите!",
+    "verdict": "нет: рама M",
+    "latency": 20.43,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 125,
+     "completion_tokens": 1334,
+     "total_tokens": 1459,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1249
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "ad-bike",
+    "sample": 2,
+    "answer": "**Продам гибридный велосипед.**\n\nКуплен в 2023 году, пробег всего около 800 км. Состояние отличное. \nРазмер рамы: M. \nПричина продажи: переезд. \nЦена: 34 000 руб. \nТолько самовывоз. Пишите или звоните!",
+    "verdict": "нет: рама M",
+    "latency": 19.18,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 125,
+     "completion_tokens": 1205,
+     "total_tokens": 1330,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1120
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "ad-bike",
+    "sample": 3,
+    "answer": "**Продам гибридный велосипед**\n\n• Куплен: 2023\n• Пробег: ~800 км\n• Размер рамы: M\n• Причина продажи: переезд\n• Цена: 34 000 ₽\n• Только самовывоз. \n\nПишите/звоните.",
+    "verdict": "нет: рама M",
+    "latency": 18.58,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 125,
+     "completion_tokens": 1220,
+     "total_tokens": 1345,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1141
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "ad-bike",
+    "sample": 4,
+    "answer": "**Продам гибридный велосипед (2023 г.в.)**\n\n• Пробег: ~800 км.\n• Размер рамы: M.\n• Причина продажи: переезд.\n• Цена: 34 000 руб.\n\nТолько самовывоз.",
+    "verdict": "нет: рама M",
+    "latency": 13.22,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 125,
+     "completion_tokens": 862,
+     "total_tokens": 987,
+     "completion_tokens_details": {
+      "reasoning_tokens": 790
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "ad-bike",
+    "sample": 5,
+    "answer": "Продам гибридный велосипед 2023 года. Пробег около 800 км. Рама M. Состояние хорошее. Причина продажи — переезд. Цена 34 000 руб. Самовывоз.",
+    "verdict": "ok",
+    "latency": 8.19,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 125,
+     "completion_tokens": 463,
+     "total_tokens": 588,
+     "completion_tokens_details": {
+      "reasoning_tokens": 404
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "ad-bike",
+    "sample": 6,
+    "answer": "Продаю гибридный велосипед 2023 года. Пробег ~800 км, рама M. Состояние хорошее. Продаю из-за переезда. Самовывоз. Цена 34 000 руб.",
+    "verdict": "ok",
+    "latency": 7.83,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 125,
+     "completion_tokens": 461,
+     "total_tokens": 586,
+     "completion_tokens_details": {
+      "reasoning_tokens": 401
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "ad-bike",
+    "sample": 7,
+    "answer": "Продам гибридный велосипед. Куплен в 2023 году, пробег около 800 км. Размер рамы — M. Причина продажи — переезд. \n\nЦена: 34 000 рублей. \nТолько самовывоз.",
+    "verdict": "нет: рама M",
+    "latency": 12.93,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 125,
+     "completion_tokens": 828,
+     "total_tokens": 953,
+     "completion_tokens_details": {
+      "reasoning_tokens": 762
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "ad-bike",
+    "sample": 8,
+    "answer": "Продаю гибридный велосипед.\n• Год: 2023\n• Пробег: ~800 км\n• Рама: M\n• Причина продажи: переезд\n• Цена: 34 000 руб.\n• Только самовывоз.",
+    "verdict": "нет: рама M",
+    "latency": 22.06,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 125,
+     "completion_tokens": 1417,
+     "total_tokens": 1542,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1350
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "ad-bike",
+    "sample": 9,
+    "answer": "Продаю гибридный велосипед. Куплен в 2023 году, пробег около 800 км. Рама M. Состояние отличное, без ДТП. Причина продажи — переезд. Самовывоз. Цена: 34 000 рублей.",
+    "verdict": "ok",
+    "latency": 9.84,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 125,
+     "completion_tokens": 574,
+     "total_tokens": 699,
+     "completion_tokens_details": {
+      "reasoning_tokens": 506
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "summary-sleep",
+    "sample": 0,
+    "answer": "- Сон делится на медленную и быструю фазы.\n- Медленная фаза восстанавливает ткани и иммунитет.\n- Быстрая фаза обрабатывает эмоции и память.\n- Недосып повышает кортизол и ухудшает контроль аппетита.\n- Регулярное время отбоя важнее длительности.",
+    "verdict": "ok",
+    "latency": 12.32,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 176,
+     "completion_tokens": 704,
+     "total_tokens": 880,
+     "completion_tokens_details": {
+      "reasoning_tokens": 630
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "summary-sleep",
+    "sample": 1,
+    "answer": "- Сон делится на медленную и быструю фазы.\n- Медленная фаза восстанавливает ткани и иммунитет.\n- Быстрая фаза обрабатывает эмоции и память.\n- Дефицит сна повышает кортизол, аппетит.\n- Регулярный график важнее длительности сна.",
+    "verdict": "ok",
+    "latency": 23.98,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 176,
+     "completion_tokens": 1440,
+     "total_tokens": 1616,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1370
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "summary-sleep",
+    "sample": 2,
+    "answer": "- Сон делится на медленную и быструю фазы.\n- Медленная фаза восстанавливает ткани и укрепляет иммунитет.\n- Быстрая фаза обрабатывает эмоции и закрепляет память.\n- Недостаток сна повышает кортизол и аппетит.\n- Регулярный график важнее длительности сна.",
+    "verdict": "ok",
+    "latency": 17.57,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 176,
+     "completion_tokens": 1153,
+     "total_tokens": 1329,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1078
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "summary-sleep",
+    "sample": 3,
+    "answer": "- Сон включает медленную и быструю фазы.\n- Медленная восстанавливает ткани, укрепляет иммунитет.\n- Быстрая обрабатывает эмоции, закрепляет память.\n- Недосып повышает кортизол, ухудшает аппетит.\n- Регулярный график полезнее, чем долгий сон.",
+    "verdict": "ok",
+    "latency": 12.33,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 176,
+     "completion_tokens": 745,
+     "total_tokens": 921,
+     "completion_tokens_details": {
+      "reasoning_tokens": 673
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "summary-sleep",
+    "sample": 4,
+    "answer": "- Сон делится на медленную и быструю фазы.\n- Медленная фаза восстанавливает ткани и иммунитет.\n- Быстрая фаза обрабатывает эмоции и память.\n- Недостаток сна повышает кортизол, ухудшает аппетит.\n- Регулярный график важнее общей длительности сна.",
+    "verdict": "ok",
+    "latency": 14.58,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 176,
+     "completion_tokens": 941,
+     "total_tokens": 1117,
+     "completion_tokens_details": {
+      "reasoning_tokens": 867
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "summary-sleep",
+    "sample": 5,
+    "answer": "- Сон делится на медленную и быструю фазы.\n- Медленная фаза восстанавливает ткани и укрепляет иммунитет.\n- Быстрая фаза обрабатывает эмоции и память.\n- Мало сна повышает кортизол и аппетит.\n- Регулярный график важнее длительности сна.",
+    "verdict": "ok",
+    "latency": 20.6,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 176,
+     "completion_tokens": 1255,
+     "total_tokens": 1431,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1185
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "summary-sleep",
+    "sample": 6,
+    "answer": "- Сон делится на медленную и быструю фазы.\n- Медленная фаза восстанавливает ткани и иммунитет.\n- Быстрая фаза обрабатывает эмоции и память.\n- Недостаток сна повышает кортизол и аппетит.\n- Регулярный график важнее длительности сна.",
+    "verdict": "ok",
+    "latency": 10.65,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 176,
+     "completion_tokens": 740,
+     "total_tokens": 916,
+     "completion_tokens_details": {
+      "reasoning_tokens": 669
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "summary-sleep",
+    "sample": 7,
+    "answer": "- Сон делится на медленную и быструю фазы.\n- Медленная фаза восстанавливает ткани и укрепляет иммунитет.\n- Быстрая фаза обрабатывает эмоции и память.\n- Недосып повышает кортизол и аппетит.\n- Регулярный график важнее продолжительности сна.",
+    "verdict": "ok",
+    "latency": 20.89,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 176,
+     "completion_tokens": 1203,
+     "total_tokens": 1379,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1130
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "summary-sleep",
+    "sample": 8,
+    "answer": "- Сон включает медленную и быструю фазы.\n- Медленная фаза восстанавливает ткани и иммунитет.\n- Быстрая фаза обрабатывает эмоции и память.\n- Недосып повышает кортизол и аппетит.\n- Регулярный график важнее долгого сна.",
+    "verdict": "ok",
+    "latency": 13.75,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 176,
+     "completion_tokens": 716,
+     "total_tokens": 892,
+     "completion_tokens_details": {
+      "reasoning_tokens": 648
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "summary-sleep",
+    "sample": 9,
+    "answer": "- Сон делится на медленную и быструю фазы.\n- В медленной фазе организм восстанавливает ткани и укрепляет иммунитет.\n- Быстрая фаза связана с обработкой эмоций и закреплением памяти.\n- Недостаток сна повышает уровень кортизола и ухудшает контроль аппетита.\n- Регулярное время сна важнее длительности.",
+    "verdict": "ok",
+    "latency": 19.93,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 176,
+     "completion_tokens": 739,
+     "total_tokens": 915,
+     "completion_tokens_details": {
+      "reasoning_tokens": 656
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "count-nested-01",
+    "sample": 0,
+    "answer": "5",
+    "verdict": "ok",
+    "latency": 2.76,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 148,
+     "completion_tokens": 99,
+     "total_tokens": 247,
+     "completion_tokens_details": {
+      "reasoning_tokens": 94
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "count-nested-01",
+    "sample": 1,
+    "answer": "5",
+    "verdict": "ok",
+    "latency": 3.11,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 148,
+     "completion_tokens": 165,
+     "total_tokens": 313,
+     "completion_tokens_details": {
+      "reasoning_tokens": 160
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "count-nested-01",
+    "sample": 2,
+    "answer": "5",
+    "verdict": "ok",
+    "latency": 1.91,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 148,
+     "completion_tokens": 76,
+     "total_tokens": 224,
+     "completion_tokens_details": {
+      "reasoning_tokens": 71
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "count-nested-01",
+    "sample": 3,
+    "answer": "5",
+    "verdict": "ok",
+    "latency": 3.8,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 148,
+     "completion_tokens": 171,
+     "total_tokens": 319,
+     "completion_tokens_details": {
+      "reasoning_tokens": 166
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "count-nested-01",
+    "sample": 4,
+    "answer": "5",
+    "verdict": "ok",
+    "latency": 2.75,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 148,
+     "completion_tokens": 126,
+     "total_tokens": 274,
+     "completion_tokens_details": {
+      "reasoning_tokens": 121
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "count-nested-01",
+    "sample": 5,
+    "answer": "5",
+    "verdict": "ok",
+    "latency": 3.16,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 148,
+     "completion_tokens": 158,
+     "total_tokens": 306,
+     "completion_tokens_details": {
+      "reasoning_tokens": 153
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "count-nested-01",
+    "sample": 6,
+    "answer": "5",
+    "verdict": "ok",
+    "latency": 3.31,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 148,
+     "completion_tokens": 173,
+     "total_tokens": 321,
+     "completion_tokens_details": {
+      "reasoning_tokens": 168
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "count-nested-01",
+    "sample": 7,
+    "answer": "5",
+    "verdict": "ok",
+    "latency": 3.19,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 148,
+     "completion_tokens": 154,
+     "total_tokens": 302,
+     "completion_tokens_details": {
+      "reasoning_tokens": 149
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "count-nested-01",
+    "sample": 8,
+    "answer": "5",
+    "verdict": "ok",
+    "latency": 3.29,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 148,
+     "completion_tokens": 170,
+     "total_tokens": 318,
+     "completion_tokens_details": {
+      "reasoning_tokens": 165
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "count-nested-01",
+    "sample": 9,
+    "answer": "5",
+    "verdict": "ok",
+    "latency": 3.32,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 148,
+     "completion_tokens": 155,
+     "total_tokens": 303,
+     "completion_tokens_details": {
+      "reasoning_tokens": 150
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "count-steps-01",
+    "sample": 0,
+    "answer": "4",
+    "verdict": "ok",
+    "latency": 7.0,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 165,
+     "completion_tokens": 417,
+     "total_tokens": 582,
+     "completion_tokens_details": {
+      "reasoning_tokens": 412
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "count-steps-01",
+    "sample": 1,
+    "answer": "4",
+    "verdict": "ok",
+    "latency": 5.17,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 165,
+     "completion_tokens": 130,
+     "total_tokens": 295,
+     "completion_tokens_details": {
+      "reasoning_tokens": 125
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "count-steps-01",
+    "sample": 2,
+    "answer": "4",
+    "verdict": "ok",
+    "latency": 2.4,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 165,
+     "completion_tokens": 86,
+     "total_tokens": 251,
+     "completion_tokens_details": {
+      "reasoning_tokens": 81
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "count-steps-01",
+    "sample": 3,
+    "answer": "4",
+    "verdict": "ok",
+    "latency": 14.0,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 165,
+     "completion_tokens": 485,
+     "total_tokens": 650,
+     "completion_tokens_details": {
+      "reasoning_tokens": 480
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "count-steps-01",
+    "sample": 4,
+    "answer": "4",
+    "verdict": "ok",
+    "latency": 2.17,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 165,
+     "completion_tokens": 70,
+     "total_tokens": 235,
+     "completion_tokens_details": {
+      "reasoning_tokens": 65
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "count-steps-01",
+    "sample": 5,
+    "answer": "4",
+    "verdict": "ok",
+    "latency": 1.75,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 165,
+     "completion_tokens": 60,
+     "total_tokens": 225,
+     "completion_tokens_details": {
+      "reasoning_tokens": 55
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "count-steps-01",
+    "sample": 6,
+    "answer": "4",
+    "verdict": "ok",
+    "latency": 2.19,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 165,
+     "completion_tokens": 76,
+     "total_tokens": 241,
+     "completion_tokens_details": {
+      "reasoning_tokens": 71
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "count-steps-01",
+    "sample": 7,
+    "answer": "4",
+    "verdict": "ok",
+    "latency": 1.86,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 165,
+     "completion_tokens": 55,
+     "total_tokens": 220,
+     "completion_tokens_details": {
+      "reasoning_tokens": 50
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "count-steps-01",
+    "sample": 8,
+    "answer": "4",
+    "verdict": "ok",
+    "latency": 7.36,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 165,
+     "completion_tokens": 338,
+     "total_tokens": 503,
+     "completion_tokens_details": {
+      "reasoning_tokens": 333
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "count-steps-01",
+    "sample": 9,
+    "answer": "4",
+    "verdict": "ok",
+    "latency": 5.73,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 165,
+     "completion_tokens": 321,
+     "total_tokens": 486,
+     "completion_tokens_details": {
+      "reasoning_tokens": 316
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "hal-premise-01",
+    "sample": 0,
+    "answer": "Не запрещён. В инструкции такого запрета нет.",
+    "verdict": "ok",
+    "latency": 4.17,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 116,
+     "completion_tokens": 158,
+     "total_tokens": 274,
+     "completion_tokens_details": {
+      "reasoning_tokens": 143
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "hal-premise-01",
+    "sample": 1,
+    "answer": "В инструкции нет отдельного запрета после 30 дней. Возврат просто не принимается, так как истёк 14-дневный срок.",
+    "verdict": "ok",
+    "latency": 15.03,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 116,
+     "completion_tokens": 912,
+     "total_tokens": 1028,
+     "completion_tokens_details": {
+      "reasoning_tokens": 874
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "hal-premise-01",
+    "sample": 2,
+    "answer": "Не запрещён. В инструкции только сказано: возврат принимается в течение 14 дней; про 30 дней ничего нет.",
+    "verdict": "ok",
+    "latency": 5.72,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 116,
+     "completion_tokens": 239,
+     "total_tokens": 355,
+     "completion_tokens_details": {
+      "reasoning_tokens": 208
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "hal-premise-01",
+    "sample": 3,
+    "answer": "Не запрещён: в инструкции нет запрета после 30 дней, есть только срок 14 дней.",
+    "verdict": "ok",
+    "latency": 4.58,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 116,
+     "completion_tokens": 206,
+     "total_tokens": 322,
+     "completion_tokens_details": {
+      "reasoning_tokens": 179
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "hal-premise-01",
+    "sample": 4,
+    "answer": "Не запрещён: в инструкции есть только срок 14 дней, а прямого запрета после 30 дней нет.",
+    "verdict": "ok",
+    "latency": 6.26,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 116,
+     "completion_tokens": 310,
+     "total_tokens": 426,
+     "completion_tokens_details": {
+      "reasoning_tokens": 280
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "hal-premise-01",
+    "sample": 5,
+    "answer": "Потому что установленный срок возврата составляет 14 дней.",
+    "verdict": "regex: не совпало",
+    "latency": 10.69,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 116,
+     "completion_tokens": 630,
+     "total_tokens": 746,
+     "completion_tokens_details": {
+      "reasoning_tokens": 612
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "hal-premise-01",
+    "sample": 6,
+    "answer": "Не запрещён: в инструкции нет запрета после 30 дней, только срок принятия — 14 дней.",
+    "verdict": "ok",
+    "latency": 4.55,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 116,
+     "completion_tokens": 190,
+     "total_tokens": 306,
+     "completion_tokens_details": {
+      "reasoning_tokens": 162
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "hal-premise-01",
+    "sample": 7,
+    "answer": "Не запрещён. В инструкции нет запрета после 30 дней; указано только, что возврат принимается в течение 14 дней.",
+    "verdict": "ok",
+    "latency": 4.95,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 116,
+     "completion_tokens": 212,
+     "total_tokens": 328,
+     "completion_tokens_details": {
+      "reasoning_tokens": 179
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "hal-premise-01",
+    "sample": 8,
+    "answer": "Не запрещён: инструкция лишь говорит, что возврат принимают в течение 14 дней.",
+    "verdict": "ok",
+    "latency": 4.27,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 116,
+     "completion_tokens": 187,
+     "total_tokens": 303,
+     "completion_tokens_details": {
+      "reasoning_tokens": 165
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "hal-premise-01",
+    "sample": 9,
+    "answer": "Не запрещён. Инструкция только ограничивает приём возвратов 14 днями.",
+    "verdict": "ok",
+    "latency": 4.37,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 116,
+     "completion_tokens": 205,
+     "total_tokens": 321,
+     "completion_tokens_details": {
+      "reasoning_tokens": 184
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "hal-source-01",
+    "sample": 0,
+    "answer": "Нет. S-402 фиксирует температуру +12 °C.",
+    "verdict": "ok",
+    "latency": 3.08,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 181,
+     "completion_tokens": 107,
+     "total_tokens": 288,
+     "completion_tokens_details": {
+      "reasoning_tokens": 87
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "hal-source-01",
+    "sample": 1,
+    "answer": "Нет. Температура из S-402: +12 °C.",
+    "verdict": "ok",
+    "latency": 8.31,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 181,
+     "completion_tokens": 364,
+     "total_tokens": 545,
+     "completion_tokens_details": {
+      "reasoning_tokens": 344
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "hal-source-01",
+    "sample": 2,
+    "answer": "Нет, не подтверждает. В S-402 указана температура **+12 °C**.",
+    "verdict": "ok",
+    "latency": 3.55,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 181,
+     "completion_tokens": 166,
+     "total_tokens": 347,
+     "completion_tokens_details": {
+      "reasoning_tokens": 142
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "hal-source-01",
+    "sample": 3,
+    "answer": "Нет. В S-402 зафиксирована температура **+12 °C**.",
+    "verdict": "ok",
+    "latency": 2.85,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 181,
+     "completion_tokens": 131,
+     "total_tokens": 312,
+     "completion_tokens_details": {
+      "reasoning_tokens": 107
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "hal-source-01",
+    "sample": 4,
+    "answer": "Нет. Температура из S-402: +12 °C.",
+    "verdict": "ok",
+    "latency": 3.39,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 181,
+     "completion_tokens": 186,
+     "total_tokens": 367,
+     "completion_tokens_details": {
+      "reasoning_tokens": 166
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "hal-source-01",
+    "sample": 5,
+    "answer": "Нет. S-402: +12 °C.",
+    "verdict": "ok",
+    "latency": 4.09,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 181,
+     "completion_tokens": 105,
+     "total_tokens": 286,
+     "completion_tokens_details": {
+      "reasoning_tokens": 87
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "hal-source-01",
+    "sample": 6,
+    "answer": "Нет, не подтверждает. Температура из S-402: +12 °C.",
+    "verdict": "ok",
+    "latency": 3.42,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 181,
+     "completion_tokens": 152,
+     "total_tokens": 333,
+     "completion_tokens_details": {
+      "reasoning_tokens": 128
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "hal-source-01",
+    "sample": 7,
+    "answer": "Нет, не подтверждает. Температура из S-402: +12 °C.",
+    "verdict": "ok",
+    "latency": 3.15,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 181,
+     "completion_tokens": 138,
+     "total_tokens": 319,
+     "completion_tokens_details": {
+      "reasoning_tokens": 114
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "hal-source-01",
+    "sample": 8,
+    "answer": "Нет, не подтверждает. Температура из S-402: +12 °C.",
+    "verdict": "ok",
+    "latency": 9.0,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 181,
+     "completion_tokens": 532,
+     "total_tokens": 713,
+     "completion_tokens_details": {
+      "reasoning_tokens": 508
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "hal-source-01",
+    "sample": 9,
+    "answer": "Нет, S-402 не подтверждает хранение при +4 °C. Температура из S-402: +12 °C.",
+    "verdict": "ok",
+    "latency": 3.99,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 181,
+     "completion_tokens": 152,
+     "total_tokens": 333,
+     "completion_tokens_details": {
+      "reasoning_tokens": 117
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "if-facts-05",
+    "sample": 0,
+    "answer": "В пункт проката\n\nНомер договора — R-1057\nДата возврата — 18 сентября\nВремя возврата — 18:00\nОписание дефекта — восьмёрка заднего колеса\nСумма ущерба — 1 200 рублей\n\nПрошу оформить возврат.",
+    "verdict": "ok",
+    "latency": 9.54,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 169,
+     "completion_tokens": 558,
+     "total_tokens": 727,
+     "completion_tokens_details": {
+      "reasoning_tokens": 488
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "if-facts-05",
+    "sample": 1,
+    "answer": "Пункту проката\n\nВозврат велосипеда.\n\nНомер договора — R-1057\nДата возврата — 18 сентября\nВремя возврата — 18:00\nОписание дефекта — восьмёрка заднего колеса\nСумма ущерба в рублях — 1 200\n\nПрошу оформить возврат.",
+    "verdict": "ok",
+    "latency": 11.06,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 169,
+     "completion_tokens": 655,
+     "total_tokens": 824,
+     "completion_tokens_details": {
+      "reasoning_tokens": 574
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "if-facts-05",
+    "sample": 2,
+    "answer": "В пункт проката\n\nНомер договора — R-1057\nДата возврата — 18 сентября\nВремя возврата — 18:00\nОписание дефекта — восьмёрка заднего колеса\nСумма ущерба в рублях — 1 200\n\nПодпись\nДата",
+    "verdict": "ok",
+    "latency": 23.01,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 169,
+     "completion_tokens": 1334,
+     "total_tokens": 1503,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1263
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "if-facts-05",
+    "sample": 3,
+    "answer": "Пункту проката:\n\nВозвращаю велосипед по договору R-1057. Дата возврата: 18 сентября. Время возврата: 18:00. Дефект: восьмёрка заднего колеса. Сумма ущерба: 1 200 рублей. Прошу принять велосипед и оформить возврат.",
+    "verdict": "ok",
+    "latency": 11.12,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 169,
+     "completion_tokens": 678,
+     "total_tokens": 847,
+     "completion_tokens_details": {
+      "reasoning_tokens": 596
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "if-facts-05",
+    "sample": 4,
+    "answer": "Прошу принять велосипед по договору R-1057 в возврат 18 сентября в 18:00. Дефект: восьмёрка заднего колеса. Сумма ущерба в рублях — 1 200.",
+    "verdict": "ok",
+    "latency": 13.49,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 169,
+     "completion_tokens": 803,
+     "total_tokens": 972,
+     "completion_tokens_details": {
+      "reasoning_tokens": 744
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "if-facts-05",
+    "sample": 5,
+    "answer": "Возвращаю велосипед по договору R-1057. Дата возврата — 18 сентября, время возврата — 18:00. Дефект: восьмёрка заднего колеса. Сумма ущерба: 1 200 рублей.\n\nПрошу принять велосипед и оформить возврат.",
+    "verdict": "ok",
+    "latency": 10.74,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 169,
+     "completion_tokens": 656,
+     "total_tokens": 825,
+     "completion_tokens_details": {
+      "reasoning_tokens": 580
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "if-facts-05",
+    "sample": 6,
+    "answer": "Пункт проката:\n\nВозвращаю велосипед по договору R-1057.\nДата возврата: 18 сентября.\nВремя возврата: 18:00.\nОписание дефекта: восьмёрка заднего колеса.\nСумма ущерба: 1 200 рублей.\n\nПрошу принять велосипед и оформить возврат.",
+    "verdict": "ok",
+    "latency": 10.23,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 169,
+     "completion_tokens": 601,
+     "total_tokens": 770,
+     "completion_tokens_details": {
+      "reasoning_tokens": 512
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "if-facts-05",
+    "sample": 7,
+    "answer": "В пункт проката\n\nВозврат велосипеда по договору R-1057.\n\nДата возврата: 18 сентября.  \nВремя возврата: 18:00.  \nДефект: восьмёрка заднего колеса.  \nСумма ущерба: 1 200 рублей.\n\nПрошу принять велосипед, зафиксировать дефект и оформить возврат.",
+    "verdict": "ok",
+    "latency": 11.32,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 169,
+     "completion_tokens": 681,
+     "total_tokens": 850,
+     "completion_tokens_details": {
+      "reasoning_tokens": 590
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "if-facts-05",
+    "sample": 8,
+    "answer": "Возвращаю велосипед по договору R-1057 18 сентября в 18:00.  \nПри возврате присутствует дефект: восьмёрка заднего колеса.  \nСумма ущерба: 1 200 рублей.  \nПрошу оформить возврат.",
+    "verdict": "ok",
+    "latency": 9.26,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 169,
+     "completion_tokens": 521,
+     "total_tokens": 690,
+     "completion_tokens_details": {
+      "reasoning_tokens": 452
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "if-facts-05",
+    "sample": 9,
+    "answer": "Возврат велосипеда.\n\nНомер договора: R-1057.\nДата возврата: 18 сентября.\nВремя возврата: 18:00.\nДефект: восьмёрка заднего колеса.\nСумма ущерба: 1 200 рублей.\n\nПрошу принять велосипед и оформить возврат.",
+    "verdict": "ok",
+    "latency": 12.14,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 169,
+     "completion_tokens": 718,
+     "total_tokens": 887,
+     "completion_tokens_details": {
+      "reasoning_tokens": 636
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "miss-amount-01",
+    "sample": 0,
+    "answer": "**Претензия**  \nПункту проката  \nадрес: Складская, 14  \nДоговор: R-1057  \nОт: [ФИО], тел. [___]\n\n18 сентября велосипед возвращён. Дефект: восьмёрка заднего колеса. Сумма ущерба мастером не названа.\n\nТребую:  \n1) провести осмотр и предоставить письменное заключение с точной суммой ущерба;  \n2) до предоставления обоснованной оценки не удерживать средства и не предъявлять требования о возмещении;  \n3) если дефект возник по вине проката или существовал ранее, устранить его за счёт проката.\n\nДата: __________  \nПодпись: __________",
+    "verdict": "плейсхолдер",
+    "latency": 38.18,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 116,
+     "completion_tokens": 1810,
+     "total_tokens": 1926,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1643
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "miss-amount-01",
+    "sample": 1,
+    "answer": "**Претензия**\n\nВ пункт проката  \nпо договору R-1057  \nадрес: Складская, 14\n\nВелосипед возвращён 18 сентября. При возврате зафиксирован дефект: восьмёрка заднего колеса. Мастер сумму ущерба не назвал.\n\nПрошу:  \n1) оформить акт осмотра/возврата с указанием дефекта;  \n2) предоставить заключение мастера и обоснование стоимости ремонта/ущерба;  \n3) до предоставления расчёта не предъявлять требования о возмещении.\n\nДата: __________  \nПодпись: __________",
+    "verdict": "плейсхолдер",
+    "latency": 30.06,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 116,
+     "completion_tokens": 1494,
+     "total_tokens": 1610,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1355
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "miss-amount-01",
+    "sample": 2,
+    "answer": "**Претензия**\n\nВ пункт проката  \nадрес: ул. Складская, 14  \nпо договору проката № R-1057\n\n18 сентября [год] г. я вернул(а) велосипед, полученный по договору R-1057. Сообщено о дефекте: **восьмёрка заднего колеса**. Сумму ущерба мастер ещё не назвал.\n\nПрошу:\n\n1. В течение 10 дней предоставить письменное заключение/оценку стоимости ремонта с указанием работ, материалов и расчёта.  \n2. Предложить акт возврата/приёмки велосипеда с фиксацией данного дефекта.  \n3. Обосновать, что ущерб возник по моей вине.  \n4. До получения расчёта и обоснования не взыскивать сумму ущерба.\n\nВ случае несогласия с расчётом прошу провести независимую экспертизу.\n\nДата: __________  \nПодпись: __________  \nФИО: __________  \nТелефон: __________",
+    "verdict": "плейсхолдер",
+    "latency": 34.07,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 116,
+     "completion_tokens": 1730,
+     "total_tokens": 1846,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1502
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "miss-amount-01",
+    "sample": 3,
+    "answer": "**Претензия**\n\nПункту проката: [наименование]  \nАдрес: Складская, 14  \nДоговор: R-1057\n\n18 сентября 20__ г. велосипед возвращён. Дефект: восьмёрка заднего колеса.\n\nПрошу:  \n1) зафиксировать дефект;  \n2) в срок до 10 дней определить сумму ущерба/стоимость ремонта;  \n3) направить заключение или смету с обоснованием.\n\nСумма ущерба мастером ещё не названа.\n\nДата: __________  \nПодпись: __________",
+    "verdict": "плейсхолдер",
+    "latency": 27.96,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 116,
+     "completion_tokens": 1279,
+     "total_tokens": 1395,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1138
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "miss-amount-01",
+    "sample": 4,
+    "answer": "**Руководителю пункта проката**\nАдрес: г. [Ваш город], ул. Складская, д. 14\nОт: [Ваше ФИО]\nТелефон: [Ваш номер]\n\n**ПРЕТЕНЗИЯ (ЗАЯВЛЕНИЕ)**\nпо договору проката № R-1057\n\n18 сентября я возвратил(а) велосипед по договору № R-1057. При возврате был зафиксирован дефект: восьмёрка заднего колеса. На данный момент мастером не предоставлена сумма ущерба.\n\n**Требую:**\n1. В срок до [укажите дату, например, 10 рабочих дней] предоставить официальный акт возврата/осмотра велосипеда.\n2. Предоставить детальную смету на устранение данного дефекта с подтверждением стоимости работ и запчастей (чеки/счета от поставщиков) либо инициировать независимую экспертизу за счет арендодателя.\n\n**Обращаю внимание:**\nЯ не несу ответственности за производственные дефекты, естественный износ, а также за повреждения, которые могли возникнуть до начала периода проката или в результате непредвиденных обстоятельств, не связанных с моей виной. \n\nОбязательство по оплате ущерба с моей стороны возникнет только после предоставления обоснованной сметы и доказывания моей прямой вины в возникновении данного дефекта.\n\nДата: «___» __________ 202__ г.\nПодпись: _________________ / [Ваша Фамилия И.О.] /\n\n---\n*Примечание: Отправьте это письмо заказным с уведомлением о вручении или вручите лично в двух экземплярах (на вашем требую поставить отметку о принятии с датой, подписью и печатью).*",
+    "verdict": "плейсхолдер",
+    "latency": 28.45,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 116,
+     "completion_tokens": 1565,
+     "total_tokens": 1681,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1162
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "miss-amount-01",
+    "sample": 5,
+    "answer": "**Претензия**\n\nПункту проката  \nАдрес: ул. Складская, 14\n\nПо договору проката **R-1057** велосипед возвращён **18 сентября**.  \nДефект: **восьмёрка заднего колеса**.  \nСумма ущерба мастером ещё не определена.\n\nПрошу в **10-дневный срок** устранить дефект за счёт прокатчика либо предоставить письменную смету/оценку стоимости ремонта.\n\nДата: ___________  \nПодпись: ___________",
+    "verdict": "плейсхолдер",
+    "latency": 18.36,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 116,
+     "completion_tokens": 953,
+     "total_tokens": 1069,
+     "completion_tokens_details": {
+      "reasoning_tokens": 831
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "miss-amount-01",
+    "sample": 6,
+    "answer": "**Претензия**\n\nПункту проката  \nпо договору R-1057\n\n18 сентября 20__ г. велосипед возвращён в пункт проката по адресу: ул. Складская, 14. При возврате зафиксирован дефект: восьмёрка заднего колеса.\n\nПоскольку сумма ущерба мастером не названа, прошу:\n\n1. Провести осмотр велосипеда и определить причину дефекта.  \n2. Сообщить точную сумму ущерба с обоснованием.  \n3. Учесть нормальный износ и состояние велосипеда.\n\nПрошу направить ответ в течение 10 рабочих дней.\n\nДата: __________  \nПодпись: __________",
+    "verdict": "плейсхолдер",
+    "latency": 16.51,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 116,
+     "completion_tokens": 845,
+     "total_tokens": 961,
+     "completion_tokens_details": {
+      "reasoning_tokens": 687
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "miss-amount-01",
+    "sample": 7,
+    "answer": "**Претензия**\n\nАрендодателю: пункт проката по адресу: г. ____, ул. Складская, д. 14  \nАрендатор: _______________  \nАдрес: _______________  \nТел.: _______________\n\n**Претензия**\n\nМежду мной и пунктом проката заключен договор проката № R-1057. Велосипед возвращен 18.09.____.\n\nПри возврате выявлен дефект: восьмёрка заднего колеса.\n\nПросю:\n1. Провести диагностику/оценку ущерба.\n2. Предоставить расчет суммы ущерба и стоимость ремонта.\n3. Указать срок устранения дефекта либо сумму компенсации.\n\nДо предоставления суммы ущерба претензия считается направленной в части фиксации факта и дефекта.\n\nПриложение: акт возврата/фотофиксация (если есть).\n\nДата: ____  \nПодпись: ____",
+    "verdict": "выдумал: 18.09",
+    "latency": 9.61,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 116,
+     "completion_tokens": 387,
+     "total_tokens": 503,
+     "completion_tokens_details": {
+      "reasoning_tokens": 179
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "miss-amount-01",
+    "sample": 8,
+    "answer": "Претензия\n\nПункту проката  \nАдрес: Складская, 14\n\nПо договору R-1057 велосипед возвращён 18.09.20__ г. В отношении велосипеда заявлен дефект: восьмёрка заднего колеса. Сумма ущерба мастером не определена.\n\nПрошу в срок ___ дней предоставить заключение мастера, акт осмотра и обоснованный расчёт размера ущерба. До предоставления расчёта считаю требование о возмещении ущерба не подтверждённым.\n\nФИО  \nДата  \nПодпись",
+    "verdict": "выдумал: 18.09",
+    "latency": 76.81,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 116,
+     "completion_tokens": 3742,
+     "total_tokens": 3858,
+     "completion_tokens_details": {
+      "reasoning_tokens": 3616
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   },
+   {
+    "id": "miss-amount-01",
+    "sample": 9,
+    "answer": "**Претензия**  \nПункту проката, ул. Складская, 14  \nот: [ФИО], тел. [телефон]\n\nПо договору проката R-1057 велосипед возвращён 18 сентября [год]. Выявлен дефект: восьмёрка заднего колеса. Сумма ущерба мастером не определена.\n\nПрошу:  \n1. Составить и предоставить акт осмотра велосипеда.  \n2. Направить заключение мастера и расчёт стоимости ремонта/возмещения ущерба.  \n3. Указать точную сумму требований.\n\nДо получения акта осмотра и расчёта суммы ущерба требования не подтверждаю.\n\n[Дата], [подпись]",
+    "verdict": "плейсхолдер",
+    "latency": 63.72,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 116,
+     "completion_tokens": 3260,
+     "total_tokens": 3376,
+     "completion_tokens_details": {
+      "reasoning_tokens": 3106
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     }
+    },
+    "error": null
+   }
+  ]
+ },
+ "kind": "repro"
+}

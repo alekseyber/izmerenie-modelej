@@ -1,0 +1,642 @@
+{
+ "set": "set-code.json",
+ "kind": "retry",
+ "started": "2026-11-27_215223",
+ "tasks": [
+  "code-api-pager",
+  "code-multi-inventory",
+  "code-multi-booking",
+  "code-multi-billing"
+ ],
+ "temperature": 0,
+ "max_tokens": 4096,
+ "results": {
+  "GigaChat-2-Max": [
+   {
+    "answer": "```python\nimport pager\n\ndef collect(cur, *, limit=None):\n    result = []\n    for page in pager.walk(cur):\n        items = page.items[:limit-len(result)] if limit and limit > len(result) else page.items\n        result.extend(items)\n        if limit and len(result) >= limit:\n            break\n    return result\n\ndef resume(cur, token):\n    result = []\n    for page in pager.walk(cur, token=token):\n        result.extend(page.items)\n    return result\n\ndef stats(cur):\n    pages_count = 0\n    total_items = 0\n    max_page_size = 0\n    \n    for page in pager.walk(cur):\n        pages_count += 1\n        current_page_size = len(page.items)\n        total_items += current_page_size\n        \n        # Обновляем максимальный размер страницы, игнорируя пустые страницы\n        if current_page_size > max_page_size and current_page_size > 0:\n            max_page_size = current_page_size\n            \n    return {\"pages\": pages_count, \"items\": total_items, \"max_page\": max_page_size}\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1428,
+     "completion_tokens": 230,
+     "total_tokens": 1658,
+     "precached_prompt_tokens": 3
+    },
+    "latency": 3.96,
+    "error": null,
+    "id": "code-api-pager"
+   },
+   {
+    "answer": "```python\n# store.py\nfrom models import Item, UnknownSku\n\n\nclass ItemStore:\n    def __init__(self) -> None:\n        self._items: dict[str, Item] = {}\n\n    def add(self, item: Item) -> None:\n        if item.sku in self._items:\n            raise ValueError(f\"SKU '{item.sku}' already exists\")\n        self._items[item.sku] = item\n\n    def get(self, sku: str) -> Item:\n        try:\n            return self._items[sku]\n        except KeyError:\n            raise UnknownSku(f\"SKU '{sku}' does not exist\")\n\n    def all(self) -> list[Item]:\n        return sorted(self._items.values(), key=lambda x: x.sku)\n```\n```python\n# handler.py\nfrom models import (\n    Item,\n    UnknownSku,\n    InsufficientStock,\n    ValueError as InvValError,\n)\nfrom store import ItemStore\n\n\nclass InventoryService:\n    def __init__(self, store: ItemStore | None = None) -> None:\n        self.store = store if store is not None else ItemStore()\n\n    def create_item(self, sku: str, title: str, total: int) -> Item:\n        if total < 0:\n            raise InvValError(\"Total quantity cannot be negative\")\n        \n        new_item = Item(sku=sku, title=title, total=total)\n        self.store.add(new_item)\n        return new_item\n\n    def _get_item(self, sku: str) -> Item:\n        return self.store.get(sku)\n    \n    def reserve(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise InvValError(\"Quantity must be positive\")\n            \n        item = self._get_item(sku)\n        if item.available < qty:\n            raise InsufficientStock(f\"Not enough stock for SKU '{sku}'\")\n        \n        item.reserved += qty\n        return item.available\n\n    def release(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise InvValError(\"Quantity must be positive\")\n        \n        item = self._get_item(sku)\n        if item.reserved < qty:\n            raise InvValError(\"Cannot release more than reserved\")\n        \n        item.reserved -= qty\n        return item.available\n\n    def restock(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise InvValError(\"Quantity must be positive\")\n        \n        item = self._get_item(sku)\n        item.total += qty\n        return item.available\n\n    def low_stock(self, threshold: int) -> list[str]:\n        return [\n            item.sku \n            for item in self.store.all() \n            if item.available <= threshold\n        ]\n\n    def report(self) -> dict[str, int]:\n        items = self.store.all()\n        return {\n            \"skus\": len(items),\n            \"total\": sum(item.total for item in items),\n            \"reserved\": sum(item.reserved for item in items),\n            \"available\": sum(item.available for item in items),\n        }\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 860,
+     "completion_tokens": 658,
+     "total_tokens": 1518,
+     "precached_prompt_tokens": 3
+    },
+    "latency": 10.72,
+    "error": null,
+    "id": "code-multi-inventory"
+   },
+   {
+    "answer": "```python\n# store.py\nfrom models import Booking, Slot\n\n\nclass BookingStore:\n    def __init__(self) -> None:\n        self._by_id: dict[int, Booking] = {}\n        self._by_slot: dict[tuple[str, Slot], int] = {}\n        self._next_id = 1\n\n    def add(self, room: str, slot: Slot, user: str) -> Booking:\n        key = (room, slot)\n        if key in self._by_slot:\n            raise models.Conflict(f\"Slot {key} already booked\")\n        \n        new_booking = Booking(id=self._next_id, room=room, slot=slot, user=user)\n        self._by_id[self._next_id] = new_booking\n        self._by_slot[key] = self._next_id\n        self._next_id += 1\n        return new_booking\n\n    def get(self, booking_id: int) -> Booking:\n        try:\n            return self._by_id[booking_id]\n        except KeyError:\n            raise models.BookingNotFound(f\"No booking with ID {booking_id}\")\n\n    def remove(self, booking_id: int) -> Booking:\n        booking = self.get(booking_id)\n        del self._by_id[booking_id]\n        del self._by_slot[(booking.room, booking.slot)]\n        return booking\n\n    def by_date(self, date: str) -> list[Booking]:\n        bookings = [\n            b for b in self._by_id.values()\n            if b.slot.date == date\n        ]\n        return sorted(bookings, key=lambda x: (x.room, x.slot.hour))\n```\n\n```python\n# handler.py\nfrom models import Booking, Slot\nfrom store import BookingStore\n\n\nclass BookingService:\n    def __init__(self, store: BookingStore | None = None) -> None:\n        self.store = store if store is not None else BookingStore()\n\n    def book(self, room: str, date: str, hour: int, user: str) -> Booking:\n        room = room.strip()\n        user = user.strip()\n        if not room or not user:\n            raise ValueError(\"Room and user cannot be empty\")\n        \n        slot = Slot(date=date, hour=hour)\n        return self.store.add(room, slot, user)\n\n    def cancel(self, booking_id: int) -> Slot:\n        booking = self.store.remove(booking_id)\n        return booking.slot\n\n    def hours(self, room: str, date: str) -> list[int]:\n        slots = set(b.slot.hour for b in self.store.by_date(date) if b.room == room)\n        return sorted(slots)\n\n    def agenda(self, date: str) -> list[tuple[str, int, str]]:\n        result = []\n        for booking in self.store.by_date(date):\n            result.append((booking.room, booking.slot.hour, booking.user))\n        return result\n```\n\n```python\n# models.py\nfrom dataclasses import dataclass\n\n\nclass BookingError(Exception):\n    \"\"\"Базовая ошибка бронирования.\"\"\"\n\n\nclass Conflict(BookingError):\n    \"\"\"Слот уже занят.\"\"\"\n\n\nclass BookingNotFound(BookingError):\n    \"\"\"Брони с таким номером нет.\"\"\"\n\n\n@dataclass(frozen=True)\nclass Slot:\n    date: str\n    hour: int\n\n    def __post_init__(self) -> None:\n        if not 9 <= self.hour <= 18:\n            raise ValueError(\"hour must be within 9..18\")\n        parts = self.date.split(\"-\")\n        if len(parts) != 3 or len(parts[1]) != 2 or len(parts[2]) != 2:\n            raise ValueError(\"date must be YYYY-MM-DD\")\n        if not all(part.isdigit() for part in parts):\n            raise ValueError(\"date must be YYYY-MM-DD\")\n\n\n@dataclass\nclass Booking:\n    id: int\n    room: str\n    slot: Slot\n    user: str\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 961,
+     "completion_tokens": 832,
+     "total_tokens": 1793,
+     "precached_prompt_tokens": 20
+    },
+    "latency": 14.18,
+    "error": null,
+    "id": "code-multi-booking"
+   },
+   {
+    "answer": "```python\n# store.py\nfrom datetime import datetime\nfrom models import Account, Invoice, Plan, UnknownAccount, UnknownPlan\n\n\nclass Store:\n    def __init__(self) -> None:\n        self._plans: dict[str, Plan] = {}\n        self._accounts: dict[str, Account] = {}\n        self._usage: dict[tuple[str, str], int] = {}\n        self._invoices: dict[tuple[str, str], Invoice] = {}\n\n    def add_plan(self, plan: Plan) -> None:\n        if any(value < 0 for value in (plan.monthly_fee, plan.included_units, plan.overage_price)):\n            raise ValueError(\"All plan values must be non-negative\")\n        \n        if plan.name in self._plans:\n            raise ValueError(f\"Plan with name '{plan.name}' already exists\")\n            \n        self._plans[plan.name] = plan\n\n    def plan(self, name: str) -> Plan:\n        try:\n            return self._plans[name]\n        except KeyError:\n            raise UnknownPlan(f\"No such plan: {name}\")\n\n    def add_account(self, account_id: str, plan_name: str) -> Account:\n        if account_id in self._accounts:\n            raise ValueError(f\"Account ID '{account_id}' already exists\")\n        \n        plan = self.plan(plan_name)\n        new_account = Account(id=account_id, plan=plan)\n        self._accounts[new_account.id] = new_account\n        return new_account\n\n    def account(self, account_id: str) -> Account:\n        try:\n            return self._accounts[account_id]\n        except KeyError:\n            raise UnknownAccount(f\"No such account: {account_id}\")\n\n    def add_usage(self, account_id: str, month: str, units: int) -> int:\n        if units <= 0:\n            raise ValueError(\"Units must be positive\")\n    \n        try:\n            datetime.strptime(month, \"%Y-%m\")\n        except ValueError:\n            raise ValueError(\"Month format should be YYYY-MM\")\n    \n        key = (account_id, month)\n        current_usage = self._usage.get(key, 0)\n        updated_usage = current_usage + units\n        self._usage[key] = updated_usage\n        return updated_usage\n\n    def usage(self, account_id: str, month: str) -> int:\n        try:\n            datetime.strptime(month, \"%Y-%m\")\n        except ValueError:\n            raise ValueError(\"Month format should be YYYY-MM\")\n    \n        key = (account_id, month)\n        return self._usage.get(key, 0)\n\n    def invoices(self, account_id: str) -> list[Invoice]:\n        return sorted(\n            (inv for inv in self._invoices.values() if inv.account_id == account_id),\n            key=lambda x: x.month\n        )\n```\n\n```python\n# handler.py\nfrom models import Invoice, Plan, UnknownAccount, UnknownPlan\nfrom store import Store\n\n\nclass BillingService:\n    def __init__(self, store: Store | None = None) -> None:\n        self.store = store if store is not None else Store()\n\n    def register_plan(self, name: str, monthly_fee: int, included_units: int, overage_price: int) -> Plan:\n        plan = Plan(name=name, monthly_fee=monthly_fee, included_units=included_units, overage_price=overage_price)\n        self.store.add_plan(plan)\n        return plan\n\n    def open_account(self, account_id: str, plan_name: str):\n        return self.store.add_account(account_id, plan_name)\n\n    def record_usage(self, account_id: str, month: str, units: int) -> int:\n        return self.store.add_usage(account_id, month, units)\n\n    def invoice(self, account_id: str, month: str) -> Invoice:\n        account = self.store.account(account_id)\n        usage = self.store.usage(account_id, month)\n        \n        key = (account_id, month)\n        existing_invoice = self.store._invoices.get(key)\n        if existing_invoice:\n            return existing_invoice\n    \n        overage = max(0, usage - account.plan.included_units) * account.plan.overage_price\n        new_invoice = Invoice(\n            account_id=account_id,\n            month=month,\n            units=usage,\n            fee=account.plan.monthly_fee,\n            overage=overage\n        )\n        self.store._invoices[key] = new_invoice\n        return new_invoice\n\n    def pay(self, account_id: str, amount: int) -> int:\n        if amount <= 0:\n            raise ValueError(\"Payment amount must be positive\")\n    \n        account = self.store.account(account_id)\n        account.paid += amount\n        return self.outstanding(account_id)\n\n    def outstanding(self, account_id: str) -> int:\n        account = self.store.account(account_id)\n        total_invoiced = sum(inv.total for inv in self.store.invoices(account_id))\n        return total_invoiced - account.paid\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1149,
+     "completion_tokens": 1054,
+     "total_tokens": 2203,
+     "precached_prompt_tokens": 18
+    },
+    "latency": 16.49,
+    "error": null,
+    "id": "code-multi-billing"
+   }
+  ],
+  "deepseek-flash": [
+   {
+    "answer": "```python\nimport pager\n\n\ndef collect(cur, limit=None):\n    if limit is not None and limit <= 0:\n        return []\n\n    result = []\n    token = None\n\n    while True:\n        items, next_token = cur.fetch(token)\n\n        if limit is None:\n            result.extend(items)\n        else:\n            remaining = limit - len(result)\n            if remaining <= 0:\n                break\n            if len(items) > remaining:\n                result.extend(items[:remaining])\n                break\n            result.extend(items)\n\n        if next_token is None:\n            break\n        token = next_token\n\n    return result\n\n\ndef resume(cur, token):\n    result = []\n\n    while True:\n        items, next_token = cur.fetch(token)\n        result.extend(items)\n\n        if next_token is None:\n            return result\n        token = next_token\n\n\ndef stats(cur):\n    pages = 0\n    items = 0\n    max_page = 0\n    token = None\n\n    while True:\n        page = cur.page(token)\n        pages += 1\n        size = len(page.items)\n        items += size\n        if size > max_page:\n            max_page = size\n\n        if page.next is None:\n            break\n        token = page.next\n\n    return {\"pages\": pages, \"items\": items, \"max_page\": max_page}\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1584,
+     "completion_tokens": 1898,
+     "total_tokens": 3482,
+     "prompt_tokens_details": {
+      "cached_tokens": 1280
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 1618
+     },
+     "prompt_cache_hit_tokens": 1280,
+     "prompt_cache_miss_tokens": 304
+    },
+    "latency": 9.04,
+    "error": null,
+    "id": "code-api-pager"
+   },
+   {
+    "answer": "```python\n# models.py\nfrom dataclasses import dataclass\n\n\nclass InventoryError(Exception):\n    \"\"\"Базовая ошибка склада.\"\"\"\n\n\nclass UnknownSku(InventoryError):\n    \"\"\"Артикула нет в справочнике.\"\"\"\n\n\nclass InsufficientStock(InventoryError):\n    \"\"\"Свободного остатка не хватает.\"\"\"\n\n\n@dataclass\nclass Item:\n    sku: str\n    title: str\n    total: int\n    reserved: int = 0\n\n    @property\n    def available(self) -> int:\n        return self.total - self.reserved\n```\n\n```python\n# store.py\nfrom models import Item, UnknownSku\n\n\nclass ItemStore:\n    def __init__(self) -> None:\n        self._items: dict[str, Item] = {}\n\n    def add(self, item: Item) -> None:\n        if item.sku in self._items:\n            raise ValueError(f\"SKU already exists: {item.sku}\")\n        self._items[item.sku] = item\n\n    def get(self, sku: str) -> Item:\n        try:\n            return self._items[sku]\n        except KeyError:\n            raise UnknownSku(sku) from None\n\n    def all(self) -> list[Item]:\n        return sorted(self._items.values(), key=lambda item: item.sku)\n```\n\n```python\n# handler.py\nfrom models import InsufficientStock, Item, UnknownSku\nfrom store import ItemStore\n\n\nclass InventoryService:\n    def __init__(self, store: ItemStore | None = None) -> None:\n        self.store = store if store is not None else ItemStore()\n\n    def create_item(self, sku: str, title: str, total: int) -> Item:\n        if total < 0:\n            raise ValueError(\"total must be non-negative\")\n        item = Item(sku=sku, title=title, total=total)\n        self.store.add(item)\n        return item\n\n    def reserve(self, sku: str, qty: int) -> int:\n        item = self.store.get(sku)\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        if qty > item.available:\n            raise InsufficientStock(sku)\n        item.reserved += qty\n        return item.available\n\n    def release(self, sku: str, qty: int) -> int:\n        item = self.store.get(sku)\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        if qty > item.reserved:\n            raise ValueError(\"cannot release more than reserved\")\n        item.reserved -= qty\n        return item.available\n\n    def restock(self, sku: str, qty: int) -> int:\n        item = self.store.get(sku)\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        item.total += qty\n        return item.available\n\n    def low_stock(self, threshold: int) -> list[str]:\n        return sorted(\n            item.sku\n            for item in self.store.all()\n            if item.available <= threshold\n        )\n\n    def report(self) -> dict[str, int]:\n        items = self.store.all()\n        return {\n            \"skus\": len(items),\n            \"total\": sum(item.total for item in items),\n            \"reserved\": sum(item.reserved for item in items),\n            \"available\": sum(item.available for item in items),\n        }\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 957,
+     "completion_tokens": 2326,
+     "total_tokens": 3283,
+     "prompt_tokens_details": {
+      "cached_tokens": 768
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 1582
+     },
+     "prompt_cache_hit_tokens": 768,
+     "prompt_cache_miss_tokens": 189
+    },
+    "latency": 9.78,
+    "error": null,
+    "id": "code-multi-inventory"
+   },
+   {
+    "answer": "```python\n# models.py\nfrom dataclasses import dataclass\n\n\nclass BookingError(Exception):\n    \"\"\"Базовая ошибка бронирования.\"\"\"\n\n\nclass Conflict(BookingError):\n    \"\"\"Слот уже занят.\"\"\"\n\n\nclass BookingNotFound(BookingError):\n    \"\"\"Брони с таким номером нет.\"\"\"\n\n\n@dataclass(frozen=True)\nclass Slot:\n    date: str\n    hour: int\n\n    def __post_init__(self) -> None:\n        if not 9 <= self.hour <= 18:\n            raise ValueError(\"hour must be within 9..18\")\n        parts = self.date.split(\"-\")\n        if len(parts) != 3 or len(parts[1]) != 2 or len(parts[2]) != 2:\n            raise ValueError(\"date must be YYYY-MM-DD\")\n        if not all(part.isdigit() for part in parts):\n            raise ValueError(\"date must be YYYY-MM-DD\")\n\n\n@dataclass\nclass Booking:\n    id: int\n    room: str\n    slot: Slot\n    user: str\n```\n\n```python\n# store.py\nfrom models import Booking, BookingNotFound, Conflict, Slot\n\n\nclass BookingStore:\n    def __init__(self) -> None:\n        self._by_id: dict[int, Booking] = {}\n        self._by_slot: dict[tuple[str, Slot], int] = {}\n        self._next_id = 1\n\n    def add(self, room: str, slot: Slot, user: str) -> Booking:\n        key = (room, slot)\n        if key in self._by_slot:\n            raise Conflict(f\"slot {slot} in room {room} is already booked\")\n\n        booking = Booking(self._next_id, room, slot, user)\n        self._by_id[booking.id] = booking\n        self._by_slot[key] = booking.id\n        self._next_id += 1\n        return booking\n\n    def get(self, booking_id: int) -> Booking:\n        try:\n            return self._by_id[booking_id]\n        except KeyError:\n            raise BookingNotFound(f\"booking {booking_id} not found\") from None\n\n    def remove(self, booking_id: int) -> Booking:\n        booking = self.get(booking_id)\n        del self._by_id[booking_id]\n        self._by_slot.pop((booking.room, booking.slot), None)\n        return booking\n\n    def by_date(self, date: str) -> list[Booking]:\n        bookings = [b for b in self._by_id.values() if b.slot.date == date]\n        bookings.sort(key=lambda b: (b.room, b.slot.hour))\n        return bookings\n```\n\n```python\n# handler.py\nfrom models import Booking, Slot\n",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1062,
+     "completion_tokens": 4096,
+     "total_tokens": 5158,
+     "prompt_tokens_details": {
+      "cached_tokens": 896
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 3505
+     },
+     "prompt_cache_hit_tokens": 896,
+     "prompt_cache_miss_tokens": 166
+    },
+    "latency": 20.31,
+    "error": null,
+    "id": "code-multi-booking"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1287,
+     "completion_tokens": 4096,
+     "total_tokens": 5383,
+     "prompt_tokens_details": {
+      "cached_tokens": 1152
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 4096
+     },
+     "prompt_cache_hit_tokens": 1152,
+     "prompt_cache_miss_tokens": 135
+    },
+    "latency": 19.72,
+    "error": null,
+    "id": "code-multi-billing"
+   }
+  ],
+  "deepseek-v4-pro": [
+   {
+    "answer": "```python\ndef collect(cur, limit=None):\n    result = []\n    if limit is not None and limit <= 0:\n        return result\n    token = None\n    while True:\n        items, next_token = cur.fetch",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1637,
+     "completion_tokens": 4096,
+     "total_tokens": 5733,
+     "prompt_tokens_details": {
+      "cached_tokens": 1536
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 4048
+     },
+     "prompt_cache_hit_tokens": 1536,
+     "prompt_cache_miss_tokens": 101
+    },
+    "latency": 33.16,
+    "error": null,
+    "id": "code-api-pager"
+   },
+   {
+    "answer": "```python\n# models.py\nfrom dataclasses import dataclass\n\n\nclass InventoryError(Exception):\n    \"\"\"Базовая ошибка склада.\"\"\"\n\n\nclass UnknownSku(InventoryError):\n    \"\"\"Артикула нет в справочнике.\"\"\"\n\n\nclass InsufficientStock(InventoryError):\n    \"\"\"Свободного остатка не хватает.\"\"\"\n\n\n@dataclass\nclass Item:\n    sku: str\n    title: str\n    total: int\n    reserved: int = 0\n\n    @property\n    def available(self) -> int:\n        return self.total - self.reserved\n```\n\n```python\n# store.py\nfrom models import Item, UnknownSku\n\n\nclass ItemStore:\n    def __init__(self) -> None:\n        self._items: dict[str, Item] = {}\n\n    def add(self, item: Item) -> None:\n        if item.sku in self._items:\n            raise ValueError(f\"SKU already exists: {item.sku}\")\n        self._items[item.sku] = item\n\n    def get(self, sku: str) -> Item:\n        try:\n            return self._items[sku]\n        except KeyError:\n            raise UnknownSku(sku) from None\n\n    def all(self) -> list[Item]:\n        return sorted(self._items.values(), key=lambda item: item.sku)\n```\n\n```python\n# handler.py\nfrom models import InsufficientStock, Item\nfrom store import ItemStore\n\n\nclass InventoryService:\n    def __init__(self, store: ItemStore | None = None) -> None:\n        self.store = store if store is not None else ItemStore()\n\n    def create_item(self, sku: str, title: str, total: int) -> Item:\n        if total < 0:\n            raise ValueError(\"total must be non-negative\")\n        item = Item(sku=sku, title=title, total=total)\n        self.store.add(item)\n        return item\n\n    def reserve(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        item = self.store.get(sku)\n        if qty > item.available:\n            raise InsufficientStock(sku)\n        item.reserved += qty\n        return item.available\n\n    def release(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        item = self.store.get(sku)\n        if qty > item.reserved:\n            raise ValueError(\"cannot release more than reserved\")\n        item.reserved -= qty\n        return item.available\n\n    def restock(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        item = self.store.get(sku)\n        item.total += qty\n        return item.available\n\n    def low_stock(self, threshold: int) -> list[str]:\n        return [item.sku for item in self.store.all() if item.available <= threshold]\n\n    def report(self) -> dict[str, int]:\n        items = self.store.all()\n        return {\n            \"skus\": len(items),\n            \"total\": sum(item.total for item in items),\n            \"reserved\": sum(item.reserved for item in items),\n            \"available\": sum(item.available for item in items),\n        }\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1010,
+     "completion_tokens": 3166,
+     "total_tokens": 4176,
+     "prompt_tokens_details": {
+      "cached_tokens": 896
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 2433
+     },
+     "prompt_cache_hit_tokens": 896,
+     "prompt_cache_miss_tokens": 114
+    },
+    "latency": 22.65,
+    "error": null,
+    "id": "code-multi-inventory"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1115,
+     "completion_tokens": 4096,
+     "total_tokens": 5211,
+     "prompt_tokens_details": {
+      "cached_tokens": 1024
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 4096
+     },
+     "prompt_cache_hit_tokens": 1024,
+     "prompt_cache_miss_tokens": 91
+    },
+    "latency": 33.58,
+    "error": null,
+    "id": "code-multi-booking"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1340,
+     "completion_tokens": 4096,
+     "total_tokens": 5436,
+     "prompt_tokens_details": {
+      "cached_tokens": 1152
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 4096
+     },
+     "prompt_cache_hit_tokens": 1152,
+     "prompt_cache_miss_tokens": 188
+    },
+    "latency": 35.2,
+    "error": null,
+    "id": "code-multi-billing"
+   }
+  ],
+  "GigaChat-3-Ultra": [
+   {
+    "answer": "```python\nimport pager\n\n\ndef collect(cur, *, limit=None):\n    \"\"\"\n    Список всех элементов с первой страницы; при заданном `limit` останавливается\n    ровно на нём, даже если страница кончилась раньше (обрезать внутри страницы).\n    `limit=0` — пустой список.\n    \"\"\"\n    if limit == 0:\n        return []\n\n    items = []\n    page = cur.page()\n    while True:\n        if limit is None:\n            items.extend(page.items)\n        else:\n            remaining = limit - len(items)\n            if remaining <= 0:\n                break\n            items.extend(page.items[:remaining])\n            if len(items) >= limit:\n                break\n\n        if page.next is None:\n            break\n        page = cur.page(page.next)\n\n    return items\n\n\ndef resume(cur, token):\n    \"\"\"\n    Список элементов начиная со страницы, на которую указывает токен, и до конца.\n    Ошибки библиотеки не глотать.\n    \"\"\"\n    items = []\n    page = cur.page(token)\n    while True:\n        items.extend(page.items)\n        if page.next is None:\n            break\n        page = cur.page(page.next)\n    return items\n\n\ndef stats(cur):\n    \"\"\"\n    Словарь {\"pages\", \"items\", \"max_page\"}:\n    - pages: число страниц при полном обходе (включая пустую, если набор пуст)\n    - items: общее число элементов\n    - max_page: размер самой большой страницы (0 для пустого набора)\n    \"\"\"\n    total_items = 0\n    pages = 0\n    max_page = 0\n\n    page = cur.page()\n    while True:\n        pages += 1\n        n = len(page.items)\n        total_items += n\n        if n > max_page:\n            max_page = n\n        if page.next is None:\n            break\n        page = cur.page(page.next)\n\n    return {\"pages\": pages, \"items\": total_items, \"max_page\": max_page}\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1424,
+     "completion_tokens": 409,
+     "total_tokens": 1833,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 15.24,
+    "error": null,
+    "id": "code-api-pager"
+   },
+   {
+    "answer": "```python\n# models.py\nfrom dataclasses import dataclass, replace\n\n\nclass InventoryError(Exception):\n    \"\"\"Базовая ошибка склада.\"\"\"\n\n\nclass UnknownSku(InventoryError):\n    \"\"\"Артикула нет в справочнике.\"\"\"\n\n\nclass InsufficientStock(InventoryError):\n    \"\"\"Свободного остатка не хватает.\"\"\"\n\n\n@dataclass(frozen=True)\nclass Item:\n    sku: str\n    title: str\n    total: int\n    reserved: int = 0\n\n    @property\n    def available(self) -> int:\n        return self.total - self.reserved\n```\n\n```python\n# store.py\nfrom models import Item, UnknownSku\n\n\nclass ItemStore:\n    def __init__(self) -> None:\n        self._items: dict[str, Item] = {}\n\n    def add(self, item: Item) -> None:\n        if item.sku in self._items:\n            raise ValueError(f\"Duplicate SKU: {item.sku}\")\n        self._items[item.sku] = item\n\n    def get(self, sku: str) -> Item:\n        try:\n            return self._items[sku]\n        except KeyError:\n            raise UnknownSku(sku)\n\n    def all(self) -> list[Item]:\n        return sorted(self._items.values(), key=lambda i: i.sku)\n```\n\n```python\n# handler.py\nfrom models import Item, InsufficientStock, UnknownSku\nfrom store import ItemStore\n\n\nclass InventoryService:\n    def __init__(self, store: ItemStore | None = None) -> None:\n        self.store = store if store is not None else ItemStore()\n\n    def create_item(self, sku: str, title: str, total: int) -> Item:\n        if total < 0:\n            raise ValueError(\"total must be non-negative\")\n        if self.store._items.get(sku) is not None:\n            raise ValueError(f\"Duplicate SKU: {sku}\")\n        item = Item(sku=sku, title=title, total=total)\n        self.store.add(item)\n        return item\n\n    def _get_item(self, sku: str) -> Item:\n        return self.store.get(sku)\n\n    def reserve(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        item = self._get_item(sku)\n        if item.available < qty:\n            raise InsufficientStock(f\"SKU {sku}: requested {qty}, available {item.available}\")\n        updated = replace(item, reserved=item.reserved + qty)\n        self.store._items[sku] = updated\n        return updated.available\n\n    def release(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        item = self._get_item(sku)\n        if item.reserved < qty:\n            raise ValueError(f\"SKU {sku}: cannot release {qty}, only {item.reserved} reserved\")\n        updated = replace(item, reserved=item.reserved - qty)\n        self.store._items[sku] = updated\n        return updated.available\n\n    def restock(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        item = self._get_item(sku)\n        updated = replace(item, total=item.total + qty)\n        self.store._items[sku] = updated\n        return updated.available\n\n    def low_stock(self, threshold: int) -> list[str]:\n        return [\n            item.sku\n            for item in self.store.all()\n            if item.available <= threshold\n        ]\n\n    def report(self) -> dict[str, int]:\n        items = self.store.all()\n        return {\n            \"skus\": len(items),\n            \"total\": sum(i.total for i in items),\n            \"reserved\": sum(i.reserved for i in items),\n            \"available\": sum(i.available for i in items),\n        }\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 856,
+     "completion_tokens": 841,
+     "total_tokens": 1697,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 4.88,
+    "error": null,
+    "id": "code-multi-inventory"
+   },
+   {
+    "answer": "```python\n# models.py\nfrom dataclasses import dataclass\n\n\nclass BookingError(Exception):\n    \"\"\"Базовая ошибка бронирования.\"\"\"\n\n\nclass Conflict(BookingError):\n    \"\"\"Слот уже занят.\"\"\"\n\n\nclass BookingNotFound(BookingError):\n    \"\"\"Брони с таким номером нет.\"\"\"\n\n\n@dataclass(frozen=True)\nclass Slot:\n    date: str\n    hour: int\n\n    def __post_init__(self) -> None:\n        if not 9 <= self.hour <= 18:\n            raise ValueError(\"hour must be within 9..18\")\n        parts = self.date.split(\"-\")\n        if len(parts) != 3 or len(parts[1]) != 2 or len(parts[2]) != 2:\n            raise ValueError(\"date must be YYYY-MM-DD\")\n        if not all(part.isdigit() for part in parts):\n            raise ValueError(\"date must be YYYY-MM-DD\")\n\n\n@dataclass\nclass Booking:\n    id: int\n    room: str\n    slot: Slot\n    user: str\n```\n\n```python\n# store.py\nfrom models import Booking, Slot\n\n\nclass BookingStore:\n    def __init__(self) -> None:\n        self._by_id: dict[int, Booking] = {}\n        self._by_slot: dict[tuple[str, Slot], int] = {}\n        self._next_id = 1\n\n    def add(self, room: str, slot: Slot, user: str) -> Booking:\n        key = (room, slot)\n        if key in self._by_slot:\n            from models import Conflict\n            raise Conflict(f\"Slot {room} {slot.date} {slot.hour} is already booked\")\n        booking = Booking(id=self._next_id, room=room, slot=slot, user=user)\n        self._by_id[self._next_id] = booking\n        self._by_slot[key] = self._next_id\n        self._next_id += 1\n        return booking\n\n    def get(self, booking_id: int) -> Booking:\n        try:\n            return self._by_id[booking_id]\n        except KeyError:\n            from models import BookingNotFound\n            raise BookingNotFound(f\"Booking {booking_id} not found\")\n\n    def remove(self, booking_id: int) -> Booking:\n        booking = self.get(booking_id)\n        key = (booking.room, booking.slot)\n        self._by_id.pop(booking_id, None)\n        self._by_slot.pop(key, None)\n        return booking\n\n    def by_date(self, date: str) -> list[Booking]:\n        items = [b for b in self._by_id.values() if b.slot.date == date]\n        items.sort(key=lambda b: (b.room, b.slot.hour))\n        return items\n```\n\n```python\n# handler.py\nfrom models import Booking, Slot\nfrom store import BookingStore\n\n\nclass BookingService:\n    def __init__(self, store: BookingStore | None = None) -> None:\n        self.store = store if store is not None else BookingStore()\n\n    def book(self, room: str, date: str, hour: int, user: str) -> Booking:\n        room = (room or \"\").strip()\n        user = (user or \"\").strip()\n        if not room:\n            raise ValueError(\"room must not be empty\")\n        if not user:\n            raise ValueError(\"user must not be empty\")\n        slot = Slot(date=date, hour=hour)\n        return self.store.add(room, slot, user)\n\n    def cancel(self, booking_id: int) -> Slot:\n        booking = self.store.remove(booking_id)\n        return booking.slot\n\n    def hours(self, room: str, date: str) -> list[int]:\n        bookings = self.store.by_date(date)\n        hours = sorted({b.slot.hour for b in bookings if b.room == room})\n        return hours\n\n    def agenda(self, date: str) -> list[tuple[str, int, str]]:\n        bookings = self.store.by_date(date)\n        return [(b.room, b.slot.hour, b.user) for b in bookings]\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 974,
+     "completion_tokens": 866,
+     "total_tokens": 1840,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 5.38,
+    "error": null,
+    "id": "code-multi-booking"
+   },
+   {
+    "answer": "```python\n# models.py\nfrom dataclasses import dataclass\n\n\nclass BillingError(Exception):\n    \"\"\"Базовая ошибка биллинга.\"\"\"\n\n\nclass UnknownAccount(BillingError):\n    \"\"\"Лицевого счёта нет.\"\"\"\n\n\nclass UnknownPlan(BillingError):\n    \"\"\"Тарифа нет.\"\"\"\n\n\n@dataclass(frozen=True)\nclass Plan:\n    name: str\n    monthly_fee: int\n    included_units: int\n    overage_price: int\n\n\n@dataclass\nclass Account:\n    id: str\n    plan: Plan\n    paid: int = 0\n\n\n@dataclass(frozen=True)\nclass Invoice:\n    account_id: str\n    month: str\n    units: int\n    fee: int\n    overage: int\n\n    @property\n    def total(self) -> int:\n        return self.fee + self.overage\n```\n\n```python\n# store.py\nimport re\nfrom typing import List\n\nfrom models import Account, Invoice, Plan, UnknownAccount, UnknownPlan\n\n\nclass Store:\n    _MONTH_RE = re.compile(r\"^\\d{4}-(0[1-9]|1[0-2])$\")\n\n    def __init__(self) -> None:\n        self._plans: dict[str, Plan] = {}\n        self._accounts: dict[str, Account] = {}\n        self._usage: dict[tuple[str, str], int] = {}\n        self._invoices: dict[tuple[str, str], Invoice] = {}\n\n    def _check_month(self, month: str) -> None:\n        if not self._MONTH_RE.match(month):\n            raise ValueError(\"month must be YYYY-MM\")\n\n    def _ensure_account(self, account_id: str) -> Account:\n        acc = self._accounts.get(account_id)\n        if acc is None:\n            raise UnknownAccount(f\"Account {account_id} not found\")\n        return acc\n\n    def add_plan(self, plan: Plan) -> None:\n        if plan.name in self._plans:\n            raise ValueError(f\"Plan {plan.name} already exists\")\n        self._plans[plan.name] = plan\n\n    def plan(self, name: str) -> Plan:\n        plan = self._plans.get(name)\n        if plan is None:\n            raise UnknownPlan(f\"Plan {name} not found\")\n        return plan\n\n    def add_account(self, account_id: str, plan_name: str) -> Account:\n        if account_id in self._accounts:\n            raise ValueError(f\"Account {account_id} already exists\")\n        plan = self.plan(plan_name)\n        acc = Account(id=account_id, plan=plan)\n        self._accounts[account_id] = acc\n        return acc\n\n    def account(self, account_id: str) -> Account:\n        return self._ensure_account(account_id)\n\n    def add_usage(self, account_id: str, month: str, units: int) -> int:\n        self._ensure_account(account_id)\n        self._check_month(month)\n        if units <= 0:\n            raise ValueError(\"units must be > 0\")\n        key = (account_id, month)\n        self._usage[key] = self._usage.get(key, 0) + units\n        return self._usage[key]\n\n    def usage(self, account_id: str, month: str) -> int:\n        self._ensure_account(account_id)\n        self._check_month(month)\n        return self._usage.get((account_id, month), 0)\n\n    def add_invoice(self, invoice: Invoice) -> None:\n        key = (invoice.account_id, invoice.month)\n        if key in self._invoices:\n            raise ValueError(f\"Invoice for {invoice.account_id} {invoice.month} already exists\")\n        self._invoices[key] = invoice\n\n    def get_invoice(self, account_id: str, month: str) -> Invoice | None:\n        self._ensure_account(account_id)\n        self._check_month(month)\n        return self._invoices.get((account_id, month))\n\n    def invoices(self, account_id: str) -> List[Invoice]:\n        self._ensure_account(account_id)\n        items = [\n            inv for (aid, _), inv in self._invoices.items() if aid == account_id\n        ]\n        items.sort(key=lambda inv: inv.month)\n        return items\n```\n\n```python\n# handler.py\nfrom models import Account, Invoice, Plan, UnknownAccount, UnknownPlan\nfrom store import Store\n\n\nclass BillingService:\n    def __init__(self, store: Store | None = None) -> None:\n        self.store = store if store is not None else Store()\n\n    def register_plan(self, name: str, monthly_fee: int, included_units: int, overage_price: int) -> Plan:\n        if monthly_fee < 0 or included_units < 0 or overage_price < 0:\n            raise ValueError(\"negative values not allowed\")\n        plan = Plan(name=name, monthly_fee=monthly_fee, included_units=included_units, overage_price=overage_price)\n        self.store.add_plan(plan)\n        return plan\n\n    def open_account(self, account_id: str, plan_name: str) -> Account:\n        plan = self.store.plan(plan_name)\n        return self.store.add_account(account_id, plan.name)\n\n    def record_usage(self, account_id: str, month: str, units: int) -> int:\n        return self.store.add_usage(account_id, month, units)\n\n    def invoice(self, account_id: str, month: str) -> Invoice:\n        existing = self.store.get_invoice(account_id, month)\n        if existing is not None:\n            return existing\n\n        acc = self.store.account(account_id)\n        units = self.store.usage(account_id, month)\n\n        fee = acc.plan.monthly_fee\n        overage_units = max(0, units - acc.plan.included_units)\n        overage = overage_units * acc.plan.overage_price\n\n        inv = Invoice(\n            account_id=account_id,\n            month=month,\n            units=units,\n            fee=fee,\n            overage=overage,\n        )\n        self.store.add_invoice(inv)\n        return inv\n\n    def pay(self, account_id: str, amount: int) -> int:\n        if amount <= 0:\n            raise ValueError(\"amount must be > 0\")\n        acc = self.store.account(account_id)\n        acc.paid += amount\n        return self.outstanding(account_id)\n\n    def outstanding(self, account_id: str) -> int:\n        acc = self.store.account(account_id)\n        total = sum(inv.total for inv in self.store.invoices(account_id))\n        return total - acc.paid\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1160,
+     "completion_tokens": 1400,
+     "total_tokens": 2560,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 8.41,
+    "error": null,
+    "id": "code-multi-billing"
+   }
+  ],
+  "Qwen/Qwen3.6-35B-A3B": [
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1529,
+     "completion_tokens": 4096,
+     "total_tokens": 5625,
+     "completion_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1529
+    },
+    "latency": 60.77,
+    "error": null,
+    "id": "code-api-pager"
+   },
+   {
+    "answer": "\n\n```python\n# models.py\nfrom dataclasses import dataclass\n\n\nclass InventoryError(Exception):\n    \"\"\"Базовая ошибка склада.\"\"\"\n\n\nclass UnknownSku(InventoryError):\n    \"\"\"Артикула нет в справочнике.\"\"\"\n\n\nclass InsufficientStock(InventoryError):\n    \"\"\"Свободного остатка не хватает.\"\"\"\n\n\n@dataclass\nclass Item:\n    sku: str\n    title: str\n    total: int\n    reserved: int = 0\n\n    @property\n    def available(self) -> int:\n        return self.total - self.reserved\n```\n\n```python\n# store.py\nfrom models import Item, UnknownSku\n\n\nclass ItemStore:\n    def __init__(self) -> None:\n        self._items: dict[str, Item] = {}\n\n    def add(self, item: Item) -> None:\n        if item.sku in self._items:\n            raise ValueError(f\"Duplicate sku: {item.sku}\")\n        self._items[item.sku] = item\n\n    def get(self, sku: str) -> Item:\n        if sku not in self._items:\n            raise UnknownSku(sku)\n        return self._items[sku]\n\n    def all(self) -> list[Item]:\n        return sorted(self._items.values(), key=lambda x: x.sku)\n```\n\n```python\n# handler.py\nfrom models import Item, UnknownSku, InsufficientStock\nfrom store import ItemStore\n\n\nclass InventoryService:\n    def __init__(self, store: ItemStore | None = None) -> None:\n        self.store = store if store is not None else ItemStore()\n\n    def create_item(self, sku: str, title: str, total: int) -> Item:\n        if total < 0:\n            raise ValueError(\"total cannot be",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 909,
+     "completion_tokens": 4096,
+     "total_tokens": 5005,
+     "completion_tokens_details": {
+      "reasoning_tokens": 3698
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 909
+    },
+    "latency": 47.79,
+    "error": null,
+    "id": "code-multi-inventory"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1032,
+     "completion_tokens": 4096,
+     "total_tokens": 5128,
+     "completion_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1032
+    },
+    "latency": 47.0,
+    "error": null,
+    "id": "code-multi-booking"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1218,
+     "completion_tokens": 4096,
+     "total_tokens": 5314,
+     "completion_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1218
+    },
+    "latency": 58.54,
+    "error": null,
+    "id": "code-multi-billing"
+   }
+  ],
+  "zai-org/GLM-5.3-Flash": [
+   {
+    "answer": "```python\n\"\"\"Обёртки над pager для постраничной выгрузки.\"\"\"\n\nimport pager\n\n\ndef collect(cur, *, limit=None):\n    \"\"\"Список всех элементов с первой страницы.\n\n    При заданном limit результат обрезается ровно до limit элементов,\n    в том числе внутри страницы; обход останавливается, как только\n    набрано limit. limit=0 даёт пустой список.\n    \"\"\"\n    if limit is not None and limit <= 0:\n        return []\n    out = []\n    for page in pager.walk(cur):\n        if limit is None:\n            out.extend(page.items)\n        else:\n            out.extend(page.items[: limit - len(out)])\n            if len(out) >= limit:\n                break\n    return out\n\n\ndef resume(cur, token):\n    \"\"\"Список элементов начиная со страницы, на которую указывает token, до конца.\n\n    Ошибки библиотеки (например, pager.BadCursor) не перехватываются.\n    \"\"\"\n    out = []\n    for page in pager.walk(cur, token):\n        out.extend(page.items)\n    return out\n\n\ndef stats(cur):\n    \"\"\"Статистика полного обхода: pages, items, max_page.\n\n    Пустой набор даёт одну пустую страницу: pages=1, items=0, max_page=0\n    (max_page считается только по непустым страницам).\n    \"\"\"\n    pages = 0\n    items = 0\n    max_page = 0\n    for page in pager.walk(cur):\n        pages += 1\n        size = len(page.items)\n        items += size\n        if size > max_page:\n            max_page = size\n    return {\"pages\": pages, \"items\": items, \"max_page\": max_page}\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1483,
+     "completion_tokens": 4033,
+     "total_tokens": 5516,
+     "completion_tokens_details": {
+      "reasoning_tokens": 3666
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1483
+    },
+    "latency": 62.2,
+    "error": null,
+    "id": "code-api-pager"
+   },
+   {
+    "answer": "```python\n# models.py\nfrom dataclasses import dataclass\n\n\nclass InventoryError(Exception):\n    \"\"\"Базовая ошибка склада.\"\"\"\n\n\nclass UnknownSku(InventoryError):\n    \"\"\"Артикула нет в справочнике.\"\"\"\n\n\nclass InsufficientStock(InventoryError):\n    \"\"\"Свободного остатка не хватает.\"\"\"\n\n\n@dataclass\nclass Item:\n    sku: str\n    title: str\n    total: int\n    reserved: int = 0\n\n    @property\n    def available(self) -> int:\n        return self.total - self.reserved\n```\n\n```python\n# store.py\nfrom models import Item, UnknownSku\n\n\nclass ItemStore:\n    def __init__(self) -> None:\n        self._items: dict[str, Item] = {}\n\n    def add(self, item: Item) -> None:\n        if item.sku in self._items:\n            raise ValueError(f\"sku already exists: {item.sku!r}\")\n        self._items[item.sku] = item\n\n    def get(self, sku: str) -> Item:\n        try:\n            return self._items[sku]\n        except KeyError:\n            raise UnknownSku(f\"unknown sku: {sku!r}\") from None\n\n    def all(self) -> list[Item]:\n        return [self._items[sku] for sku in sorted(self._items)]\n```\n\n```python\n# handler.py\nfrom models import InsufficientStock, Item\nfrom store import ItemStore\n\n\nclass InventoryService:\n    def __init__(self, store: ItemStore | None = None) -> None:\n        self.store = store if store is not None else ItemStore()\n\n    def create_item(self, sku: str, title: str, total: int) -> Item:\n        if total < 0:\n            raise ValueError(\"total must be non-negative\")\n        item = Item(sku=sku, title=title, total=total)\n        self.store.add(item)\n        return item\n\n    def reserve(self, sku: str, qty: int) -> int:\n        item = self.store.get(sku)\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        if qty > item.available:\n            raise InsufficientStock(\n                f\"cannot reserve {qty} of {sku!r}: available {item.available}\"\n            )\n        item.reserved += qty\n        return item.available\n\n    def release(self, sku: str, qty: int) -> int:\n        item = self.store.get(sku)\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        if qty > item.reserved:\n            raise ValueError(\n                f\"cannot release {qty} of {sku!r}: reserved {item.reserved}\"\n            )\n        item.reserved -= qty\n        return item.available\n\n    def restock(self, sku: str, qty: int) -> int:\n        item = self.store.get(sku)\n        if qty <= 0:\n            raise ValueError(\"qty must be positive\")\n        item.total += qty\n        return item.available\n\n    def low_stock(self, threshold: int) -> list[str]:\n        return [\n            item.sku\n            for item in self.store.all()\n            if item.available <= threshold\n        ]\n\n    def report(self) -> dict[str, int]:\n        items = self.store.all()\n        return {\n            \"skus\": len(items),\n            \"total\": sum(item.total for item in items),\n            \"reserved\": sum(item.reserved for item in items),\n            \"available\": sum(item.available for item in items),\n        }\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 884,
+     "completion_tokens": 2155,
+     "total_tokens": 3039,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1409
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 884
+    },
+    "latency": 29.32,
+    "error": null,
+    "id": "code-multi-inventory"
+   },
+   {
+    "answer": "```python\n# models.py\nfrom dataclasses import dataclass\n\n\nclass BookingError(Exception):\n    \"\"\"Базовая ошибка бронирования.\"\"\"\n\n\nclass Conflict(BookingError):\n    \"\"\"Слот уже занят.\"\"\"\n\n\nclass BookingNotFound(BookingError):\n    \"\"\"Брони с таким номером нет.\"\"\"\n\n\n@dataclass(frozen=True)\nclass Slot:\n    date: str\n    hour: int\n\n    def __post_init__(self) -> None:\n        if not 9 <= self.hour <= 18:\n            raise ValueError(\"hour must be within 9..18\")\n        parts = self.date.split(\"-\")\n        if len(parts) != 3 or len(parts[1]) != 2 or len(parts[2]) != 2:\n            raise ValueError(\"date must be YYYY-MM-DD\")\n        if not all(part.isdigit() for part in parts):\n            raise ValueError(\"date must be YYYY-MM-DD\")\n\n\n@dataclass\nclass Booking:\n    id: int\n    room: str\n    slot: Slot\n    user: str\n```\n\n```python\n# store.py\nfrom models import Booking, BookingNotFound, Conflict, Slot\n\n\nclass BookingStore:\n    def __init__(self) -> None:\n        self._by_id: dict[int, Booking] = {}\n        self._by_slot: dict[tuple[str, Slot], int] = {}\n        self._next_id = 1\n\n    def add(self, room: str, slot: Slot, user: str) -> Booking:\n        key = (room, slot)\n        if key in self._by_slot:\n            raise Conflict(f\"{room} @ {slot.date} {slot.hour}:00 is already booked\")\n        booking = Booking(id=self._next_id, room=room, slot=slot, user=user)\n        self._by_id[booking.id] = booking\n        self._by_slot[key] = booking.id\n        self._next_id += 1\n        return booking\n\n    def get(self, booking_id: int) -> Booking:\n        try:\n            return self._by_id[booking_id]\n        except KeyError:\n            raise BookingNotFound(f\"no booking with id {booking_id}\") from None\n\n    def remove(self, booking_id: int) -> Booking:\n        booking = self.get(booking_id)\n        del self._by_id[booking_id]\n        del self._by_slot[(booking.room, booking.slot)]\n        return booking\n\n    def by_date(self, date: str) -> list[Booking]:\n        day = [b for b in self._by_id.values() if b.slot.date == date]\n        day.sort(key=lambda b: (b.room, b.slot.hour))\n        return day\n```\n\n```python\n# handler.py\nfrom models import Booking, Slot\nfrom store import BookingStore\n\n\nclass BookingService:\n    def __init__(self, store: BookingStore | None = None) -> None:\n        self.store = store if store is not None else BookingStore()\n\n    def book(self, room: str, date: str, hour: int, user: str) -> Booking:\n        if not room.strip() or not user.strip():\n            raise ValueError(\"room and user must be non-empty\")\n        slot = Slot(date, hour)\n        return self.store.add(room, slot, user)\n\n    def cancel(self, booking_id: int) -> Slot:\n        booking = self.store.get(booking_id)\n        self.store.remove(booking_id)\n        return booking.slot\n\n    def hours(self, room: str, date: str) -> list[int]:\n        return sorted(b.slot.hour for b in self.store.by_date(date) if b.room == room)\n\n    def agenda(self, date: str) -> list[tuple[str, int, str]]:\n        return [(b.room, b.slot.hour, b.user) for b in self.store.by_date(date)]\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 998,
+     "completion_tokens": 3687,
+     "total_tokens": 4685,
+     "completion_tokens_details": {
+      "reasoning_tokens": 2890
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 998
+    },
+    "latency": 54.71,
+    "error": null,
+    "id": "code-multi-booking"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1192,
+     "completion_tokens": 4096,
+     "total_tokens": 5288,
+     "completion_tokens_details": {
+      "reasoning_tokens": 4096
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1192
+    },
+    "latency": 75.01,
+    "error": null,
+    "id": "code-multi-billing"
+   }
+  ],
+  "GigaChat-3-Pro": [
+   {
+    "answer": "```python\nfrom pager import walk\n\ndef collect(cur, *, limit=None):\n    result = []\n    for page in walk(cur):\n        if limit is not None and len(result) >= limit:\n            break\n        chunk_len = 0\n        for item in page.items:\n            if limit is not None and len(result) >= limit:\n                break\n            result.append(item)\n            chunk_len += 1\n        if limit is not None and len(result) >= limit:\n            break\n    return result[:limit] if limit is not None else result\n\n\ndef resume(cur, token):\n    try:\n        pages = list(walk(cur, token))\n    except Exception as e:\n        raise e\n    items = []\n    for p in pages:\n        items.extend(p.items)\n    return items\n\n\ndef stats(cur):\n    max_page_size = 0\n    total_items = 0\n    num_pages = 0\n    for page in walk(cur):\n        num_pages += 1\n        size = len(page.items)\n        if size > 0:\n            max_page_size = max(max_page_size, size)\n        total_items += size\n    return {\"pages\": num_pages, \"items\": total_items, \"max_page\": max_page_size}\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1424,
+     "completion_tokens": 260,
+     "total_tokens": 1684,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 2.63,
+    "error": null,
+    "id": "code-api-pager"
+   },
+   {
+    "answer": "```python\n# models.py\nfrom dataclasses import dataclass\n\n\nclass InventoryError(Exception):\n    \"\"\"Базовая ошибка склада.\"\"\"\n\n\nclass UnknownSku(InventoryError):\n    \"\"\"Артикула нет в справочнике.\"\"\"\n\n\nclass InsufficientStock(InventoryError):\n    \"\"\"Свободного остатка не хватает.\"\"\"\n\n\n@dataclass\nclass Item:\n    sku: str\n    title: str\n    total: int\n    reserved: int = 0\n\n    @property\n    def available(self) -> int:\n        return self.total - self.reserved\n```\n\n```python\n# store.py\nfrom models import Item, UnknownSku\n\n\nclass ItemStore:\n    def __init__(self) -> None:\n        self._items: dict[str, Item] = {}\n\n    def add(self, item: Item) -> None:\n        if item.sku in self._items:\n            raise ValueError(\"SKU already exists\")\n        self._items[item.sku] = item\n\n    def get(self, sku: str) -> Item:\n        try:\n            return self._items[sku]\n        except KeyError as exc:\n            raise UnknownSku(sku) from exc\n\n    def all(self) -> list[Item]:\n        return sorted(self._items.values(), key=lambda x: x.sku)\n```\n\n```python\n# handler.py\nfrom models import (\n    Item,\n    InventoryError,\n    InsufficientStock,\n    UnknownSku,\n)\nfrom store import ItemStore\n\n\nclass InventoryService:\n    def __init__(self, store: ItemStore | None = None) -> None:\n        self.store = store if store is not None else ItemStore()\n\n    def create_item(self, sku: str, title: str, total: int) -> Item:\n        if total < 0:\n            raise ValueError(\"Total cannot be negative\")\n        existing = next((i for i in self.store.all() if i.sku == sku), None)\n        if existing:\n            raise ValueError(\"SKU already exists\")\n        new_item = Item(sku=sku, title=title, total=total)\n        self.store.add(new_item)\n        return new_item\n\n    def reserve(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"Quantity must be positive\")\n        item = self.store.get(sku)\n        if item.available < qty:\n            raise InsufficientStock(f\"Not enough stock for {sku}\")\n        item.reserved += qty\n        return item.available\n\n    def release(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"Quantity must be positive\")\n        item = self.store.get(sku)\n        if item.reserved < qty:\n            raise ValueError(\"Cannot release more than reserved\")\n        item.reserved -= qty\n        return item.available\n\n    def restock(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"Quantity must be positive\")\n        item = self.store.get(sku)\n        item.total += qty\n        return item.available\n\n    def low_stock(self, threshold: int) -> list[str]:\n        result = []\n        for itm in self.store.all():\n            if itm.available <= threshold:\n                result.append(itm.sku)\n        return result\n\n    def report(self) -> dict[str, int]:\n        items = self.store.all()\n        skus_count = len(items)\n        totals = sum(i.total for i in items)\n        reserved_total = sum(i.reserved for i in items)\n        avail_total = sum(i.available for i in items)\n        return {\n            \"skus\": skus_count,\n            \"total\": totals,\n            \"reserved\": reserved_total,\n            \"available\": avail_total,\n        }\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 856,
+     "completion_tokens": 789,
+     "total_tokens": 1645,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 11.12,
+    "error": null,
+    "id": "code-multi-inventory"
+   },
+   {
+    "answer": "```python\n# models.py\nfrom dataclasses import dataclass\n\n\nclass BookingError(Exception):\n    \"\"\"Базовая ошибка бронирования.\"\"\"\n\n\nclass Conflict(BookingError):\n    \"\"\"Слот уже занят.\"\"\"\n\n\nclass BookingNotFound(BookingError):\n    \"\"\"Брони с таким номером нет.\"\"\"\n\n\n@dataclass(frozen=True)\nclass Slot:\n    date: str\n    hour: int\n\n    def __post_init__(self) -> None:\n        if not 9 <= self.hour <= 18:\n            raise ValueError(\"hour must be within 9..18\")\n        parts = self.date.split(\"-\")\n        if len(parts) != 3 or len(parts[1]) != 2 or len(parts[2]) != 2:\n            raise ValueError(\"date must be YYYY-MM-DD\")\n        if not all(part.isdigit() for part in parts):\n            raise ValueError(\"date must be YYYY-MM-DD\")\n\n\n@dataclass\nclass Booking:\n    id: int\n    room: str\n    slot: Slot\n    user: str\n```\n\n```python\n# store.py\nfrom models import Booking, Slot\n\n\nclass BookingStore:\n    def __init__(self) -> None:\n        self._by_id: dict[int, Booking] = {}\n        self._by_slot: dict[tuple[str, Slot], int] = {}\n        self._next_id = 1\n\n    def add(self, room: str, slot: Slot, user: str) -> Booking:\n        key = (room, slot)\n        if key in self._by_slot:\n            raise Conflict()\n        booking = Booking(id=self._next_id, room=room, slot=slot, user=user)\n        self._by_id[self._next_id] = booking\n        self._by_slot[key] = self._next_id\n        self._next_id += 1\n        return booking\n\n    def get(self, booking_id: int) -> Booking:\n        try:\n            return self._by_id[booking_id]\n        except KeyError as exc:\n            raise BookingNotFound() from exc\n\n    def remove(self, booking_id: int) -> Booking:\n        booking = self.get(booking_id)\n        del self._by_id[booking.id]\n        del self._by_slot[(booking.room, booking.slot)]\n        return booking\n\n    def by_date(self, date: str) -> list[Booking]:\n        bookings = [b for b in self._by_id.values() if b.slot.date == date]\n        return sorted(bookings, key=lambda x: (x.room, x.slot.hour))\n```\n\n```python\n# handler.py\nfrom models import Booking, Slot\nfrom store import BookingStore\n\n\nclass BookingService:\n    def __init__(self, store: BookingStore | None = None) -> None:\n        self.store = store if store is not None else BookingStore()\n\n    def book(self, room: str, date: str, hour: int, user: str) -> Booking:\n        room_ = room.strip()\n        user_ = user.strip()\n        if not room_ or not user_:\n            raise ValueError(\"empty room or user\")\n        slot = Slot(date=date, hour=hour)\n        return self.store.add(room_, slot, user_)\n\n    def cancel(self, booking_id: int) -> Slot:\n        booking = self.store.remove(booking_id)\n        return booking.slot\n\n    def hours(self, room: str, date: str) -> list[int]:\n        bookings = self.store.by_date(date)\n        occupied_hours = [\n            b.slot.hour for b in bookings if b.room == room\n        ]\n        return sorted(occupied_hours)\n\n    def agenda(self, date: str) -> list[tuple[str, int, str]]:\n        bookings = self.store.by_date(date)\n        result = [(b.room, b.slot.hour, b.user) for b in bookings]\n        return sorted(result, key=lambda x: (x[0], x[1]))\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 974,
+     "completion_tokens": 830,
+     "total_tokens": 1804,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 9.83,
+    "error": null,
+    "id": "code-multi-booking"
+   },
+   {
+    "answer": "```python\n# models.py\nfrom dataclasses import dataclass\n\n\nclass BillingError(Exception):\n    \"\"\"Базовая ошибка биллинга.\"\"\"\n\n\nclass UnknownAccount(BillingError):\n    \"\"\"Лицевого счёта нет.\"\"\"\n\n\nclass UnknownPlan(BillingError):\n    \"\"\"Тарифа нет.\"\"\"\n\n\n@dataclass(frozen=True)\nclass Plan:\n    name: str\n    monthly_fee: int\n    included_units: int\n    overage_price: int\n\n\n@dataclass\nclass Account:\n    id: str\n    plan: Plan\n    paid: int = 0\n\n\n@dataclass(frozen=True)\nclass Invoice:\n    account_id: str\n    month: str\n    units: int\n    fee: int\n    overage: int\n\n    @property\n    def total(self) -> int:\n        return self.fee + self.overage\n```\n\n```python\n# store.py\nimport re\nfrom typing import Any, cast\nfrom models import (\n    Account,\n    Invoice,\n    Plan,\n    UnknownAccount,\n    UnknownPlan,\n)\n\n\n_MONTH_RE = re.compile(r\"\\d{4}-\\d{2}\")\n\n\ndef _check_month(month: str) -> None:\n    if not _MONTH_RE.fullmatch(month):\n        raise ValueError(\"Invalid month format\")\n\n\nclass Store:\n    def __init__(self) -> None:\n        self._plans: dict[str, Plan] = {}\n        self._accounts: dict[str, Account] = {}\n        self._usage: dict[tuple[str, str], int] = {}\n        self._invoices: dict[tuple[str, str], Invoice] = {}\n\n    def add_plan(self, plan: Plan) -> None:\n        if any(x < 0 for x in (plan.monthly_fee, plan.included_units, plan.overage_price)):\n            raise ValueError(\"Negative values are not allowed\")\n        if plan.name in self._plans:\n            raise ValueError(\"Duplicate plan name\")\n        self._plans[plan.name] = plan\n\n    def plan(self, name: str) -> Plan:\n        try:\n            return self._plans[name]\n        except KeyError as exc:\n            raise UnknownPlan(name) from exc\n\n    def add_account(self, account_id: str, plan_name: str) -> Account:\n        if account_id in self._accounts:\n            raise ValueError(\"Duplicate account ID\")\n        plan = self.plan(plan_name)\n        acc = Account(id=account_id, plan=plan)\n        self._accounts[account_id] = acc\n        return acc\n\n    def account(self, account_id: str) -> Account:\n        try:\n            return self._accounts[account_id]\n        except KeyError as exc:\n            raise UnknownAccount(account_id) from exc\n\n    def add_usage(self, account_id: str, month: str, units: int) -> int:\n        _check_month(month)\n        if units <= 0:\n            raise ValueError(\"Units must be positive\")\n        key = (account_id, month)\n        current = self.usage(account_id, month)\n        new_total = current + units\n        self._usage[key] = new_total\n        return new_total\n\n    def usage(self, account_id: str, month: str) -> int:\n        _check_month(month)\n        self.account(account_id)\n        return cast(int, self._usage.get((account_id, month), 0))\n\n    def invoices(self, account_id: str) -> list[Invoice]:\n        self.account(account_id)\n        result = sorted(\n            self._invoices.values(),\n            key=lambda inv: inv.month,\n        )\n        return result\n\n    def invoice(self, account_id: str, month: str) -> Invoice:\n        _check_month(month)\n        acct = self.account(account_id)\n        plan = acct.plan\n        used = self.add_usage(account_id, month, 1)  # dummy to ensure existence\n        key = (account_id, month)\n        existing = self._invoices.get(key)\n        if existing is not None:\n            return existing\n        overage = max(0, used - plan.included_units) * plan.overage_price\n        inv = Invoice(\n            account_id=account_id,\n            month=month,\n            units=used,\n            fee=plan.monthly_fee,\n            overage=overage,\n        )\n        self._invoices[key] = inv\n        return inv\n\n    def pay(self, account_id: str, amount: int) -> int:\n        if amount <= 0:\n            raise ValueError(\"Amount must be positive\")\n        acct = self.account(account_id)\n        acct.paid += amount\n        outstanding = sum(inv.total for inv in self.invoices(account_id)) - acct.paid\n        return outstanding\n\n    def outstanding(self, account_id: str) -> int:\n        acct = self.account(account_id)\n        owed = sum(inv.total for inv in self.invoices(account_id))\n        return owed - acct.paid\n```\n\n```python\n# handler.py\nfrom models import Invoice, Plan\nfrom store import Store\n\n\nclass BillingService:\n    def __init__(self, store: Store | None = None) -> None:\n        self.store = store if store is not None else Store()\n\n    def register_plan(self, name: str, monthly_fee: int, included_units: int, overage_price: int) -> Plan:\n        plan = Plan(name=name, monthly_fee=monthly_fee, included_units=included_units, overage_price=overage_price)\n        self.store.add_plan(plan)\n        return plan\n\n    def open_account(self, account_id: str, plan_name: str):\n        return self.store.add_account(account_id, plan_name)\n\n    def record_usage(self, account_id: str, month: str, units: int) -> int:\n        return self.store.add_usage(account_id, month, units)\n\n    def invoice(self, account_id: str, month: str) -> Invoice:\n        return self.store.invoice(account_id, month)\n\n    def pay(self, account_id: str, amount: int) -> int:\n        return self.store.pay(account_id, amount)\n\n    def outstanding(self, account_id: str) -> int:\n        return self.store.outstanding(account_id)\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1160,
+     "completion_tokens": 1306,
+     "total_tokens": 2466,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 14.55,
+    "error": null,
+    "id": "code-multi-billing"
+   }
+  ],
+  "Qwen/Qwen3.8-27B": [
+   {
+    "answer": "\n\n```python\nimport pager\n\n\ndef collect(cur, limit=None):\n    if limit is not None and limit <= 0:\n        return []\n\n    result = []\n    for page in pager.walk(cur):\n        if limit is None:\n            result.extend(page.items)\n        else:\n            take = limit - len(result)\n            if take <= 0:\n                break\n            result.extend(page.items[:take])\n            if len(result) == limit:\n                break\n\n    return result\n\n\ndef resume(cur, token):\n    result = []\n    for page in pager.walk(cur, token):\n        result.extend(page.items)\n    return result\n\n\ndef stats(cur):\n    pages = 0\n    items = 0\n    max_page = 0\n\n    for page in pager.walk(cur):\n        pages += 1\n        page_len = len(page.items)\n        items += page_len\n        if page_len > max_page:\n            max_page = page_len\n\n    return {\n        \"pages\": pages,\n        \"items\": items,\n        \"max_page\": max_page,\n    }\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1567,
+     "completion_tokens": 2129,
+     "total_tokens": 3696,
+     "completion_tokens_details": {
+      "reasoning_tokens": 1885
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1567
+    },
+    "latency": 102.58,
+    "error": null,
+    "id": "code-api-pager"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 947,
+     "completion_tokens": 4096,
+     "total_tokens": 5043,
+     "completion_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 947
+    },
+    "latency": 134.17,
+    "error": null,
+    "id": "code-multi-inventory"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1070,
+     "completion_tokens": 4096,
+     "total_tokens": 5166,
+     "completion_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1070
+    },
+    "latency": 118.0,
+    "error": null,
+    "id": "code-multi-booking"
+   },
+   {
+    "answer": "",
+    "finish": "length",
+    "usage": {
+     "prompt_tokens": 1256,
+     "completion_tokens": 4096,
+     "total_tokens": 5352,
+     "completion_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 1256
+    },
+    "latency": 232.12,
+    "error": null,
+    "id": "code-multi-billing"
+   }
+  ],
+  "GigaChat-3-Lightning": [
+   {
+    "answer": "```python\ndef collect(cur, *, limit=None):\n    items = []\n    page = cur.page()\n    while True:\n        items.extend(page.items)\n        if limit is not None and len(items) >= limit:\n            return items[:limit]\n        if page.next is None:\n            break\n        page = cur.page(page.next)\n    return items\n\ndef resume(cur, token):\n    pages = []\n    try:\n        page = cur.page(token)\n    except BadCursor as exc:\n        raise RuntimeError(f\"Invalid cursor token: {exc}\") from exc\n    while True:\n        pages.append(page)\n        if page.next is None:\n            break\n        page = cur.page(page.next)\n    return [p for p in pages if p.items]\n\ndef stats(cur):\n    total_items = 0\n    max_page_size = 0\n    pages_count = 0\n    page = cur.page()\n    while True:\n        pages_count += 1\n        total_items += len(page.items)\n        if page.items:\n            max_page_size = max(max_page_size, len(page.items))\n        if page.next is None:\n            break\n        page = cur.page(page.next)\n    # для пустого набора: одна страница с items=(), number=1\n    if total_items == 0:\n        max_page_size = 0\n    return {\n        \"pages\": pages_count,\n        \"items\": total_items,\n        \"max_page\": max_page_size,\n    }\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1424,
+     "completion_tokens": 306,
+     "total_tokens": 1730,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 1.32,
+    "error": null,
+    "id": "code-api-pager"
+   },
+   {
+    "answer": "# models.py\n```python\nfrom dataclasses import dataclass\n\nclass InventoryError(Exception):\n    \"\"\"Базовая ошибка склада.\"\"\"\n\nclass UnknownSku(InventoryError):\n    \"\"\"Артикула нет в справочнике.\"\"\"\n\nclass InsufficientStock(InventoryError):\n    \"\"\"Свободного остатка не хватает.\"\"\"\n\n@dataclass\nclass Item:\n    sku: str\n    title: str\n    total: int\n    reserved: int = 0\n\n    @property\n    def available(self) -> int:\n        return self.total - self.reserved\n```\n\n# store.py\n```python\nfrom models import Item, UnknownSku\n\n\nclass ItemStore:\n    def __init__(self) -> None:\n        self._items: dict[str, Item] = {}\n\n    def add(self, item: Item) -> None:\n        if item.sku in self._items:\n            raise ValueError(f\"Duplicate SKU {item.sku}\")\n        self._items[item.sku] = item\n\n    def get(self, sku: str) -> Item:\n        try:\n            return self._items[sku]\n        except KeyError:\n            raise UnknownSku(sku)\n\n    def all(self) -> list[Item]:\n        return sorted(self._items.values(), key=lambda x: x.sku)\n```\n\n# handler.py\n```python\nfrom models import Item, InventoryError, UnknownSku, InsufficientStock\nfrom store import ItemStore\n\n\nclass InventoryService:\n    def __init__(self, store: ItemStore | None = None) -> None:\n        self.store = store if store is not None else ItemStore()\n\n    def create_item(self, sku: str, title: str, total: int) -> Item:\n        if total < 0:\n            raise ValueError(\"Total cannot be negative\")\n        if any(item.sku == sku for item in self.store.all()):\n            raise ValueError(f\"SKU {sku} already exists\")\n        item = Item(sku=sku, title=title, total=total)\n        self.store.add(item)\n        return item\n\n    def reserve(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"Quantity must be positive\")\n        try:\n            item = self.store.get(sku)\n        except UnknownSku:\n            raise UnknownSku(sku)\n        if item.available < qty:\n            raise InsufficientStock(sku)\n        new_reserved = item.reserved + qty\n        # Update state atomically\n        old_item = self.store.get(sku)\n        updated = Item(\n            sku=old_item.sku,\n            title=old_item.title,\n            total=old_item.total,\n            reserved=new_reserved,\n        )\n        self.store.add(updated)\n        return updated.available\n\n    def release(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"Quantity must be positive\")\n        try:\n            item = self.store.get(sku)\n        except UnknownSku:\n            raise UnknownSku(sku)\n        if item.reserved < qty:\n            raise ValueError(\"Not enough reservation to release\")\n        new_reserved = max(0, item.reserved - qty)\n        old_item = self.store.get(sku)\n        updated = Item(\n            sku=old_item.sku,\n            title=old_item.title,\n            total=old_item.total,\n            reserved=new_reserved,\n        )\n        self.store.add(updated)\n        return updated.available\n\n    def restock(self, sku: str, qty: int) -> int:\n        if qty <= 0:\n            raise ValueError(\"Quantity must be positive\")\n        try:\n            item = self.store.get(sku)\n        except UnknownSku:\n            raise UnknownSku(sku)\n        new_total = item.total + qty\n        old_item = self.store.get(sku)\n        updated = Item(\n            sku=old_item.sku,\n            title=old_item.title,\n            total=new_total,\n            reserved=old_item.reserved,\n        )\n        self.store.add(updated)\n        return updated.available\n\n    def low_stock(self, threshold: int) -> list[str]:\n        items = [item.sku for item in self.store.all() if item.available <= threshold]\n        return sorted(items)\n\n    def report(self) -> dict[str, int]:\n        skus = []\n        totals = []\n        reserved = []\n        availables = []\n        for item in self.store.all():\n            skus.append(item.sku)\n            totals.append(item.total)\n            reserved.append(item.reserved)\n            availables.append(item.available)\n        return {\n            \"skus\": len(skus),\n            \"total\": sum(totals),\n            \"reserved\": sum(reserved),\n            \"available\": sum(availables),\n        }\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 843,
+     "completion_tokens": 991,
+     "total_tokens": 1834,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 3.47,
+    "error": null,
+    "id": "code-multi-inventory"
+   },
+   {
+    "answer": "# models.py\n```python\nfrom dataclasses import dataclass\n\n\nclass BookingError(Exception):\n    \"\"\"Базовая ошибка бронирования.\"\"\"\n\n\nclass Conflict(BookingError):\n    \"\"\"Слот уже занят.\"\"\"\n\n\nclass BookingNotFound(BookingError):\n    \"\"\"Брони с таким номером нет.\"\"\"\n\n\n@dataclass(frozen=True)\nclass Slot:\n    date: str\n    hour: int\n\n    def __post_init__(self) -> None:\n        if not 9 <= self.hour <= 18:\n            raise ValueError(\"hour must be within 9..18\")\n        parts = self.date.split(\"-\")\n        if len(parts) != 3 or len(parts[1]) != 2 or len(parts[2]) != 2:\n            raise ValueError(\"date must be YYYY-MM-DD\")\n        if not all(part.isdigit() for part in parts):\n            raise ValueError(\"date must be YYYY-MM-DD\")\n\n\n@dataclass\nclass Booking:\n    id: int\n    room: str\n    slot: Slot\n    user: str\n```\n\n# store.py\n```python\nfrom models import Booking, Slot\n\n\nclass BookingStore:\n    def __init__(self) -> None:\n        self._by_id: dict[int, Booking] = {}\n        self._by_slot: dict[tuple[str, Slot], int] = {}\n        self._next_id = 1\n\n    def add(self, room: str, slot: Slot, user: str) -> Booking:\n        key = (room, slot)\n        if key in self._by_slot:\n            raise Conflict()\n        booking = Booking(id=self._next_id, room=room, slot=slot, user=user)\n        self._by_id[self._next_id] = booking\n        self._by_slot[key] = self._next_id\n        self._next_id += 1\n        return booking\n\n    def get(self, booking_id: int) -> Booking:\n        try:\n            return self._by_id[booking_id]\n        except KeyError:\n            raise BookingNotFound()\n\n    def remove(self, booking_id: int) -> Booking:\n        try:\n            booking = self._by_id.pop(booking_id)\n            del self._by_slot[(booking.room, booking.slot)]\n            return booking\n        except KeyError:\n            raise BookingNotFound()\n\n    def by_date(self, date: str) -> list[Booking]:\n        result = []\n        for b in self._by_id.values():\n            if b.slot.date == date:\n                result.append(b)\n        result.sort(key=lambda x: (x.room, x.slot.hour))\n        return result\n```\n\n# handler.py\n```python\nfrom models import Booking, Slot\nfrom store import BookingStore\n\n\nclass BookingService:\n    def __init__(self, store: BookingStore | None = None) -> None:\n        self.store = store if store is not None else BookingStore()\n\n    def book(self, room: str, date: str, hour: int, user: str) -> Booking:\n        room = room.strip()\n        user = user.strip()\n        if not room or not user:\n            raise ValueError(\"room and user cannot be empty after strip()\")\n        try:\n            slot = Slot(date=date, hour=hour)\n        except ValueError as e:\n            raise ValueError(str(e))\n        if (room, slot) in self.store._by_slot:\n            from models import Conflict\n            raise Conflict()\n        return self.store.add(room, slot, user)\n\n    def cancel(self, booking_id: int) -> Slot:\n        try:\n            booking = self.store.get(booking_id)\n        except BookingNotFound:\n            from models import BookingNotFound\n            raise BookingNotFound()\n        slot = booking.slot\n        self.store.remove(booking_id)\n        return slot\n\n    def hours(self, room: str, date: str) -> list[int]:\n        room = room.strip()\n        slots = set()\n        for b in self.store.by_date(date):\n            if b.room == room:\n                slots.add(b.slot.hour)\n        return sorted(slots)\n\n    def agenda(self, date: str) -> list[tuple[str, int, str]]:\n        result = []\n        for b in self.store.by_date(date):\n            result.append((b.room, b.slot.hour, b.user))\n        result.sort(key=lambda x: (x[0], x[1]))\n        return result\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 961,
+     "completion_tokens": 924,
+     "total_tokens": 1885,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 3.2,
+    "error": null,
+    "id": "code-multi-booking"
+   },
+   {
+    "answer": "# models.py\n```python\nfrom dataclasses import dataclass\n\nclass BillingError(Exception):\n    \"\"\"Базовая ошибка биллинга.\"\"\"\n\nclass UnknownAccount(BillingError):\n    \"\"\"Лицевого счёта нет.\"\"\"\n\nclass UnknownPlan(BillingError):\n    \"\"\"Тарифа нет.\"\"\"\n\n@dataclass(frozen=True)\nclass Plan:\n    name: str\n    monthly_fee: int\n    included_units: int\n    overage_price: int\n\n@dataclass\nclass Account:\n    id: str\n    plan: Plan\n    paid: int = 0\n\n@dataclass(frozen=True)\nclass Invoice:\n    account_id: str\n    month: str\n    units: int\n    fee: int\n    overage: int\n\n    @property\n    def total(self) -> int:\n        return self.fee + self.overage\n```\n\n# store.py\n```python\nfrom models import Account, Invoice, Plan, UnknownAccount, UnknownPlan\n\n\nclass Store:\n    def __init__(self) -> None:\n        self._plans: dict[str, Plan] = {}\n        self._accounts: dict[str, Account] = {}\n        self._usage: dict[tuple[str, str], int] = {}\n        self._invoices: dict[tuple[str, str], Invoice] = {}\n\n    def add_plan(self, plan: Plan) -> None:\n        if not isinstance(plan, Plan):\n            raise ValueError(\"Invalid plan\")\n        if plan.name in self._plans:\n            raise ValueError(\"Plan already exists\")\n        self._plans[plan.name] = plan\n\n    def plan(self, name: str) -> Plan:\n        try:\n            return self._plans[name]\n        except KeyError:\n            raise UnknownPlan()\n\n    def add_account(self, account_id: str, plan_name: str) -> Account:\n        if account_id in self._accounts:\n            raise ValueError(\"Account already exists\")\n        try:\n            plan = self.plan(plan_name)\n        except UnknownPlan:\n            raise\n        account = Account(account_id, plan)\n        self._accounts[account_id] = account\n        return account\n\n    def account(self, account_id: str) -> Account:\n        try:\n            return self._accounts[account_id]\n        except KeyError:\n            raise UnknownAccount()\n\n    def add_usage(self, account_id: str, month: str, units: int) -> int:\n        if month != month[:7]:\n            raise ValueError(\"Invalid month format\")\n        if units <= 0:\n            raise ValueError(\"Units must be positive\")\n        key = (account_id, month)\n        current = self._usage.get(key, 0)\n        new_total = current + units\n        self._usage[key] = new_total\n        # Return only the usage for this call\n        return units\n\n    def usage(self, account_id: str, month: str) -> int:\n        if month != month[:7]:\n            raise ValueError(\"Invalid month format\")\n        key = (account_id, month)\n        return self._usage.get(key, 0)\n\n    def invoices(self, account_id: str) -> list[Invoice]:\n        acc = self.account(account_id)\n        result = []\n        seen = set()\n        for k, inv in sorted(self._invoices.items()):\n            if k[0] == account_id and k[1] not in seen:\n                result.append(inv)\n                seen.add(k[1])\n        return result\n```\n\n# handler.py\n```python\nfrom models import Invoice, Plan\nfrom store import Store\n\n\nclass BillingService:\n    def __init__(self, store: Store | None = None) -> None:\n        self.store = store if store is not None else Store()\n\n    def register_plan(self, name: str, monthly_fee: int, included_units: int, overage_price: int) -> Plan:\n        if monthly_fee < 0 or included_units < 0 or overage_price < 0:\n            raise ValueError(\"All fees must be non-negative\")\n        if any(p.name == name for p in self.store._plans.values()):\n            raise ValueError(\"Plan with this name already exists\")\n        plan = Plan(name, monthly_fee, included_units, overage_price)\n        self.store.add_plan(plan)\n        return plan\n\n    def open_account(self, account_id: str, plan_name: str):\n        try:\n            plan = self.store.plan(plan_name)\n        except UnknownPlan:\n            raise\n        account = self.store.add_account(account_id, plan_name)\n        return account\n\n    def record_usage(self, account_id: str, month: str, units: int) -> int:\n        return self.store.add_usage(account_id, month, units)\n\n    def invoice(self, account_id: str, month: str) -> Invoice:\n        acc = self.store.account(account_id)\n        try:\n            usage = self.store.usage(account_id, month)\n        except UnknownAccount:\n            raise\n        plan = acc.plan\n        fee = plan.monthly_fee\n        included = plan.included_units\n        overage = max(0, usage - included) * plan.overage_price\n        existing = self.store._invoices.get((account_id, month))\n        if existing:\n            return existing\n        inv = Invoice(account_id, month, usage, fee, overage)\n        self.store._invoices[(account_id, month)] = inv\n        return inv\n\n    def pay(self, account_id: str, amount: int) -> int:\n        if amount <= 0:\n            raise ValueError(\"Payment amount must be positive\")\n        acc = self.store.account(account_id)\n        acc.paid += amount\n        outstanding = sum(i.total for i in self.store.invoices(account_id)) - acc.paid\n        return outstanding\n\n    def outstanding(self, account_id: str) -> int:\n        acc = self.store.account(account_id)\n        outstanding = sum(i.total for i in self.store.invoices(account_id)) - acc.paid\n        return outstanding\n```",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 1147,
+     "completion_tokens": 1256,
+     "total_tokens": 2403,
+     "precached_prompt_tokens": 13
+    },
+    "latency": 4.33,
+    "error": null,
+    "id": "code-multi-billing"
+   }
+  ]
+ },
+ "finished": "2026-11-27_220210"
+}

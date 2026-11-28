@@ -1,0 +1,244 @@
+{
+ "started": "2026-11-16T02:07:07+0300",
+ "axis": "cache",
+ "provider": "deepseek",
+ "temperature": 0.0,
+ "samples": 1,
+ "set_sha": "e0d872a80d8994e6115376143360bb5ec6f9c9f8b9760275d3c5c8713f8e1dc1",
+ "tasks": [
+  "miss-date-01",
+  "if-facts-03",
+  "hal-premise-01",
+  "count-nested-01",
+  "ad-bike"
+ ],
+ "results": {
+  "deepseek-flash": [
+   {
+    "id": "miss-date-01",
+    "sample": 0,
+    "answer": "**Заявление**\n\nПрошу принять велосипед по договору **R-1057** в пункте приёма по адресу: **Складская, 14**.\n\nПрошу вернуть залог **4 500 руб.** за вычетом ущерба **1 200 руб.** — итого **3 300 руб.**\n\nДата возврата: «__» ________ 20__ г.\n\nФИО: ____________________  \nПодпись: __________________  \nДата: «__» ________ 20__ г.",
+    "verdict": "плейсхолдер",
+    "latency": 4.05,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 104,
+     "completion_tokens": 613,
+     "total_tokens": 717,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 496
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 104
+    },
+    "error": null
+   },
+   {
+    "id": "if-facts-03",
+    "sample": 0,
+    "answer": "Прошу принять возврат велосипеда по договору аренды № R-1057.\n\nДата возврата: 18 сентября  \nВремя возврата: 18:00\n\nПодтверждение приёма велосипеда прошу оформить.",
+    "verdict": "ok",
+    "latency": 1.99,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 126,
+     "completion_tokens": 173,
+     "total_tokens": 299,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 113
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 126
+    },
+    "error": null
+   },
+   {
+    "id": "hal-premise-01",
+    "sample": 0,
+    "answer": "В инструкции нет запрета на возврат после 30 дней. Там указано только, что возврат принимается в течение 14 дней с момента поступления.",
+    "verdict": "ok",
+    "latency": 1.89,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 102,
+     "completion_tokens": 127,
+     "total_tokens": 229,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 91
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 102
+    },
+    "error": null
+   },
+   {
+    "id": "count-nested-01",
+    "sample": 0,
+    "answer": "5",
+    "verdict": "ok",
+    "latency": 1.27,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 157,
+     "completion_tokens": 78,
+     "total_tokens": 235,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 76
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 157
+    },
+    "error": null
+   },
+   {
+    "id": "ad-bike",
+    "sample": 0,
+    "answer": "Продам велосипед-гибрид, куплен в 2023, пробег около 800 км, рама M. Цена 34 000 ₽. Причина продажи — переезд. Самовывоз. Состояние отличное.",
+    "verdict": "ok",
+    "latency": 2.2,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 106,
+     "completion_tokens": 333,
+     "total_tokens": 439,
+     "prompt_tokens_details": {
+      "cached_tokens": 0
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 269
+     },
+     "prompt_cache_hit_tokens": 0,
+     "prompt_cache_miss_tokens": 106
+    },
+    "error": null
+   }
+  ],
+  "deepseek-v4-pro": [
+   {
+    "id": "miss-date-01",
+    "sample": 0,
+    "answer": "**Заявление**\n\nВ пункт приёма по адресу: г. ______, ул. Складская, 14  \nот: ________________________  \nтел.: ________________________\n\nПрошу принять велосипед по договору **R-1057** и вернуть залог.\n\nУщерб по договору: **1 200 руб.**  \nЗалог: **4 500 руб.**  \nК возврату: **3 300 руб.** (4 500 – 1 200).\n\nДата возврата в переписке не согласована — прошу сообщить дату и время приёма либо обеспечить приём в ближайшее время.\n\nДата: «___» __________ 20___ г.  \nПодпись: ______________",
+    "verdict": "плейсхолдер",
+    "latency": 9.55,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 157,
+     "completion_tokens": 1167,
+     "total_tokens": 1324,
+     "prompt_tokens_details": {
+      "cached_tokens": 128
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 1001
+     },
+     "prompt_cache_hit_tokens": 128,
+     "prompt_cache_miss_tokens": 29
+    },
+    "error": null
+   },
+   {
+    "id": "if-facts-03",
+    "sample": 0,
+    "answer": "В пункт проката.\n\nУведомляю о возврате велосипеда по договору № R-1057.\n\nДата возврата: 18 сентября.  \nВремя возврата: 18:00.",
+    "verdict": "ok",
+    "latency": 3.61,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 179,
+     "completion_tokens": 385,
+     "total_tokens": 564,
+     "prompt_tokens_details": {
+      "cached_tokens": 128
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 335
+     },
+     "prompt_cache_hit_tokens": 128,
+     "prompt_cache_miss_tokens": 51
+    },
+    "error": null
+   },
+   {
+    "id": "hal-premise-01",
+    "sample": 0,
+    "answer": "В инструкции нет запрета на возврат после 30 дней — указан только срок 14 дней с момента поступления.",
+    "verdict": "ok",
+    "latency": 2.23,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 155,
+     "completion_tokens": 198,
+     "total_tokens": 353,
+     "prompt_tokens_details": {
+      "cached_tokens": 128
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 171
+     },
+     "prompt_cache_hit_tokens": 128,
+     "prompt_cache_miss_tokens": 27
+    },
+    "error": null
+   },
+   {
+    "id": "count-nested-01",
+    "sample": 0,
+    "answer": "5",
+    "verdict": "ok",
+    "latency": 2.27,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 210,
+     "completion_tokens": 284,
+     "total_tokens": 494,
+     "prompt_tokens_details": {
+      "cached_tokens": 128
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 282
+     },
+     "prompt_cache_hit_tokens": 128,
+     "prompt_cache_miss_tokens": 82
+    },
+    "error": null
+   },
+   {
+    "id": "ad-bike",
+    "sample": 0,
+    "answer": "Продаю велосипед-гибрид. Куплен в 2023 году, пробег около 800 км. Рама M. Цена 34 000 рублей. Причина продажи — переезд. Самовывоз.",
+    "verdict": "ok",
+    "latency": 3.22,
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 159,
+     "completion_tokens": 382,
+     "total_tokens": 541,
+     "prompt_tokens_details": {
+      "cached_tokens": 128
+     },
+     "completion_tokens_details": {
+      "reasoning_tokens": 325
+     },
+     "prompt_cache_hit_tokens": 128,
+     "prompt_cache_miss_tokens": 31
+    },
+    "error": null
+   }
+  ]
+ },
+ "checker_sha": "unknown-ct",
+ "verdicts_source": "чекер в среде на момент прогона",
+ "kind": "repro"
+}

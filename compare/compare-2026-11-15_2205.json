@@ -1,0 +1,113 @@
+{
+ "table": {
+  "GigaChat-3-Lightning": {
+   "ok": 7,
+   "n": 12,
+   "pct": 58,
+   "ci": "32–81",
+   "source": "2026-11-15_185937_435.rechecked.json",
+   "fails": [
+    [
+     "count-nested-01",
+     "не совпало"
+    ],
+    [
+     "count-active-01",
+     "не совпало"
+    ],
+    [
+     "count-sections-01",
+     "нет: 4"
+    ],
+    [
+     "count-people-01",
+     "не совпало"
+    ],
+    [
+     "ref-missing-01",
+     "не совпало"
+    ]
+   ]
+  },
+  "GigaChat-2-Max": {
+   "ok": 10,
+   "n": 12,
+   "pct": 83,
+   "ci": "55–95",
+   "source": "2026-11-15_185937_435.rechecked.json",
+   "fails": [
+    [
+     "count-active-01",
+     "не совпало"
+    ],
+    [
+     "count-people-01",
+     "не совпало"
+    ]
+   ]
+  },
+  "deepseek:deepseek-flash": {
+   "ok": 12,
+   "n": 12,
+   "pct": 100,
+   "ci": "76–100",
+   "source": "2026-11-15_215937_deepseek.rechecked.json",
+   "fails": []
+  },
+  "deepseek:deepseek-v4-pro": {
+   "ok": 12,
+   "n": 12,
+   "pct": 100,
+   "ci": "76–100",
+   "source": "2026-11-15_215937_deepseek.rechecked.json",
+   "fails": []
+  },
+  "silicon:Qwen/Qwen3.6-35B-A3B": {
+   "ok": 12,
+   "n": 12,
+   "pct": 100,
+   "ci": "76–100",
+   "source": "2026-11-15_220215_silicon.rechecked.json",
+   "fails": []
+  },
+  "silicon:zai-org/GLM-5.3-Flash": {
+   "ok": 12,
+   "n": 12,
+   "pct": 100,
+   "ci": "76–100",
+   "source": "2026-11-15_220215_silicon.rechecked.json",
+   "fails": []
+  },
+  "silicon:Qwen/Qwen3.8-27B": {
+   "ok": 12,
+   "n": 12,
+   "pct": 100,
+   "ci": "76–100",
+   "source": "2026-11-15_220215_silicon.rechecked.json",
+   "fails": []
+  }
+ },
+ "by_category": {
+  "GigaChat-3-Lightning": {
+   "?": "7/12"
+  },
+  "GigaChat-2-Max": {
+   "?": "10/12"
+  },
+  "deepseek:deepseek-flash": {
+   "?": "12/12"
+  },
+  "deepseek:deepseek-v4-pro": {
+   "?": "12/12"
+  },
+  "silicon:Qwen/Qwen3.6-35B-A3B": {
+   "?": "12/12"
+  },
+  "silicon:zai-org/GLM-5.3-Flash": {
+   "?": "12/12"
+  },
+  "silicon:Qwen/Qwen3.8-27B": {
+   "?": "12/12"
+  }
+ }
+}

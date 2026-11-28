@@ -1,0 +1,27 @@
+{
+ "started": "2026-11-15T19:54:23+0000",
+ "set": "everyday-set.json",
+ "models": [
+  "GigaChat-3-Pro"
+ ],
+ "results": {
+  "GigaChat-3-Pro": [
+   {
+    "answer": "import pytest\n\ndef test_parse_duration_seconds():\n    assert parse_duration(\"90s\") == 90\n\ndef test_parse_duration_minutes():\n    assert parse_duration(\"5m\") == 300\n\ndef test_parse_duration_hours():\n    assert parse_duration(\"2h\") == 7200",
+    "finish": "stop",
+    "usage": {
+     "prompt_tokens": 97,
+     "completion_tokens": 64,
+     "total_tokens": 161,
+     "precached_prompt_tokens": 0
+    },
+    "latency": 1.17,
+    "error": null,
+    "id": "code-pytest",
+    "категория": "код: тесты",
+    "verdict": "ok"
+   }
+  ]
+ },
+ "kind": "main"
+}
